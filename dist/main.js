@@ -22,25 +22,77 @@ const en=t=>'<bdi lang="en" dir="ltr">'+t+'</bdi>';
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.svg" alt="">';
 const act=(id,label,cls='soft',extra='')=>'<button type="button" class="'+cls+'" data-do="'+id+'" '+extra+'>'+label+'</button>';
 function shuffle(a){let r=a.slice();for(let i=r.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
-let data={stars:Array(8).fill(0),pos:Array(8).fill(0),review:[],on:true,last:0};
-let saved=true;
-try{Object.assign(data,JSON.parse(localStorage.getItem("moshi-v1")||'{}'))}catch(err){saved=false}
-const persist=()=>{try{localStorage.setItem('moshi-v1',JSON.stringify(data))}catch{saved=false}topbar()};
-const total=()=>data.stars.reduce((a,b)=>a+b,0);
-const done=()=>data.stars.filter(n=>n===3).length;
-function topbar(){
- $('score').innerHTML=icon('star',25)+'<b>'+total()+'</b>';
- $('score').ariaLabel='إنجازاتي، '+total()+' نجمة';
- $('audioBtn').innerHTML=icon(data.on?'sound':'mute');
- $('audioBtn').ariaLabel=$('audioBtn').title=data.on?'كتم الصوت':'تشغيل الصوت';
+const unitContent = {
+  1: {
+    name: 'أصدقاء المدرسة', english: 'New friends', lessons: schoolLessons,
+    covers: ['friends','roundabout','rules','bags','giraffe','packing','review','poster'].map(pic=>'lesson-'+pic)
+  },
+  2: {
+    name: 'حول العالم', english: 'Around the world', lessons: worldLessons,
+    covers: worldLessons.map((_,i)=>String(i+1))
+  }
+};
+function emptyProgress(count){
+  return {stars:Array(count).fill(0), pos:Array(count).fill(0), review:[], results:[], last:0};
 }
+const profile = {on:true, resume:1, progress:{}};
+let saved=true;
+try{
+  const state=localStorage.getItem('moshi-v2');
+  if(state) Object.assign(profile,JSON.parse(state));
+  else {
+    // All saved lessons in the first storage format belong to Unit 2.
+    const old=JSON.parse(localStorage.getItem('moshi-v1')||'null');
+    if(old){
+      const {on=true,...history}=old;
+      profile.on=on;
+      profile.progress[2]=history;
+      if(history.pos?.some(Boolean)||history.results?.length)profile.resume=2;
+    }
+  }
+}catch{saved=false}
+for(const [key,course] of Object.entries(unitContent)){
+  profile.progress[key]={...emptyProgress(course.lessons.length),...profile.progress[key]};
+}
+let unitNo,course,lessons,data;
+function activateUnit(n){
+  unitNo=Number(n);
+  course=unitContent[unitNo];
+  lessons=course.lessons;
+  data=profile.progress[unitNo];
+}
+activateUnit(profile.resume);
+const lessonLink=index=>'#lesson/'+unitNo+'/'+(index+1);
+const unitTest=()=> '#tests/'+unitNo;
+const lessonArt=index=>course.covers[index];
+const awardLink=()=> '#awards/'+unitNo;
+function persist(){
+  try{localStorage.setItem('moshi-v2',JSON.stringify(profile))}
+  catch{saved=false}
+  topbar();
+}
+const starsIn = unit => profile.progress[unit].stars.reduce((sum,n)=>sum+n,0);
+const total=()=>starsIn(unitNo);
+const done=(unit=unitNo)=>profile.progress[unit].stars.filter(n=>n===3).length;
+function topbar(){
+  const count=Object.keys(unitContent).reduce((n,id)=>n+starsIn(id),0);
+  $('score').innerHTML=icon('star',25)+'<b>'+count+'</b>';
+  $('score').ariaLabel='إنجازاتي، '+count+' نجمة';
+  for(const button of [$('audioBtn'),$('focusAudio')]){
+    if(!button)continue;
+    button.innerHTML=icon(profile.on?'sound':'mute');
+    button.ariaLabel=button.title=profile.on?'كتم الصوت':'تشغيل الصوت';
+  }
+}
+
+
 let toast;
 function notice(t){clearTimeout(toast);$('notice').textContent=t;$('notice').className='show';toast=setTimeout(()=>$('notice').className='',2600)}
-$('audioBtn').onclick=()=>{stop();data.on=!data.on;persist();notice(data.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
+$('audioBtn').onclick=()=>{stop();profile.on=!profile.on;persist();notice(profile.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
 let player=new Audio(),audioMark=0,toneCtx;
 function stop(){audioMark++;player.pause();window.speechSynthesis?.cancel();document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking'))}
 function speak(text,btn,slow=false,explicit=true){
- stop();if(!data.on){if(!explicit)return;data.on=true;persist()}
+ stop();if(!profile.on){if(!explicit)return;profile.on=true;persist()}
  const id=audioMark;
  const end=()=>{if(id===audioMark)btn?.classList.remove('speaking')};
  const fallback=()=>{if(id!==audioMark)return;if(!window.speechSynthesis){end();notice('تعذّر تشغيل الصوت، تحقّق من الاتصال وحاول مجددًا.');return}
@@ -50,7 +102,7 @@ function speak(text,btn,slow=false,explicit=true){
  player.src='audio/'+speech[text]+'.mp3';player.playbackRate=slow?.74:1;player.onended=end;player.play().catch(fallback);
 }
 function tone(good=true){
- if(!data.on)return;
+ if(!profile.on)return;
  try{toneCtx??=new (window.AudioContext||window.webkitAudioContext)();toneCtx.resume();
  (good?[523,659,784]:[370,311]).forEach((f,i)=>{const osc=toneCtx.createOscillator(),gn=toneCtx.createGain(),t=toneCtx.currentTime+i*.085;
  osc.frequency.value=f;gn.gain.setValueAtTime(.001,t);gn.gain.exponentialRampToValueAtTime(.07,t+.015);gn.gain.exponentialRampToValueAtTime(.001,t+.19);osc.connect(gn);gn.connect(toneCtx.destination);osc.start(t);osc.stop(t+.2)});
@@ -60,14 +112,14 @@ const stars=n=>'<div class="stars" aria-label="'+n+' من 3 نجوم">'+[1,2,3].
 function meter(n,max){return '<div class="meter" role="progressbar" aria-label="التقدّم" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="'+max+'"><span style="width:'+(n/max*100)+'%"></span></div>'}
 function card(i){
  const lesson=lessons[i];
- return `<a href="#lesson/${i+1}" class="lessonCard">
- <div class="cover">${img(i+1)}<span class="lessonNumber">${i+1}</span></div>
+ return `<a href="${lessonLink(i)}" class="lessonCard">
+ <div class="cover">${img(lessonArt(i))}<span class="lessonNumber">${i+1}</span></div>
  <div class="cardText"><h3>${en(lesson.en)}</h3><p>${lesson.ar}</p>${stars(data.stars[i])}</div></a>`
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}
 const unitNames=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'];
-const units=['unit1','1','unit3','8','unit5','6','5','unit8'].map((pic,index)=>({
- number:index+1, label:'الوحدة '+unitNames[index],pic,available:index===1
+const units=['lesson-friends','1','unit3','8','unit5','6','5','unit8'].map((pic,index)=>({
+ number:index+1, label:'الوحدة '+unitNames[index],pic,available:Boolean(unitContent[index+1])
 }));
 const sections=[
  ['lessons','read','دروسي'],
@@ -81,27 +133,32 @@ function unitCard(unit){
  return `<a class="lessonCard unitCard ${available?'available':''}" href="${unitLink(number)}">
  <div class="cover">${img(pic)}<span class="unitBadge" dir="ltr">Unit ${number}</span></div>
  <div class="unitCaption"><h3>${label}</h3>
- ${available?'<span class="go">'+icon('play',18)+'حول العالم</span>':'<span class="soon">قريبًا</span>'}</div>
- ${available?meter(done(),8):''}</a>`;
+ ${available?'<span class="go">'+icon('play',18)+unitContent[number].name+'</span>':'<span class="soon">قريبًا</span>'}</div>
+ ${available?meter(done(number),unitContent[number].lessons.length):''}</a>`;
 }
 function home(){
  const started=data.pos.some(Boolean);
- const resume=done()===8?'#tests/2':started?'#lesson/'+(nextIndex()+1):unitLink(2);
+ const resume=done()===lessons.length?unitTest():started?lessonLink(nextIndex()):unitLink(unitNo);
  app.innerHTML=`<section class="hero"><div class="sky"></div>${img('flight','flight')}
  <div class="hello"><div class="tag">${icon('book',19)} الصف الرابع الابتدائي</div>
  <h1>تعلّم الإنجليزية مع موشي!</h1>
  <p>اختر وحدتك، العب واجمع النجوم!</p>
- <a class="primary" href="${resume}">${icon('play',22)}${done()===8?'اختبر نفسك':started?'أكمل رحلتك':'ابدأ الرحلة'}</a></div></section>
+ <a class="primary" href="${resume}">${icon('play',22)}${done()===lessons.length?'اختبر نفسك':started?'أكمل رحلتك':'ابدأ الرحلة'}</a></div></section>
  <section><div class="sectionTitle"><h2>${icon('layers',28)}اختر وحدتك</h2>
  <a class="testLink" href="#tests">${img('test')}اختبار الوحدات</a></div>
  <div class="grid">${units.map(unitCard).join('')}</div></section>`;
 }
 function unitHeader(unit,section){
  const options=units.map(u=>`<option value="${u.number}" ${u===unit?'selected':''}>${u.label}</option>`).join('');
- return `<div class="unitHeader">${img(unit.pic)}
- <div><select aria-label="تغيير الوحدة" id="unitSelect">${options}</select>
- <p>${unit.available?'حول العالم · '+en('Around the world'):'قريبًا مع موشي'}</p></div>
- ${unit.available?'<div class="summary">'+done()+' من 8 دروس '+meter(done(),8)+'</div>':''}</div>
+ const info=unitContent[unit.number];
+ return `<section class="unitHeader banner-${unit.number}">
+   ${img('banner'+unit.number,'bannerArt')}
+   <div class="bannerText">
+     <select aria-label="تغيير الوحدة" id="unitSelect">${options}</select>
+     <h1>${info?.name||'قريبًا مع موشي'}</h1>
+     ${info?'<p>'+en(info.english)+'</p><div class="summary">'+done(unit.number)+' من '+info.lessons.length+' دروس '+meter(done(unit.number),info.lessons.length)+'</div>':''}
+   </div>
+ </section>
  <div class="tabs">${sections.map(([id,pic,name])=>`<a href="${unitLink(unit.number,id)}" ${id===section?'aria-current="page"':''}>${img(pic)}${name}</a>`).join('')}</div>`;
 }
 function viewUnit(unit,section){
@@ -121,8 +178,8 @@ function testMenu(unit){
  const currentUnit=unit?.available;
  app.innerHTML=(unit?'':title('اختبار الوحدات','book','اختر نوع الاختبار'))+`
  <div class="testCards">
- <a class="board" href="${currentUnit?'#tests/2':'#tests/choose'}">${img('test')}
- <h2>اختبار وحدة</h2><p>${currentUnit?'الوحدة الثانية · 12 سؤالًا':'اختر وحدة لتختبر ما تعلّمته'}</p>
+ <a class="board" href="${currentUnit?unitTest():'#tests/choose'}">${img('test')}
+ <h2>اختبار وحدة</h2><p>${currentUnit?unit.label+' · 12 سؤالًا':'اختر وحدة لتختبر ما تعلّمته'}</p>
  <span class="primary small">${currentUnit?'ابدأ الاختبار':'اختر الوحدة'}</span></a>
  <div class="board">${img('cup')}<h2>الاختبار الشامل</h2>
  <p>40 سؤالًا من الوحدات الثماني</p><span class="soon">يتاح بعد اكتمال الوحدات</span></div></div>
@@ -130,7 +187,7 @@ function testMenu(unit){
 }
 function chooseTest(){
  app.innerHTML=title('اختبار وحدة','book','اختر الوحدة التي تريد اختبارها')+
- '<div class="grid">'+units.map(u=>`<a class="word" ${u.available?'href="#tests/2"':'aria-disabled="true"'}>${img(u.pic)}<b>${u.label}</b><span>${u.available?'ابدأ':'قريبًا'}</span></a>`).join('')+'</div>';
+ '<div class="grid">'+units.map(u=>`<a class="word" ${u.available?'href="#tests/'+u.number+'"':'aria-disabled="true"'}>${img(u.pic)}<b>${u.label}</b><span>${u.available?'ابدأ':'قريبًا'}</span></a>`).join('')+'</div>';
 }
 let exam=null;
 function beginTest(){
@@ -147,25 +204,25 @@ function finishTest(){
  data.results=[{points,missed},...results].slice(0,10);
  persist();
  exam=null;
- app.innerHTML=`<section class="board finish">${img('cup')}<h1>أكملت اختبار الوحدة الثانية!</h1>
+ app.innerHTML=`<section class="board finish">${img('cup')}<h1>أكملت اختبار ${units[unitNo-1].label}!</h1>
  <h2>${points} من 100</h2><p>أجبت عن ${questions.length-missed.length} من ${questions.length} من أول محاولة.</p>
  ${mistakeLinks(missed)}
- <div class="finishbuttons">${act('retryTest','اختبر نفسك مجددًا','primary')}<a href="#awards" class="soft">إنجازاتي</a></div></section>`;
+ <div class="finishbuttons">${act('retryTest','اختبر نفسك مجددًا','primary')}<a href="${awardLink()}" class="soft">إنجازاتي</a></div></section>`;
  window.scrollTo(0,0);
 }
 function mistakeLinks(missed){
  const indexes=[...new Set(missed.map(key=>Number(key.split(':')[0])))];
- return indexes.length?'<p>تدرّب أكثر على هذه الدروس</p><div class="finishbuttons">'+indexes.map(i=>'<a class="soft" href="#lesson/'+(i+1)+'">'+lessons[i].ar+'</a>').join('')+'</div>':'';
+ return indexes.length?'<p>تدرّب أكثر على هذه الدروس</p><div class="finishbuttons">'+indexes.map(i=>'<a class="soft" href="'+lessonLink(i)+'">'+lessons[i].ar+'</a>').join('')+'</div>':'';
 }
 function achievements(){
  awards();
  const history=data.results||[];
- const badges=[done()>0?'بداية موفّقة':'',done()===8?'بطل الوحدة الثانية':'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
- const certificate=done()===8?'<section class="board diploma">'+img('cup')+'<h2>شهادة إتمام الوحدة الثانية</h2><p>أتممت دروس حول العالم الثمانية وجمعت 24 نجمة!</p>'+act('print','اطبع شهادتي','soft')+'</section>':'';
+ const badges=[done()>0?'بداية موفّقة':'',done()===lessons.length?'بطل '+units[unitNo-1].label:'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
+ const certificate=done()===lessons.length?'<section class="board diploma">'+img('cup')+'<h2>شهادة إتمام '+units[unitNo-1].label+'</h2><p>أتممت دروس '+course.name+' وجمعت '+total()+' نجمة!</p>'+act('print','اطبع شهادتي','soft')+'</section>':'';
  app.insertAdjacentHTML('beforeend',`<section class="board history">
- <h2>اختبارات الوحدة الثانية</h2>
+ <h2>اختبارات ${units[unitNo-1].label}</h2>
  ${history.length?'<p>أحدث الدرجات من 100</p><div class="filters">'+history.map(r=>'<b class="tag">'+r.points+'</b>').join('')+'</div>'+mistakeLinks(history[0].missed):'<p>ستظهر درجاتك هنا بعد أول اختبار.</p>'}
- <a class="primary small" href="#tests/2">اختبر نفسك</a>
+ <a class="primary small" href="${unitTest()}">اختبر نفسك</a>
  ${badges.map(badge=>'<span class="medal">'+img('cup')+badge+'</span>').join('')}</section>${certificate}`);
 }
 
@@ -190,12 +247,32 @@ function drawWords(){
 }
 const reviewCount=()=>data.review.length;
 function awards(){
- app.innerHTML=title('إنجازاتي','trophy',saved?'يحفظ موشي تقدّمك في هذا المتصفّح على هذا الجهاز.':'التخزين غير متاح في هذا المتصفّح. سيبقى التقدّم حتى تعيد تحميل الصفحة.')+
- '<h2 class="unitSummary">الوحدة الثانية · حول العالم</h2><div class="stats"><div>'+img('moshi')+'<div><b>'+done()+' من 8</b>دروس مكتملة</div></div><div><span class="won">'+icon('star',58)+'</span><div><b>'+total()+' من 24</b>نجمة جمعتها</div></div></div>'+
- '<div class="callout"><div><h2>'+(done()===8?'أحسنت، أكملت الوحدة!':'كيف أجمع النجوم؟')+'</h2><p>نجمة عند إنهاء بطاقات الدرس، والثانية في منتصف التمارين، والثالثة عند حلّها كلّها.</p></div>'+
- (reviewCount()?'<a href="#review" class="primary">راجع أخطائي ('+reviewCount()+')</a>':'')+'</div>'+
- '<div class="awards">'+lessons.map((l,i)=>'<a href="#lesson/'+(i+1)+'">'+img(i+1)+'<div><b>'+l.ar+'</b>'+meter(data.pos[i],l.learn.length+l.quiz.length)+'</div>'+stars(data.stars[i])+'</a>').join('')+'</div>'
+  const unit=units[unitNo-1];
+  const tabs=units.filter(u=>u.available).map(u=>
+    `<a class="filter ${u===unit?'active':''}" href="#awards/${u.number}">${u.label} · ${starsIn(u.number)} ${icon('star',17)}</a>`
+  ).join('');
+  const cards=lessons.map((lesson,i)=>`
+    <a href="${lessonLink(i)}">${img(lessonArt(i))}
+      <div><b>${lesson.ar}</b>${meter(data.pos[i],lesson.learn.length+lesson.quiz.length)}</div>
+      ${stars(data.stars[i])}
+    </a>`).join('');
+  const message=saved?'يحفظ موشي تقدّمك في هذا المتصفّح على هذا الجهاز.':'التخزين غير متاح في هذا المتصفّح. سيبقى التقدّم حتى تعيد تحميل الصفحة.';
+  app.innerHTML=title('إنجازاتي','trophy',message)+`
+    <div class="filters awardsTabs">${tabs}</div>
+    <h2 class="unitSummary">${unit.label} · ${course.name}</h2>
+    <div class="stats">
+      <div>${img('moshi')}<div><b>${done()} من ${lessons.length}</b>دروس مكتملة</div></div>
+      <div><span class="won">${icon('star',58)}</span><div><b>${total()} من ${lessons.length*3}</b>نجمة جمعتها</div></div>
+    </div>
+    <div class="callout">
+      <div><h2>${done()===lessons.length?'أحسنت، أكملت الوحدة!':'كيف أجمع النجوم؟'}</h2>
+      <p>نجمة بعد بطاقات الدرس، والثانية في منتصف التمارين، والثالثة عند حلّها كلّها.</p></div>
+      ${reviewCount()?'<a href="#review/'+unitNo+'" class="primary">راجع أخطائي ('+reviewCount()+')</a>':''}
+    </div>
+    <div class="awards">${cards}</div>`;
 }
+
+
 function clock(t){
  const tick=Array.from({length:60},(_,i)=>'<path d="M0 -86v'+(i%5?4:8)+'" transform="rotate('+i*6+')" stroke="'+(i%5?'#9fadd9':'#6151d1')+'" stroke-width="'+(i%5?1.6:3)+'"/>').join('');
  const nums=Array.from({length:12},(_,i)=>'<text x="'+Math.sin(i*Math.PI/6)*64+'" y="'+(-Math.cos(i*Math.PI/6)*64+6)+'">'+(i||12)+'</text>').join('');
@@ -205,6 +282,10 @@ function clock(t){
 let now=180;
 function printTime(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function clockControls(show=true){return '<div class="analog">'+clock(now)+'<div class="adjust"><div class="digit" dir="ltr">'+printTime(now)+'</div>'+['الساعات','الدقائق'].map((name,i)=>'<div>'+act('change/'+(i?5:60),'+','circle','aria-label="زد '+name+'"')+'<b>'+name+'</b>'+act('change/-'+(i?5:60),'−','circle','aria-label="أنقص '+name+'"')+'</div>').join('')+'</div></div>'+(show?act('sayTime',icon('sound',21)+en(timeText(now)),'sayTime'):'')}
+function picName(name){
+  if(unitNo!==1||['4','5','8','school','park','read'].includes(name))return name;
+  return 'lesson-'+name.replaceAll(' ','-');
+}
 function visual(name){
  if(!name)return '';
  const [kind,v]=String(name).split(':');
@@ -216,30 +297,30 @@ function visual(name){
  const third=kind==='table3';
  return '<table><caption>بحسب جدول الكتاب في الصفحة '+(third?'26':'34')+'</caption><thead><tr><th></th><th>Iraq</th><th>'+(third?'England':'The United States')+'</th></tr></thead><tbody><tr><th>الصيف</th><td>'+(third?'43':'40')+'°C</td><td>'+(third?'19':'27')+'°C</td></tr><tr><th>الشتاء</th><td>24°C</td><td>'+(third?'7':'11')+'°C</td></tr><tr><th>سكّان العاصمة</th><td>7.7 million</td><td>'+(third?'9.6 million':'700,000')+'</td></tr></tbody></table>';
  }
- return img(name,'lessonArt')
+ return img(picName(name),'lessonArt')
 }
 let li=0,step=0,review=null,game='',quiz,learn,round,correct,ready,order,selected,matched,picked,wrong,spinning=false;
 const current=()=>lessons[li];
 const totalSteps=()=>current().learn.length+current().quiz.length;
 const quizId=()=>review?review[step]:li+':'+(step-current().learn.length);
 function startLesson(index){
- li=index;data.last=li;step=data.pos[li]===totalSteps()?0:data.pos[li];persist();showStep();
+ profile.resume=unitNo;li=index;data.last=li;step=data.pos[li]===totalSteps()?0:data.pos[li];persist();showStep();
 }
 function showStep(){
  stop();now=180;correct=false;wrong=false;orderedReset();
  if(exam){const [i,j]=exam.questions[step];li=i;learn=null;quiz=current().quiz[j]}
  else if(review){let [i,j]=review[step].split(':').map(Number);li=i;learn=null;quiz=current().quiz[j]}
  else {learn=current().learn[step];quiz=current().quiz[step-current().learn.length]}
- const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار الوحدة الثانية':review?'مراجعة أخطائي':learn?(li===7?'وقت القصّة':'تعلّم'):'تدرّب';
+ const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار '+units[unitNo-1].label:review?'مراجعة أخطائي':learn?(li===7&&unitNo===2?'وقت القصّة':'تعلّم'):'تدرّب';
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
- <div class="activityHead"><a class="iconBtn" href="#${exam?'unit/2/tests':review?'awards':'unit/2'}" aria-label="خروج">${icon('close')}</a>
- <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b></div>
+ <div class="activityHead"><a class="iconBtn" href="${exam?unitLink(unitNo,'tests'):review?awardLink():unitLink(unitNo)}" aria-label="خروج">${icon('close')}</a>
+ <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b>${!exam&&!review?focusTools():''}</div>
  <div class="board"><div class="miniTitle">${review?l.ar:'الدرس '+(li+1)} ${detail}</div>
- ${learn?renderLearn():renderQuiz()}
+ <div id="studyContent">${learn?.project?renderProject():learn?renderLearn():renderQuiz()}</div>
  <div id="feedback" role="status"></div>
- <div class="actions">${step&&!exam?act('prev','السابق','plain'):''}
- ${learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
+ <div class="actions" id="lessonActions">${step&&!exam?act('prev','السابق','plain'):''}
+ ${learn?.project?act('makePoster','اعرض ملصقي','primary','id="makePoster" '+(data.poster?.length===5?'':'disabled')):learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
  </div></div></section>`;
  window.scrollTo(0,0);
 }
@@ -300,26 +381,20 @@ function choosePair(btn,i,j){
  setTimeout(()=>{if(!btn.isConnected)return;btn.classList.remove('wrong');old.classList.remove('chosen');selected=null;ready=true},570)
  }
 }
-function finish(){
- stop();tone(true);const next=done()===8?-1:review?nextIndex():(data.stars.findIndex((x,i)=>i>li&&x<3)+1||nextIndex()+1)-1;
- app.innerHTML='<section class="board finish">'+img('moshi')+'<h1>'+(review?'أحسنت في المراجعة!':done()===8?'أكملت الوحدة الثانية!':'أحسنت، أكملت الدرس!')+'</h1>'+(!review?stars(data.stars[li]):'')+
- '<p>'+(review?'أعدت حلّ '+review.length+' من التمارين.':'أكملت '+done()+' من 8 دروس وجمعت '+total()+' نجمة.')+'</p>'+
- '<div class="finishbuttons">'+(reviewCount()?'<a class="soft" href="#review">راجع أخطائي ('+reviewCount()+')</a>':'')+
- (next!==-1?'<a class="primary" href="#lesson/'+(next+1)+'">الدرس التالي</a>':'<a class="primary" href="#awards">إنجازاتي</a>')+
- '<a class="plain" href="#unit/2">دروسي</a></div></section>';window.scrollTo(0,0)
-}
 
-const games=[['wheel',7,'عجلة الأرقام','أدر العجلة واختر اسم العدد.'],['clock',5,'ساعة موشي','اضبط العقارب على الوقت الصحيح.'],['memory',1,'لعبة الذاكرة','طابق كل كلمة إنجليزية بمعناها.']];
-function gamesPage(){app.innerHTML=title('ألعابي','game','اختر لعبة وتمرّن على ما تعلّمته.')+'<div class="games">'+games.map(([route,pic,label,desc])=>'<a href="#games/'+route+'" class="lessonCard">'+img(pic)+'<div class="cardText"><h2>'+label+'</h2><p>'+desc+'</p><span class="primary small">'+icon('play',20)+'العب</span></div></a>').join('')+'</div>'}
+const worldGames=[['wheel',7,'عجلة الأرقام','أدر العجلة واختر اسم العدد.'],['clock',5,'ساعة موشي','اضبط العقارب على الوقت الصحيح.'],['memory',1,'لعبة الذاكرة','طابق كل كلمة إنجليزية بمعناها.']];
+const unitGames=()=>unitNo===1?schoolGames:worldGames;
+function gamesPage(){app.innerHTML=title('ألعابي','game','اختر لعبة وتمرّن على ما تعلّمته.')+'<div class="games '+(unitNo===1?'schoolGames':'')+'">'+unitGames().map(([route,pic,label,desc])=>'<a href="#games/'+unitNo+'/'+route+'" class="lessonCard">'+img(pic)+'<div class="cardText"><h2>'+label+'</h2><p>'+desc+'</p><span class="primary small">'+icon('play',20)+'العب</span></div></a>').join('')+'</div>'}
 function wheel(){
  const colours=['#7552df','#ee5762','#3175d0','#308575','#cf4f90'];
  return '<div class="wheel"><svg dir="ltr" viewBox="-105 -105 210 210" id="disc">'+hundreds.map((s,i)=>'<g transform="rotate('+i*36+')"><path d="M0 0L-30.9 -95.11A100 100 0 0 1 30.9 -95.11Z" fill="'+colours[i%5]+'" stroke="white"/><text y="-65" fill="white" text-anchor="middle" font-size="14" font-weight="900">'+(i+1)*100+'</text></g>').join('')+'<circle r="12" fill="#ffcd36" stroke="white" stroke-width="3"/></svg></div>'
 }
 let target,gameScore,openCards=[],deck=[],tries,deckMatch;
 function runGame(id){
- let option=games.find(g=>g[0]===id);if(!option){gamesPage();return}
+ let option=unitGames().find(g=>g[0]===id);if(!option){gamesPage();return}
  game=id;gameScore=0;round=0;spinning=false;ready=true;
- app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="#unit/2/games" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span></div><div class="board gameboard" id="gameboard"></div></div>';newRound()
+ if(unitNo===1)prepareSchoolGame();
+ app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="'+unitLink(unitNo,'games')+'" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span></div><div class="board gameboard" id="gameboard"></div></div>';newRound()
 }
 function newRound(){
  stop();correct=false;ready=true;round++;
@@ -336,7 +411,7 @@ function newRound(){
  $('points').textContent='المحاولات 0';
  targetBoard.innerHTML='<h2>اعثر على الكلمة ومعناها</h2><div class="deck">'+deck.map((item,i)=>act('flip/'+i,'؟','tile','aria-label="بطاقة '+(i+1)+'"')).join('')+'</div>';
  }else{
- const inner=game==='wheel'?wheel()+'<div id="gamePick">'+act('spin','أدر العجلة','primary small')+'</div>':clockGame();
+ const inner=unitNo===1?schoolRound():game==='wheel'?wheel()+'<div id="gamePick">'+act('spin','أدر العجلة','primary small')+'</div>':clockGame();
  targetBoard.innerHTML='<h2>الجولة '+round+' من 5</h2>'+inner+'<div id="feedback" role="status"></div>'+act('another',round===5?'النتيجة':'الجولة التالية','primary small','hidden id="advance"');
  }
 }
@@ -357,11 +432,12 @@ function spin(){
 function gameFeedback(ok,button){
  if(correct)return;correct=ok;
  const f=$('feedback');f.className=ok?'ok':'try';button?.classList.add(ok?'right':'wrong');
- if(!ok){tone(false);wrong=true;f.textContent=game==='clock'?'حاول من جديد. اضبط الساعة على '+printTime(target):'حاول مرة أخرى، واستمع إلى العدد.';if(game==='wheel')speak(hundreds[target],null,false,false);return}
+ if(!ok){tone(false);wrong=true;f.textContent=unitNo===1?'حاول مرّة أخرى. '+gameHint:game==='clock'?'حاول من جديد. اضبط الساعة على '+printTime(target):'حاول مرة أخرى، واستمع إلى العدد.';if(game==='wheel')speak(hundreds[target],null,false,false);return}
  if(!wrong)gameScore++;
  $('points').textContent='النتيجة '+gameScore+' / 5';
  f.innerHTML=icon('check',22)+'إجابة صحيحة!';
  if(game==='wheel')speak(hundreds[target],null,false,false);else tone(true);
+ if(unitNo===1&&game!=='pack')f.innerHTML+=' '+en(clue);
  document.querySelectorAll('.choice,.adjust button,[data-do="timeCheck"]').forEach(x=>x.disabled=true);
  $('advance').hidden=false;$('advance').scrollIntoView({block:'nearest'})
 }
@@ -380,49 +456,70 @@ function flip(btn,j){
  }
 }
 function route(){
- stop();
- review=null;
- game='';
- exam=null;
- const [id,arg,section]=location.hash.slice(1).split('/');
- $('homeLink').hidden=!id||id==='home';
- let pageTitle='الوحدات';
- if(id==='lesson'&&lessons[+arg-1]){
-  startLesson(+arg-1);
-  pageTitle=current().ar;
- }else if(id==='unit'&&units[+arg-1]){
-  const unit=units[+arg-1];
-  viewUnit(unit,section);
-  pageTitle=unit.label;
- }else if(id==='games'||id==='words'){
-  if(id==='games'&&arg)runGame(arg);
-  else viewUnit(units[1],id);
-  pageTitle=id==='games'?'ألعابي':'قاموسي';
- }else if(id==='tests'){
-  pageTitle='اختبار الوحدات';
-  if(arg==='2')beginTest();
-  else if(arg==='choose')chooseTest();
-  else testMenu();
- }else if(id==='review'&&reviewCount()){
-  step=0;
-  review=data.review.slice();
-  showStep();
-  pageTitle='مراجعة أخطائي';
- }else if(id==='awards'||id==='review'){
-  achievements();
-  pageTitle='إنجازاتي';
- }else home();
- document.title='موشي | '+pageTitle;
- window.scrollTo(0,0);
+  stop();
+  review=null;
+  game='';
+  exam=null;
+  const [id,arg,section]=location.hash.slice(1).split('/');
+  const isLesson=id==='lesson';
+  const legacy=(isLesson||id==='games') && !section;
+  const number=legacy||id==='words'?2:Number(arg);
+  const routeUnit=units.find(unit=>unit.number===number);
+  if(routeUnit?.available)activateUnit(number);
+  else if(id!=='awards'&&id!=='review')activateUnit(profile.resume);
+  const lessonIndex=Number(section||arg)-1;
+  const validLesson=isLesson&&routeUnit?.available&&lessons[lessonIndex];
+  document.body.classList.toggle('lessonMode',Boolean(validLesson));
+  if(!validLesson)leaveFullscreen();
+  $('homeLink').hidden=!id||id==='home';
+  let pageTitle='الوحدات';
+  if(validLesson){
+    startLesson(lessonIndex);
+    pageTitle=current().ar;
+  }else if(id==='unit'&&routeUnit){
+    viewUnit(routeUnit,section);
+    pageTitle=routeUnit.label;
+  }else if(id==='games'||id==='words'){
+    if(id==='games'&&routeUnit?.available&&(section||arg))runGame(section||arg);
+    else viewUnit(routeUnit||units[1],id);
+    pageTitle=id==='games'?'ألعابي':'قاموسي';
+  }else if(id==='tests'){
+    pageTitle='اختبار الوحدات';
+    if(routeUnit?.available)beginTest();
+    else if(arg==='choose')chooseTest();
+    else testMenu();
+  }else if(id==='review'&&reviewCount()){
+    step=0;
+    review=data.review.slice();
+    showStep();
+    pageTitle='مراجعة أخطائي';
+  }else if(id==='awards'||id==='review'){
+    achievements();
+    pageTitle='إنجازاتي';
+  }else home();
+  document.title='موشي | '+pageTitle;
+  window.scrollTo(0,0);
 }
+
+
 app.addEventListener('click',event=>{
  const btn=event.target.closest('[data-do]');if(!btn)return;
  const [cmd,param,param2]=btn.dataset.do.split('/'),i=Number(param);
  switch(cmd){
  case 'print':window.print();break;
+ case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
+ case 'focusSound':$('audioBtn').click();break;
+ case 'rule':chooseRule(i,btn);break;
+ case 'makePoster':showPoster();break;
+ case 'editPoster':showStep();break;
+ case 'hear':case 'hearSlow':speak(clue,btn,cmd==='hearSlow');break;
+ case 'showClue':$('clueText').textContent=clue;break;
+ case 'picture':selectPicture(i,btn);break;
+ case 'hearItem':speak(packingList[i],btn);break;
  case 'retryTest':beginTest();break;
  case 'next':
  if(!learn&&!correct)return;
+ if(learn?.project&&data.poster?.length!==5)return;
  if(learn)progress(step+1);
  if(exam){step++;if(step===exam.questions.length)finishTest();else showStep();break}
  if(++step>=(review?review.length:totalSteps()))finish();else showStep();break;

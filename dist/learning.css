@@ -1,0 +1,288 @@
+/* Illustrated unit banners */
+.unitHeader{
+  --sky:#89dcf5;
+  --haze:#e2fbfa;
+  --accent:#1a6a91;
+  background:linear-gradient(112deg,var(--sky) 5%,var(--haze) 86%);
+  min-height:clamp(187px,20vw,238px);
+  padding:20px 5.5%;
+  position:relative;
+  overflow:hidden;
+  border:0;
+  border-radius:30px;
+  isolation:isolate;
+}
+.banner-2{--sky:#83cffa;--haze:#e0f6ff;--accent:#4457b3}
+.banner-3{--sky:#ffb1ce;--haze:#ffebf2;--accent:#af396f}
+.banner-4{--sky:#ffcd76;--haze:#fff2cd;--accent:#954718}
+.banner-5{--sky:#ada0ff;--haze:#eeeaff;--accent:#6438a5}
+.banner-6{--sky:#76d8cd;--haze:#e1ffed;--accent:#127263}
+.banner-7{--sky:#ffa992;--haze:#ffefe7;--accent:#a24b30}
+.banner-8{--sky:#fab95e;--haze:#fff5ce;--accent:#915413}
+.unitHeader .bannerArt{
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:min(56%,580px);
+  height:auto;
+  max-height:100%;
+  object-fit:contain;
+  object-position:bottom left;
+  border-radius:0;
+  z-index:-1;
+  mask-image:linear-gradient(to right,black 84%,transparent);
+}
+.bannerText{width:46%}
+.bannerText h1{font-size:clamp(1.85rem,3.4vw,2.85rem);margin-top:6px;letter-spacing:-.04em}
+.bannerText p{line-height:1.25;font-weight:900;font-size:clamp(1.05rem,1.9vw,1.45rem);color:var(--accent)}
+.bannerText select{
+  font-size:1rem;
+  color:var(--accent);
+  background-color:#ffffffde;
+  border-radius:99px;
+  padding:5px 15px 5px 38px;
+  background-position:14px 54%,21px 54%;
+}
+.bannerText .summary{flex-direction:row;justify-content:flex-start;gap:14px;margin:17px 0 0;color:var(--ink);width:auto;font-size:.94rem}
+.bannerText .meter{background:#ffffffd9;flex:0 1 180px;height:11px}
+.bannerText .meter span{background:var(--accent)}
+.unitCaption{flex-wrap:wrap}
+.awardsTabs{justify-content:center;flex-wrap:wrap}
+.awardsTabs a{display:flex;align-items:center;gap:4px}
+.awardsTabs svg{color:#ffca26;stroke:#d68f12}
+.grid .lessonCard:not(.unitCard){display:flex;flex-direction:column}
+.grid .lessonCard:not(.unitCard) .cardText{display:flex;flex:1;flex-direction:column;align-items:center;gap:4px}
+.grid .lessonCard:not(.unitCard) .stars{margin-top:auto;padding-top:9px}
+.grid .cardText h3{text-wrap:balance}
+@media(max-width:720px){
+  .unitHeader{padding:16px 4%;min-height:172px;border-radius:23px}
+  .unitHeader .bannerArt{width:57%;left:-2%}
+  .bannerText{width:49%}
+  .bannerText h1{font-size:clamp(1.22rem,4.3vw,1.85rem)}
+  .bannerText p{font-size:1rem}
+  .bannerText select{font-size:.9rem}
+  .bannerText .summary{font-size:.82rem;margin-top:10px;flex-wrap:wrap;gap:4px}
+  .bannerText .meter{flex-basis:100%;height:7px}
+}
+@media(max-width:500px){
+  .unitHeader{min-height:225px;padding:16px 16px 0;align-items:flex-start}
+  .unitHeader .bannerArt{width:77%;left:-5%;max-height:135px}
+  .bannerText{width:100%;text-align:right}
+  .bannerText select{float:left;font-size:.82rem;padding:6px 10px 6px 29px;background-position:8px 54%,15px 54%}
+  .bannerText h1{font-size:clamp(1.12rem,5vw,1.5rem);margin:0 0 2px}
+  .bannerText p{font-size:1.08rem}
+  .bannerText .summary{position:absolute;bottom:27px;right:4.8%;width:28%;gap:8px;font-size:.76rem}
+  .bannerText .meter{display:block}
+}
+@media(max-width:355px){
+  .bannerText select{float:none}
+  .unitHeader{min-height:216px}
+  .bannerText h1{margin-top:5px}
+}
+
+/* An edge-to-edge lesson, even when a browser limits the Fullscreen API. */
+:root:fullscreen{overflow:auto;background:#fff}
+.lessonMode>header,.lessonMode>footer{display:none}
+.lessonMode{background:white}
+.lessonMode main.wrap{
+  margin:0;
+  width:100%;
+  max-width:none;
+  min-height:100vh;
+  min-height:100dvh;
+}
+.lessonMode .activity,.lessonMode .success{
+  display:flex;
+  flex-direction:column;
+  max-width:none;
+  min-height:100vh;
+  min-height:100dvh;
+  background:linear-gradient(180deg,#f6f4ff 0,white 31%);
+}
+.lessonMode .board{border:0;background:transparent;box-shadow:none;border-radius:0}
+.lessonMode .activityHead{
+  position:sticky;
+  top:0;
+  z-index:5;
+  background:#f6f4ffef;
+  border-bottom:1px solid var(--border);
+  padding:max(12px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) 12px max(4vw,env(safe-area-inset-left));
+  margin:0;
+  font-size:1.1rem;
+}
+.focusTools,.finishTools{display:flex;align-items:center;gap:10px}
+.focusTools span:empty{display:none}
+.lessonMode .iconBtn{display:grid;place-items:center;background:white;border:1px solid #e4ddff;box-shadow:0 2px #e4ddff}
+.lessonMode .activity>.board{
+  flex:1;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(12px,2vh,32px) 4vw max(20px,env(safe-area-inset-bottom));
+}
+.lessonMode #studyContent{width:100%;max-width:1050px}
+.lessonMode .miniTitle{font-size:clamp(1rem,1.35vw,1.25rem);margin:0 auto 2vh;line-height:1.4}
+.lessonMode .miniTitle bdi{font-size:1.17em}
+.lessonMode .lessonArt{width:auto;max-width:100%;height:clamp(165px,33vh,420px);object-fit:contain;max-height:52vw;box-shadow:0 5px 0 #3024610c}
+.lessonMode .promptArt .lessonArt{height:clamp(125px,24vh,290px)}
+.lessonMode .study h2,.lessonMode .question{font-size:clamp(1.5rem,2.4vw,2.55rem);max-width:1000px;text-wrap:balance;margin:1.9vh auto 1vh}
+.lessonMode .meaning{font-size:clamp(1.05rem,1.7vw,1.45rem);line-height:1.75;text-wrap:balance}
+.lessonMode .hint{max-width:770px;font-size:clamp(.97rem,1.25vw,1.12rem);padding:9px 16px;margin-top:1.6vh}
+.lessonMode .actions{gap:18px;flex-wrap:wrap;margin-top:2.8vh}
+.lessonMode .actions:has(>button[hidden]:only-child){display:none}
+.lessonMode .actions button{min-height:53px;font-size:1.12rem;min-width:155px}
+.lessonMode .listen{min-height:48px}
+.lessonMode .actions .primary:disabled{box-shadow:none;background:#e6e2f6;color:#676185}
+.lessonMode .pairs,.lessonMode .answers{max-width:800px}
+.lessonMode .pairs{max-width:650px}
+.lessonMode .choice,.lessonMode .chip{font-size:clamp(1.15rem,1.65vw,1.55rem)}
+.lessonMode .num{min-height:60px}
+.lessonMode .dial{width:min(100%,28vh,284px)}
+.lessonMode .flagPic img{width:min(100%,38vh,390px)}
+.lessonMode .ok,.lessonMode .try{scroll-margin-bottom:20px}
+.lessonMode .actions button{scroll-margin-bottom:20px}
+.lessonMode .success{justify-content:center;align-items:center;padding:68px 4vw 45px;background:radial-gradient(circle,#fff 33%,#faf7ff 65%,#d8f6ff)}
+.success{position:relative}
+.success h1{font-size:clamp(1.6rem,3.5vw,3.2rem);color:var(--purple)}
+.success p{font-size:clamp(1.02rem,1.6vw,1.35rem)}
+.finishTools{position:absolute;top:max(16px,env(safe-area-inset-top));left:4vw}
+.success img.winner{width:clamp(115px,20vh,220px);animation:hooray .72s ease-out}
+.success .stars span{animation:awardStar .54s .16s backwards}
+.success .stars span:nth-child(2){animation-delay:.32s}
+.success .stars span:nth-child(3){animation-delay:.48s}
+.bubbles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+.bubbles i{
+  position:absolute;bottom:-8px;left:var(--x);
+  height:var(--size);width:var(--size);
+  opacity:0;
+  animation:floatUp var(--speed) var(--delay) ease-out both;
+}
+.bubbles i::before,.bubbles i::after{
+  content:"";position:absolute;border-radius:50%;color:var(--color);
+}
+.bubbles i::before{
+  inset:0;
+  background:radial-gradient(ellipse at 30% 23%,#fff 4%,#ffffff00 15%),radial-gradient(circle at 40% 35%,#ffffff30 28%,color-mix(in srgb,var(--color) 40%,transparent) 75%,white);
+  border:2px solid currentColor;
+  box-shadow:inset 0 0 8px currentColor;
+  animation:pop var(--speed) var(--delay) ease-in both;
+}
+.bubbles i::after{
+  left:44%;top:44%;width:12%;height:12%;
+  font-size:var(--size);
+  box-shadow:.72em 0,0 .72em,-.72em 0,0 -.72em,.51em .51em,-.51em -.51em,.51em -.51em,-.51em .51em;
+  animation:burst var(--speed) var(--delay) ease-out both;
+}
+@keyframes hooray{0%{transform:scale(.5) rotate(-20deg)}55%{transform:scale(1.13) rotate(9deg)}80%{transform:rotate(-4deg)}}
+@keyframes awardStar{0%{opacity:0;scale:.2;rotate:-55deg}75%{scale:1.2;rotate:9deg}}
+@keyframes floatUp{0%{opacity:0;transform:translate(0,90%) scale(.45)}12%,91%{opacity:.9}86%,100%{transform:translate(var(--drift),var(--lift))}100%{opacity:0}}
+@keyframes pop{0%,80%{transform:scale(1);opacity:.8}85%{transform:scale(1.15);opacity:1}87%,100%{transform:scale(1.45);opacity:0}}
+@keyframes burst{0%,84%{transform:scale(.6);opacity:0}86%{opacity:1}100%{transform:scale(1.7);opacity:0}}
+
+/* The printable classroom project and the four school games. */
+.ruleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:890px;margin:10px auto}
+.rule,.schoolPoster li{
+  display:flex;align-items:center;text-align:left;gap:14px;
+  direction:ltr;
+  background:#fff;
+  padding:7px 12px;
+  border:2px solid var(--border);
+  border-radius:18px;
+}
+.rule img,.schoolPoster img{width:75px;height:52px;object-fit:contain;border-radius:9px}
+.rule span,.schoolPoster span{flex:1}
+.rule bdi,.schoolPoster bdi{font-size:1.13rem;font-weight:900;display:block;line-height:1.3}
+.rule small,.schoolPoster small{display:block;direction:rtl;font-size:.9rem;color:var(--text)}
+.rule svg{border-radius:50%;border:1px solid #c8c4df;color:transparent}
+.rule[aria-pressed=true]{background:#e9fff7;border-color:#34bb92}
+.rule[aria-pressed=true] svg{background:#15a881;color:white;border-color:transparent}
+#ruleCount{color:var(--purple);font-weight:700}
+.schoolPoster{border:5px dashed #ac94f6;border-radius:22px;padding:14px 25px;margin:auto;max-width:610px}
+.schoolPoster ol{padding:0;list-style:none;margin:5px auto}
+.schoolPoster li{border:0}
+.schoolPoster li:nth-child(odd){background:#f4f1ff}
+.schoolPoster li:nth-child(even){color:#087760}
+.schoolPoster img{width:110px;height:65px}
+.schoolPoster bdi{font-size:1.4rem}
+.schoolGames{max-width:1160px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.schoolGames h2{font-size:1.25rem}
+.schoolGames p{font-size:.92rem}
+.pictureChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:680px;margin:18px auto}
+.pictureChoices:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);max-width:480px}
+.pictureChoices .choice{min-width:0;padding:5px}
+.pictureChoices .choice img{width:100%;aspect-ratio:320/182;object-fit:cover;border-radius:11px}
+.pictureChoices .right img{opacity:.66}
+.clue,.bagList,#myBag{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:15px auto}
+#clueText{font-size:1.25rem;font-weight:900}
+#myBag img{width:85px;border-radius:12px;animation:awardStar .36s ease-out}
+.bagList button{direction:ltr;gap:6px;font-size:1.1rem;font-weight:850}
+.packed{color:var(--green);padding:7px 14px;text-decoration:line-through}
+.gameboard .question{flex-wrap:wrap}
+.gameboard .lessonArt{width:min(100%,280px);margin-top:16px}
+@media(max-width:980px){
+  .schoolGames{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .unitCaption{flex-direction:column}
+}
+@media(max-width:720px){
+  .lessonMode .activityHead{padding:9px 3%;gap:9px;font-size:.94rem}
+  .focusTools{gap:6px}
+  .lessonMode .iconBtn{width:39px;height:39px}
+  .lessonMode .activity>.board{padding:14px 4% 25px}
+  .lessonMode .miniTitle{font-size:.91rem;gap:6px}
+  .lessonMode .study h2,.lessonMode .question{font-size:clamp(1.23rem,5.5vw,1.58rem);line-height:1.35}
+  .lessonMode .meaning{font-size:1.03rem}
+  .lessonMode .hint{font-size:.91rem;margin-top:14px}
+  .lessonMode .actions{gap:10px}
+  .lessonMode .actions button{min-height:48px;font-size:.97rem;min-width:94px;padding:9px 16px}
+  .lessonMode .choice,.lessonMode .chip{font-size:1.02rem}
+  .lessonMode .analog .dial{max-width:46%}
+  .lessonMode .success .finishbuttons{width:100%;flex-direction:row}
+  .lessonMode .success .finishbuttons a{min-width:124px}
+  .ruleGrid{gap:6px}
+  .rule{flex-direction:column;text-align:center;position:relative;padding:6px;gap:4px}
+  .rule svg{position:absolute;top:6px;right:5px}
+  .rule img{width:52px;height:33px}
+  .rule bdi{font-size:.93rem}
+  .rule small{font-size:.79rem;text-align:center}
+  .schoolPoster{padding:12px 6px}
+  .schoolPoster img{width:75px;height:auto}
+  .schoolPoster li{gap:9px;padding:10px}
+  .schoolPoster bdi{font-size:1.09rem}
+  .pictureChoices{gap:9px}
+  .pictureChoices:has(>:nth-child(6)){grid-template-columns:repeat(2,1fr)}
+  .clue button,.bagList button{padding:7px 11px;min-width:auto;font-size:.97rem}
+  .gameboard .question{gap:7px}
+  #myBag img{width:62px}
+}
+@media(max-width:510px){
+  .schoolGames{grid-template-columns:1fr}
+  .lessonMode .activityHead b{font-size:.84rem}
+  .lessonMode .activityHead .meter{height:8px}
+  .lessonMode .activityHead{gap:7px}
+  .lessonMode .lessonArt{width:100%;height:auto;max-height:27vh;object-fit:contain;box-shadow:none}
+  .lessonMode .promptArt .lessonArt{max-width:290px;height:auto}
+  .lessonMode #lessonActions:has(#makePoster){position:sticky;bottom:0;padding:10px;background:white;width:100%}
+  .pictureChoices:has(>:nth-child(3):last-child){grid-template-columns:1fr;max-width:182px}
+}
+@media(max-height:600px) and (orientation:landscape){
+  .lessonMode .activityHead{padding-block:5px}
+  .lessonMode .study:has(>.lessonArt){display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 18px}
+  .lessonMode .study>.lessonArt{grid-area:1/2/5/3;height:auto;width:100%}
+  .lessonMode .study:has(>.lessonArt)>:not(img){grid-column:1;margin:0 auto}
+  .lessonMode .study h2{font-size:1.22rem}
+  .lessonMode .meaning,.lessonMode .hint{font-size:.93rem}
+  .lessonMode .activity>.board{padding-top:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bubbles{display:none}
+}
+@media print{
+  .awardsTabs,.lessonMode .activityHead,.lessonMode .miniTitle,.lessonMode #lessonActions,#notice{display:none}
+  .lessonMode .activity>.board{padding:0}
+  .lessonMode .schoolPoster{width:98%;max-width:none;break-inside:avoid}
+  .lessonMode .schoolPoster li{padding:22px}
+  .lessonMode .schoolPoster img{width:117px}
+}
+

@@ -14,7 +14,7 @@ const bool=(e,answer,hint,art)=>q('هل الجملة صحيحة؟',e,answer?'Yes
 const match=(items, prompt='صِل كل كلمة بمعناها')=>({pairs:items.map(t=>t.split('|')),prompt});
 const gap=(e,correct,others,hint,art='')=>q('اختر الكلمة المناسبة',e,correct,others,hint,art);
 const lesson=(en,ar,words,learn,quiz)=>({en,ar,words:words.split(';').map(x=>x.split('|')),learn,quiz});
-const lessons=[
+const worldLessons=[
 lesson('Around the world','حول العالم',
 "England|إنجلترا;Iraq|العراق;America|أمريكا;Russia|روسيا;Brazil|البرازيل;China|الصين;country|بلد;flag|عَلَم;name|اسم;from|مِن;Where are you from?|من أين أنت؟",
 [

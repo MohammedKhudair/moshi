@@ -314,3 +314,101 @@ th{background:#eeeaff}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
+
+/* Grade four dashboard */
+.bar{gap:28px}
+.homeLink{color:var(--purple);font-weight:750;margin-left:auto}
+.awardLink,.testLink,.tabs a,.unitHeader,.unitCaption,.go,.medal{display:flex;align-items:center;justify-content:center;gap:9px}
+.awardLink,.testLink{background:#fff0d4;color:#833f13;padding:5px 15px;border-radius:17px;font-weight:720;direction:rtl}
+.awardLink img,.testLink img,.medal img{width:35px}
+.testLink{background:#ffeadf;color:#9a4216}
+.hello h1{font-size:clamp(1.8rem,3.38vw,2.82rem)}
+.unitCard{position:relative}
+.unitBadge{position:absolute;top:10px;right:10px;border-radius:14px;background:#fffffff2;padding:3px 12px;font-weight:960;font-size:1.05rem;box-shadow:0 3px #30317113}
+.unitCaption{justify-content:space-between;padding:17px 14px;gap:4px}
+.unitCaption h3{font-size:1.09rem}
+.soon,.go,.medal{display:inline-flex;border-radius:20px;background:#f2f2fa;color:#616487;padding:4px 12px;font-size:.87rem;font-weight:680}
+.go{color:#fff;background:var(--purple);gap:4px;padding:5px 9px}
+.available{box-shadow:0 0 0 3px #8765f6,0 6px #d5cbff}
+.available .meter{position:absolute;width:100%;bottom:0;height:6px}
+.unitHeader{justify-content:flex-start;gap:18px;background:#fff;padding:16px 22px;border:1px solid var(--border);border-radius:24px}
+.unitHeader img{width:130px;border-radius:15px}
+.unitHeader .summary{margin-right:auto}
+.unitHeader select{font:inherit;font-weight:800;font-size:1.35rem;border:0;color:var(--ink);background:transparent;cursor:pointer;padding-left:30px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#6841e6 50%),linear-gradient(135deg,#6841e6 50%,transparent 50%);background-position:8px 54%,15px 54%;background-size:7px 7px;background-repeat:no-repeat}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:22px auto 32px}
+.tabs a{border-radius:21px;font-weight:780;font-size:1.17rem;background:var(--paper);color:var(--label);min-height:88px;box-shadow:0 4px var(--edge);border:2px solid transparent;transition:.18s}
+.tabs a:nth-child(1){--paper:#eee7ff;--label:#5734b0;--edge:#b69afe}
+.tabs a:nth-child(2){--paper:#dcfaf0;--label:#046653;--edge:#6ed6b3}
+.tabs a:nth-child(3){--paper:#dff2ff;--label:#18589b;--edge:#85c7fa}
+.tabs a:nth-child(4){--paper:#fff0d8;--label:#934408;--edge:#ffbc66}
+.tabs a[aria-current],.tabs a:hover{border-color:var(--label);box-shadow:0 4px var(--label)}
+.tabs img{width:62px;transition:transform .2s}
+.tabs a:hover img{transform:rotate(-9deg) scale(1.08)}
+.testCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:800px;margin:auto}
+.testCards img,.diploma img{width:102px}
+.testCards p,.waiting p,.history p,.unitSummary{margin:12px auto 20px}
+.other{display:block;text-align:center;color:var(--purple);font-weight:700;margin:28px auto}
+.grid .word{direction:rtl;flex-wrap:wrap;justify-content:center}
+.grid .word img{width:100%;border-radius:14px}
+.grid .word[aria-disabled]{cursor:default}
+.grid .word[href]{color:var(--purple);border-color:currentColor}
+.history,.diploma,.waiting{margin:30px auto;max-width:800px}
+.medal{background:#fff3d3;color:#7b4c07;margin:14px 5px 0}
+.diploma{border:5px double #ffc249}
+.diploma button{margin:18px auto}
+@media(max-width:1050px){
+ .unitCaption{flex-direction:column;gap:8px}
+ .tabs a{font-size:1rem}
+}
+@media(max-width:900px){
+ .bar{flex-wrap:nowrap;gap:12px}
+ .tabs{gap:10px}
+ .tabs a{flex-direction:column;gap:1px;padding:8px 0}
+ .tabs img{width:52px}
+ .unitHeader .summary{flex-direction:column}
+ .unitHeader .meter{width:105px}
+}
+@media(max-width:720px){
+ .hello h1{font-size:clamp(1.4rem,6.5vw,2rem);margin:8px auto}
+ .bar{justify-content:space-between;flex-wrap:wrap;gap:6px}
+ .homeLink{margin:0;font-size:.88rem}
+ .tools{gap:7px}
+ .awardLink,.testLink{font-size:.85rem;gap:4px;padding:5px 8px}
+ .awardLink img,.testLink img{width:27px}
+ .score{min-width:47px;padding:0 6px;gap:3px;font-size:1rem}
+ .score svg{width:18px}
+ .tools .iconBtn,.score{width:auto;height:37px}
+ .tools .iconBtn{width:37px}
+ .brand{font-size:1.4rem;gap:4px}
+ .brand img{width:37px}
+ .unitHeader{gap:10px;padding:12px;flex-wrap:wrap}
+ .unitHeader img{width:82px}
+ .unitHeader select{font-size:1.05rem}
+ .unitHeader p{font-size:.86rem}
+ .unitHeader .summary{flex-direction:row;width:100%}
+ .unitHeader .meter{flex:1}
+ .tabs{gap:7px;margin:16px auto 23px}
+ .tabs a{min-height:76px;font-size:clamp(.76rem,3.25vw,1rem);border-radius:15px}
+ .tabs img{width:44px}
+ .unitCaption{padding:10px 3px 14px;gap:5px}
+ .unitCaption h3{font-size:1rem}
+ .unitBadge{top:6px;right:6px;font-size:.82rem;padding:1px 7px}
+ .testCards{grid-template-columns:1fr}
+ .testCards img{width:74px}
+}
+@media(max-width:480px){
+ .homeLink{position:absolute;left:50%;transform:translateX(-50%);top:59px}
+ .bar{position:relative;padding-bottom:32px}
+ .bar:has(.homeLink[hidden]){padding-bottom:9px}
+}
+@media(max-width:360px){
+ .bar{width:97%}
+ .tools{gap:4px}
+ .brand img{width:28px}
+ .awardLink{padding:4px}
+}
+@media print{
+ header,footer,.history,.heading,.awards,.unitSummary,.callout,.stats,.diploma button{display:none}
+ .diploma{margin-top:20vh;padding:70px 20px}
+}
+

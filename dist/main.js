@@ -22,8 +22,6 @@ const en=t=>'<bdi lang="en" dir="ltr">'+t+'</bdi>';
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.svg" alt="">';
 const act=(id,label,cls='soft',extra='')=>'<button type="button" class="'+cls+'" data-do="'+id+'" '+extra+'>'+label+'</button>';
 function shuffle(a){let r=a.slice();for(let i=r.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
-const names=[['home','book','دروسي'],['games','game','ألعابي'],['words','library','قاموسي'],['awards','trophy','إنجازاتي']];
-$('nav').innerHTML=names.map(([route,i,title])=>'<a id="n-'+route+'" href="#'+route+'">'+icon(i,22)+title+'</a>').join('');
 let data={stars:Array(8).fill(0),pos:Array(8).fill(0),review:[],on:true,last:0};
 let saved=true;
 try{Object.assign(data,JSON.parse(localStorage.getItem("moshi-v1")||'{}'))}catch(err){saved=false}
@@ -67,17 +65,110 @@ function card(i){
  <div class="cardText"><h3>${en(lesson.en)}</h3><p>${lesson.ar}</p>${stars(data.stars[i])}</div></a>`
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}
-function home(){
- const next=nextIndex(),complete=done()===8;
- app.innerHTML=`<section class="hero"><div class="sky"></div>${img('flight','flight')}
- <div class="hello"><div class="tag">${icon('book',19)} الوحدة الثانية <span></span>${en('Unit 2')}</div>
- <h1>رحلة حول العالم</h1>
- <p>تعلّم الإنجليزية مع موشي واجمع النجوم!</p>
- <a class="primary" href="${complete?'#games':'#lesson/'+(next+1)}">${icon('play',23)} ${complete?'العب مع موشي':(data.pos[next]||done())?'أكمل الرحلة':'ابدأ الرحلة'}</a></div></section>
- <section><div class="sectionTitle"><h2>${icon('book',30)}دروس الوحدة</h2>
- <div class="summary">${done()} من 8 دروس ${meter(done(),8)}</div></div>
- <div class="grid">${lessons.map((l,i)=>card(i)).join('')}</div></section>`;
+const unitNames=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'];
+const units=['unit1','1','unit3','8','unit5','6','5','unit8'].map((pic,index)=>({
+ number:index+1, label:'الوحدة '+unitNames[index],pic,available:index===1
+}));
+const sections=[
+ ['lessons','read','دروسي'],
+ ['games','playpad','ألعابي'],
+ ['words','vocab','قاموسي'],
+ ['tests','test','اختباراتي']
+];
+const unitLink=(n,section='lessons')=>'#unit/'+n+'/'+section;
+function unitCard(unit){
+ const {number,available,pic,label}=unit;
+ return `<a class="lessonCard unitCard ${available?'available':''}" href="${unitLink(number)}">
+ <div class="cover">${img(pic)}<span class="unitBadge" dir="ltr">Unit ${number}</span></div>
+ <div class="unitCaption"><h3>${label}</h3>
+ ${available?'<span class="go">'+icon('play',18)+'حول العالم</span>':'<span class="soon">قريبًا</span>'}</div>
+ ${available?meter(done(),8):''}</a>`;
 }
+function home(){
+ const started=data.pos.some(Boolean);
+ const resume=done()===8?'#tests/2':started?'#lesson/'+(nextIndex()+1):unitLink(2);
+ app.innerHTML=`<section class="hero"><div class="sky"></div>${img('flight','flight')}
+ <div class="hello"><div class="tag">${icon('book',19)} الصف الرابع الابتدائي</div>
+ <h1>تعلّم الإنجليزية مع موشي!</h1>
+ <p>اختر وحدتك، العب واجمع النجوم!</p>
+ <a class="primary" href="${resume}">${icon('play',22)}${done()===8?'اختبر نفسك':started?'أكمل رحلتك':'ابدأ الرحلة'}</a></div></section>
+ <section><div class="sectionTitle"><h2>${icon('layers',28)}اختر وحدتك</h2>
+ <a class="testLink" href="#tests">${img('test')}اختبار الوحدات</a></div>
+ <div class="grid">${units.map(unitCard).join('')}</div></section>`;
+}
+function unitHeader(unit,section){
+ const options=units.map(u=>`<option value="${u.number}" ${u===unit?'selected':''}>${u.label}</option>`).join('');
+ return `<div class="unitHeader">${img(unit.pic)}
+ <div><select aria-label="تغيير الوحدة" id="unitSelect">${options}</select>
+ <p>${unit.available?'حول العالم · '+en('Around the world'):'قريبًا مع موشي'}</p></div>
+ ${unit.available?'<div class="summary">'+done()+' من 8 دروس '+meter(done(),8)+'</div>':''}</div>
+ <div class="tabs">${sections.map(([id,pic,name])=>`<a href="${unitLink(unit.number,id)}" ${id===section?'aria-current="page"':''}>${img(pic)}${name}</a>`).join('')}</div>`;
+}
+function viewUnit(unit,section){
+ if(!sections.some(([id])=>id===section))section='lessons';
+ if(section==='tests')testMenu(unit);
+ else if(!unit.available){
+  app.innerHTML=`<div class="board waiting">${img('moshi','smallCat')}<h2>${unit.label} قريبًا!</h2>
+  <p>تعال نكتشف العالم في الوحدة الثانية.</p>
+  <a class="primary small" href="${unitLink(2,section)}">اذهب إلى الوحدة الثانية</a></div>`;
+ }else if(section==='games')gamesPage();
+ else if(section==='words')dict();
+ else app.innerHTML='<div class="grid">'+lessons.map((l,i)=>card(i)).join('')+'</div>';
+ app.insertAdjacentHTML('afterbegin',unitHeader(unit,section));
+ $('unitSelect').onchange=event=>location.hash=unitLink(event.target.value,section);
+}
+function testMenu(unit){
+ const currentUnit=unit?.available;
+ app.innerHTML=(unit?'':title('اختبار الوحدات','book','اختر نوع الاختبار'))+`
+ <div class="testCards">
+ <a class="board" href="${currentUnit?'#tests/2':'#tests/choose'}">${img('test')}
+ <h2>اختبار وحدة</h2><p>${currentUnit?'الوحدة الثانية · 12 سؤالًا':'اختر وحدة لتختبر ما تعلّمته'}</p>
+ <span class="primary small">${currentUnit?'ابدأ الاختبار':'اختر الوحدة'}</span></a>
+ <div class="board">${img('cup')}<h2>الاختبار الشامل</h2>
+ <p>40 سؤالًا من الوحدات الثماني</p><span class="soon">يتاح بعد اكتمال الوحدات</span></div></div>
+ ${currentUnit?'<a href="#tests/choose" class="other">اختبار وحدة أخرى</a>':''}`;
+}
+function chooseTest(){
+ app.innerHTML=title('اختبار وحدة','book','اختر الوحدة التي تريد اختبارها')+
+ '<div class="grid">'+units.map(u=>`<a class="word" ${u.available?'href="#tests/2"':'aria-disabled="true"'}>${img(u.pic)}<b>${u.label}</b><span>${u.available?'ابدأ':'قريبًا'}</span></a>`).join('')+'</div>';
+}
+let exam=null;
+function beginTest(){
+ const pool=lessons.map((lesson,i)=>shuffle(lesson.quiz.map((question,j)=>[i,j])));
+ const questions=pool.map(group=>group.pop());
+ exam={questions:shuffle(questions.concat(shuffle(pool.flat()).slice(0,4))),missed:[]};
+ step=0;
+ showStep();
+}
+function finishTest(){
+ const {questions,missed}=exam;
+ const points=Math.round(100*(questions.length-missed.length)/questions.length);
+ const results=data.results||[];
+ data.results=[{points,missed},...results].slice(0,10);
+ persist();
+ exam=null;
+ app.innerHTML=`<section class="board finish">${img('cup')}<h1>أكملت اختبار الوحدة الثانية!</h1>
+ <h2>${points} من 100</h2><p>أجبت عن ${questions.length-missed.length} من ${questions.length} من أول محاولة.</p>
+ ${mistakeLinks(missed)}
+ <div class="finishbuttons">${act('retryTest','اختبر نفسك مجددًا','primary')}<a href="#awards" class="soft">إنجازاتي</a></div></section>`;
+ window.scrollTo(0,0);
+}
+function mistakeLinks(missed){
+ const indexes=[...new Set(missed.map(key=>Number(key.split(':')[0])))];
+ return indexes.length?'<p>تدرّب أكثر على هذه الدروس</p><div class="finishbuttons">'+indexes.map(i=>'<a class="soft" href="#lesson/'+(i+1)+'">'+lessons[i].ar+'</a>').join('')+'</div>':'';
+}
+function achievements(){
+ awards();
+ const history=data.results||[];
+ const badges=[done()>0?'بداية موفّقة':'',done()===8?'بطل الوحدة الثانية':'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
+ const certificate=done()===8?'<section class="board diploma">'+img('cup')+'<h2>شهادة إتمام الوحدة الثانية</h2><p>أتممت دروس حول العالم الثمانية وجمعت 24 نجمة!</p>'+act('print','اطبع شهادتي','soft')+'</section>':'';
+ app.insertAdjacentHTML('beforeend',`<section class="board history">
+ <h2>اختبارات الوحدة الثانية</h2>
+ ${history.length?'<p>أحدث الدرجات من 100</p><div class="filters">'+history.map(r=>'<b class="tag">'+r.points+'</b>').join('')+'</div>'+mistakeLinks(history[0].missed):'<p>ستظهر درجاتك هنا بعد أول اختبار.</p>'}
+ <a class="primary small" href="#tests/2">اختبر نفسك</a>
+ ${badges.map(badge=>'<span class="medal">'+img('cup')+badge+'</span>').join('')}</section>${certificate}`);
+}
+
 const title=(heading,i,desc)=>'<div class="heading"><h1>'+icon(i,36)+heading+'</h1><p>'+desc+'</p></div>';
 let wordList=[],filterIndex=-1;
 function dict(){
@@ -100,7 +191,7 @@ function drawWords(){
 const reviewCount=()=>data.review.length;
 function awards(){
  app.innerHTML=title('إنجازاتي','trophy',saved?'يحفظ موشي تقدّمك في هذا المتصفّح على هذا الجهاز.':'التخزين غير متاح في هذا المتصفّح. سيبقى التقدّم حتى تعيد تحميل الصفحة.')+
- '<div class="stats"><div>'+img('moshi')+'<div><b>'+done()+' من 8</b>دروس مكتملة</div></div><div><span class="won">'+icon('star',58)+'</span><div><b>'+total()+' من 24</b>نجمة جمعتها</div></div></div>'+
+ '<h2 class="unitSummary">الوحدة الثانية · حول العالم</h2><div class="stats"><div>'+img('moshi')+'<div><b>'+done()+' من 8</b>دروس مكتملة</div></div><div><span class="won">'+icon('star',58)+'</span><div><b>'+total()+' من 24</b>نجمة جمعتها</div></div></div>'+
  '<div class="callout"><div><h2>'+(done()===8?'أحسنت، أكملت الوحدة!':'كيف أجمع النجوم؟')+'</h2><p>نجمة عند إنهاء بطاقات الدرس، والثانية في منتصف التمارين، والثالثة عند حلّها كلّها.</p></div>'+
  (reviewCount()?'<a href="#review" class="primary">راجع أخطائي ('+reviewCount()+')</a>':'')+'</div>'+
  '<div class="awards">'+lessons.map((l,i)=>'<a href="#lesson/'+(i+1)+'">'+img(i+1)+'<div><b>'+l.ar+'</b>'+meter(data.pos[i],l.learn.length+l.quiz.length)+'</div>'+stars(data.stars[i])+'</a>').join('')+'</div>'
@@ -136,17 +227,18 @@ function startLesson(index){
 }
 function showStep(){
  stop();now=180;correct=false;wrong=false;orderedReset();
- if(review){let [i,j]=review[step].split(':').map(Number);li=i;learn=null;quiz=current().quiz[j]}
+ if(exam){const [i,j]=exam.questions[step];li=i;learn=null;quiz=current().quiz[j]}
+ else if(review){let [i,j]=review[step].split(':').map(Number);li=i;learn=null;quiz=current().quiz[j]}
  else {learn=current().learn[step];quiz=current().quiz[step-current().learn.length]}
- const max=review?review.length:totalSteps(),l=current(),part=review?'مراجعة أخطائي':learn?(li===7?'وقت القصّة':'تعلّم'):'تدرّب';
+ const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار الوحدة الثانية':review?'مراجعة أخطائي':learn?(li===7?'وقت القصّة':'تعلّم'):'تدرّب';
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
- <div class="activityHead"><a class="iconBtn" href="#${review?'awards':'home'}" aria-label="خروج">${icon('close')}</a>
+ <div class="activityHead"><a class="iconBtn" href="#${exam?'unit/2/tests':review?'awards':'unit/2'}" aria-label="خروج">${icon('close')}</a>
  <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b></div>
  <div class="board"><div class="miniTitle">${review?l.ar:'الدرس '+(li+1)} ${detail}</div>
  ${learn?renderLearn():renderQuiz()}
  <div id="feedback" role="status"></div>
- <div class="actions">${step?act('prev','السابق','plain'):''}
+ <div class="actions">${step&&!exam?act('prev','السابق','plain'):''}
  ${learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
  </div></div></section>`;
  window.scrollTo(0,0);
@@ -173,7 +265,7 @@ function renderQuiz(){
 }
 function arrange(){return '<div class="sentence" dir="ltr">'+(picked.length?picked.map((w,i)=>act('undo/'+i,en(order[w]),'chip')).join(''):'<span dir="rtl">اضغط على الكلمات بالترتيب</span>')+'</div><div class="pieces" dir="ltr">'+order.map((w,i)=>act('pick/'+i,en(w),'chip',picked.includes(i)?'disabled':'')).join('')+'</div>'}
 function progress(n){
- if(review)return;
+ if(review||exam)return;
  const l=current();data.pos[li]=Math.max(n,data.pos[li]);
  const solved=data.pos[li]-l.learn.length;
  data.stars[li]=solved<0?0:solved>=l.quiz.length?3:solved>=Math.ceil(l.quiz.length/2)?2:1;
@@ -182,8 +274,9 @@ function progress(n){
 function feedback(win,extra=''){
  if(correct)return;
  stop();correct=win;tone(win);
- const id=quizId(),f=$('feedback');
+ const id=exam?exam.questions[step].join(':'):quizId(),f=$('feedback');
  if(!win){
+ if(exam&&!wrong)exam.missed.push(id);
  wrong=true;if(!data.review.includes(id))data.review.push(id);persist();
  f.className='try';f.textContent='حاول مرّة أخرى. '+(extra||quiz.hint||'ابحث عن الكلمتين المتطابقتين.');
  }else{
@@ -213,7 +306,7 @@ function finish(){
  '<p>'+(review?'أعدت حلّ '+review.length+' من التمارين.':'أكملت '+done()+' من 8 دروس وجمعت '+total()+' نجمة.')+'</p>'+
  '<div class="finishbuttons">'+(reviewCount()?'<a class="soft" href="#review">راجع أخطائي ('+reviewCount()+')</a>':'')+
  (next!==-1?'<a class="primary" href="#lesson/'+(next+1)+'">الدرس التالي</a>':'<a class="primary" href="#awards">إنجازاتي</a>')+
- '<a class="plain" href="#home">دروسي</a></div></section>';window.scrollTo(0,0)
+ '<a class="plain" href="#unit/2">دروسي</a></div></section>';window.scrollTo(0,0)
 }
 
 const games=[['wheel',7,'عجلة الأرقام','أدر العجلة واختر اسم العدد.'],['clock',5,'ساعة موشي','اضبط العقارب على الوقت الصحيح.'],['memory',1,'لعبة الذاكرة','طابق كل كلمة إنجليزية بمعناها.']];
@@ -226,7 +319,7 @@ let target,gameScore,openCards=[],deck=[],tries,deckMatch;
 function runGame(id){
  let option=games.find(g=>g[0]===id);if(!option){gamesPage();return}
  game=id;gameScore=0;round=0;spinning=false;ready=true;
- app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="#games" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span></div><div class="board gameboard" id="gameboard"></div></div>';newRound()
+ app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="#unit/2/games" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span></div><div class="board gameboard" id="gameboard"></div></div>';newRound()
 }
 function newRound(){
  stop();correct=false;ready=true;round++;
@@ -287,25 +380,51 @@ function flip(btn,j){
  }
 }
 function route(){
- stop();review=null;game='';const [id,arg]=location.hash.slice(1).split('/');
- const tab=({lesson:'home',review:'awards'})[id]||id||'home';
- for(const [route] of names){const a=$('n-'+route);a.classList.toggle('active',route===tab);if(route===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
- if(id==='lesson'&&lessons[+arg-1])startLesson(+arg-1);
- else if(id==='games')arg?runGame(arg):gamesPage();
- else if(id==='words')dict();
- else if(id==='awards'||id==='review'&&!reviewCount())awards();
- else if(id==='review'){step=0;review=data.review.slice();showStep()}
- else home();
- document.title='موشي | '+(id==='lesson'?current().ar:names.find(x=>x[0]===tab)?.[2]||'الوحدة الثانية');
- window.scrollTo(0,0)
+ stop();
+ review=null;
+ game='';
+ exam=null;
+ const [id,arg,section]=location.hash.slice(1).split('/');
+ $('homeLink').hidden=!id||id==='home';
+ let pageTitle='الوحدات';
+ if(id==='lesson'&&lessons[+arg-1]){
+  startLesson(+arg-1);
+  pageTitle=current().ar;
+ }else if(id==='unit'&&units[+arg-1]){
+  const unit=units[+arg-1];
+  viewUnit(unit,section);
+  pageTitle=unit.label;
+ }else if(id==='games'||id==='words'){
+  if(id==='games'&&arg)runGame(arg);
+  else viewUnit(units[1],id);
+  pageTitle=id==='games'?'ألعابي':'قاموسي';
+ }else if(id==='tests'){
+  pageTitle='اختبار الوحدات';
+  if(arg==='2')beginTest();
+  else if(arg==='choose')chooseTest();
+  else testMenu();
+ }else if(id==='review'&&reviewCount()){
+  step=0;
+  review=data.review.slice();
+  showStep();
+  pageTitle='مراجعة أخطائي';
+ }else if(id==='awards'||id==='review'){
+  achievements();
+  pageTitle='إنجازاتي';
+ }else home();
+ document.title='موشي | '+pageTitle;
+ window.scrollTo(0,0);
 }
 app.addEventListener('click',event=>{
  const btn=event.target.closest('[data-do]');if(!btn)return;
  const [cmd,param,param2]=btn.dataset.do.split('/'),i=Number(param);
  switch(cmd){
+ case 'print':window.print();break;
+ case 'retryTest':beginTest();break;
  case 'next':
  if(!learn&&!correct)return;
  if(learn)progress(step+1);
+ if(exam){step++;if(step===exam.questions.length)finishTest();else showStep();break}
  if(++step>=(review?review.length:totalSteps()))finish();else showStep();break;
  case 'prev':if(step>0){--step;showStep()}break;
  case 'read':case 'slow':speak(learn?learn.e:quiz.e.replace('___',quiz.correct),btn,cmd==='slow');break;

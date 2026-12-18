@@ -368,7 +368,8 @@ function feedback(win,extra=''){
  stop();correct=win;tone(win);
  const id=exam?exam.questions[step].join(':'):quizId(),f=$('feedback');
  if(!win){
- if(++errorsThisStep>=3)$('skipQuestion').hidden=false;
+ errorsThisStep++;
+ if(errorsThisStep>=3)$('skipQuestion').hidden=false;
  if(exam&&!wrong)exam.missed.push(id);
  wrong=true;if(!data.review.includes(id))data.review.push(id);persist();
  f.className='try';f.textContent='حاول مرّة أخرى. '+(extra||quiz.hint||'ابحث عن الكلمتين المتطابقتين.');
@@ -564,7 +565,10 @@ app.addEventListener('click',event=>{
  $('arrange').innerHTML=arrange();$('feedback').textContent='';$('feedback').className='';break;
  case 'verify':
  if(quiz.setTime)feedback(now===quiz.setTime);
- else if(picked.length!==order.length)notice('استخدم كلّ الكلمات أولًا.');
+ else if(picked.length!==order.length){
+   if(picked.length)feedback(false,'استخدم كلّ الكلمات أولًا.');
+   else notice('اختر الكلمات بالترتيب أولًا.');
+ }
  else feedback(picked.map(j=>order[j]).join(' ')===quiz.e,'جرّب البدء بهذه الكلمات '+quiz.e.split(' ').slice(0,2).join(' ')+' …');
  break;
  case 'restart':runGame(game);break;

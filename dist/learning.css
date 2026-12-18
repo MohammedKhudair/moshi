@@ -342,3 +342,5 @@
 .resultScore strong{font-size:clamp(2.7rem,7vw,4rem);line-height:1.2}
 .testResult>b{display:block;color:#5832be;font-size:1.35rem;margin-top:6px}
 .testResult .finishbuttons>*{min-width:170px}
+.lessonMode #skipQuestion{background:#fff1bf;border-color:#f1c356;color:#773d05;box-shadow:0 3px #e4ae39;font-weight:850}
+.finishbuttons .soft:disabled{color:#676584;background:#eeeff6;cursor:default}

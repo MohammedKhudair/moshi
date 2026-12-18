@@ -117,7 +117,7 @@ function finish(){
     <p>${text}</p>
     <div class="finishbuttons">
       <a class="primary" href="${unitLink(unitNo)}">دروسي</a>
-      ${reviewCount()?'<a class="plain" href="#review/'+unitNo+'">راجع أخطائي ('+reviewCount()+')</a>':''}
+      ${reviewCount()?'<a class="soft" href="#review/'+unitNo+'">أراجع أخطائي</a>':'<button class="soft" disabled title="لا توجد أخطاء للمراجعة">أراجع أخطائي</button>'}
     </div>
   </section>`;
   window.scrollTo(0,0);

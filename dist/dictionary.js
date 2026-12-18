@@ -227,16 +227,28 @@ const dictionary=(()=>{
       else{
         const id=shuffle(w.ids).find(i=>wordExamples[i][0].length>w.e.length+1)??w.ids[0];
         const [s,a,p]=wordExamples[id];
+        challenge.sentence=s;
         prompt=scene(p)+'<h2>'+en(targetText(s,w.e,true))+'</h2><p>'+a+'</p>';
       }
       answers=challenge.choices.map(({e,a,art},i)=>act('lexAnswer/'+i,stage?en(e):scene(art)+'<b>'+a+'</b>','lexAnswer')).join('');
     }else{
       const letters=w.e.toLowerCase().match(/[a-zé]/g);
+      challenge.target=letters;
       challenge.letters=shuffle(letters);
       if(challenge.letters.join('')===letters.join(''))challenge.letters.reverse();
       challenge.picked=[];
-      prompt=scene(w.art)+'<p>'+w.a+'</p>'+act('lexReplay',icon('sound',22)+'استمع','soft');
-      answers='<div id="lexSpelling"></div>';
+      prompt=scene(w.art)+'<p>'+w.a+'</p>'+ `<div class="lexTools">
+        ${act('lexReplay',icon('sound',22)+'استمع','soft')}
+        ${act('lexHelp',img('lex/light-bulb')+'اطلب مساعدة','lexHelp')}
+      </div>`;
+      answers=`<div id="lexSpelling">
+        <div class="lexSlots">
+          <bdi lang="en" dir="ltr" id="lexAttempt" aria-live="polite" aria-atomic="true"></bdi>
+          ${act('lexUndo',icon('close',25),'lexErase','aria-label="احذف آخر حرف" title="احذف آخر حرف"')}
+        </div>
+        <div dir="ltr">${challenge.letters.map((c,i)=>act('lexLetter/'+i,c,'lexTile')).join('')}</div>
+        <div>${act('lexVerify','تحقّق','soft')}</div>
+      </div>`;
     }
     app.innerHTML=`<section class="lexFocus">${top()}<div class="lexBody lexQuiz">
       <div class="lexSteps">تحدّي الكلمة · ${stage+1} من 3 ${meter(stage,3)}</div>
@@ -249,36 +261,59 @@ const dictionary=(()=>{
     if(stage===2)spell();
     if(stage===0)speak(w.e,app.querySelector('[data-do="lexReplay"]'));
   }
-  function spell(){
+  function nextMissing(){
+    const {target,letters,picked}=challenge;
+    return target.findIndex((c,i)=>letters[picked[i]]!==c);
+  }
+  function helpSpell(){
+    const pos=nextMissing();
+    if(pos<0||challenge.done)return;
+    const {target,letters,picked}=challenge;
+    const tile=letters.findIndex((c,i)=>c===target[pos]&&!picked.includes(i));
+    if(tile!==-1)picked[pos]=tile;
+    else{
+      // The needed tile is already farther along. Keep every tile unique.
+      const other=picked.findIndex((i,k)=>k>pos&&letters[i]===target[pos]);
+      [picked[pos],picked[other]]=[picked[other],picked[pos]];
+    }
+    spell(pos);
+  }
+  function spell(hint=-1){
     const {picked,letters}=challenge;
     let pos=0;
-    const slots=wordList[focus].e.replace(/[a-zé]/gi,original=>{
-      const c=letters[picked[pos++]]||'_';
-      return original===original.toUpperCase()?c.toUpperCase():c;
+    $('lexAttempt').innerHTML=wordList[focus].e.replace(/[a-zé]/gi,original=>{
+      const c=letters[picked[pos]]||'_';
+      const letter=original===original.toUpperCase()?c.toUpperCase():c;
+      return pos++===hint?'<mark class="lexTarget">'+letter+'</mark>':letter;
     });
-    $('lexSpelling').innerHTML=`<div class="lexSlots">${en(slots)}</div>
-      <div dir="ltr">${letters.map((c,i)=>act('lexLetter/'+i,c,'lexTile',picked.includes(i)?'disabled':'')).join('')}</div>
-      <div>${act('lexUndo','تراجع','soft',picked.length?'':'disabled')}${act('lexVerify','تحقّق','soft',picked.length===letters.length?'':'disabled')}</div>`;
+    app.querySelectorAll('.lexTile').forEach((tile,i)=>tile.disabled=picked.includes(i));
+    app.querySelector('.lexErase').disabled=!picked.length;
+    app.querySelector('.lexHelp').disabled=nextMissing()===-1;
+    app.querySelector('[data-do="lexVerify"]').disabled=picked.length!==letters.length;
   }
   function check(ok){
     const w=wordList[focus];
     stop();
     tone(ok);
+    const word=en('<mark class="lexTarget">'+w.e+'</mark>');
     if(!ok){
       challenge.errors++;
       w.state.review=true;
       w.state.mastered=false;
       save(w);
-      $('lexFeedback').innerHTML='حاول مرة أخرى!'+(challenge.errors>=2?' '+en(w.e):'');
+      $('lexFeedback').innerHTML='حاول مرة أخرى!'+(challenge.errors>=2?' '+word:'');
       if(challenge.stage===2){
         challenge.picked=[];
         spell();
-        $('lexFeedback').innerHTML='جرّب ترتيب حروف '+en(w.e);
+        $('lexFeedback').innerHTML='جرّب ترتيب حروف '+word;
       }
       return;
     }
     challenge.done=true;
-    $('lexFeedback').innerHTML='أحسنت! '+en(w.e);
+    if(challenge.stage===1){
+      app.querySelector('.lexPrompt h2 bdi').innerHTML=targetText(challenge.sentence,w.e);
+    }
+    $('lexFeedback').innerHTML='أحسنت! '+word;
     app.querySelectorAll('.lexChoices button').forEach(b=>b.disabled=true);
     const next=app.querySelector('[data-do="lexNext"]');
     next.hidden=false;
@@ -333,9 +368,10 @@ const dictionary=(()=>{
         btn.classList.add(right?'lexRight':'lexWrong');
         if(!right)btn.disabled=true;
         check(right);break;
+      case 'lexHelp':helpSpell();break;
       case 'lexLetter':challenge.picked.push(i);spell();break;
       case 'lexUndo':challenge.picked.pop();spell();break;
-      case 'lexVerify':check(challenge.picked.map(j=>challenge.letters[j]).join('')===wordList[focus].e.toLowerCase().replace(/[^a-zé]/g,''));break;
+      case 'lexVerify':check(nextMissing()===-1);break;
       case 'lexNext':if(challenge.done)challenge.stage===2?win():round(challenge.stage+1);break;
     }
   }

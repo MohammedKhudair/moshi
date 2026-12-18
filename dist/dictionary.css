@@ -177,10 +177,45 @@
 .lexAnswer{font-size:1.15rem;flex:1;font-weight:850;padding:14px;overflow-wrap:anywhere}
 .lexAnswer .lexScene{margin:0 auto 10px}
 .lexAnswer b{font-size:1rem}
-.lexQuiz #lexFeedback{min-height:46px;font-size:1.2rem;font-weight:800;color:var(--pop)}
-#lexSpelling{width:100%}
+.lexQuiz #lexFeedback{min-height:48px;font-size:1.2rem;font-weight:800;color:var(--pop)}
+.lexQuiz .lexTarget{
+  padding:.02em .2em;border-radius:.32em;background:#ffe681;color:#45225e;
+  box-shadow:0 2px #edbd3c;box-decoration-break:clone;-webkit-box-decoration-break:clone
+}
+#lexFeedback bdi{font-size:1.14em;font-weight:950;margin-inline:5px;overflow-wrap:anywhere}
+#lexFeedback .lexTarget{padding:.06em .45em}
+.lexPrompt h2 bdi{overflow-wrap:anywhere;line-height:1.6}
+.lexTools,.lexHelp,.lexErase{display:flex;align-items:center;justify-content:center;gap:8px}
+.lexTools{margin:10px auto 0;gap:12px;flex-wrap:wrap}
+.lexTools .soft,.lexHelp{margin:0;padding:8px 18px;min-height:48px;font-size:1rem;font-weight:750}
+.lexHelp{color:#693a05;background:#fff0b6;border:2px solid #ffce52;border-radius:16px;box-shadow:0 3px #ecb445}
+.lexHelp img{width:26px;height:26px}
+.dark .lexHelp{background:#533d1c;color:#ffeb9e;border-color:#be8a32;box-shadow:0 3px #352510}
+.lexHelp:enabled:active,.lexErase:enabled:active{transform:translateY(2px);box-shadow:none}
+.lexHelp:disabled{opacity:.55;box-shadow:none}
+#lexSpelling{width:100%;min-width:0}
 #lexSpelling>div{flex-wrap:wrap;gap:9px;margin-bottom:14px}
-.lexSlots{font-size:clamp(1.3rem,4vw,1.85rem);letter-spacing:.1em;font-weight:950;word-spacing:.4em;background:var(--paper);border:2px dashed var(--edge);padding:10px;border-radius:15px;overflow-wrap:anywhere}
+.lexSlots{
+  direction:ltr;position:relative;min-height:72px;background:var(--paper);border:2px dashed var(--edge);
+  padding:10px 60px;border-radius:18px
+}
+#lexAttempt{min-width:0;font-size:clamp(1.3rem,4vw,1.85rem);letter-spacing:.1em;font-weight:950;word-spacing:.4em;overflow-wrap:anywhere}
+#lexAttempt .lexTarget{padding-inline:0}
+.lexErase{
+  position:absolute;right:10px;top:calc(50% - 22px);width:44px;height:44px;
+  color:#ad2448;background:#ffe3eb;border:2px solid #ffa8be;border-radius:50%;box-shadow:0 3px #f994ad
+}
+.lexErase svg{stroke-width:3}
+.dark .lexErase{color:#ffccda;background:#602741;border-color:#bd597b;box-shadow:0 3px #36162a}
+@media(max-width:410px){
+  .lexTools{gap:8px}
+  .lexTools .soft,.lexHelp{padding-inline:10px;font-size:.91rem;gap:5px}
+  .lexSlots{padding-inline:12px 60px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #lexAttempt .lexTarget,.lexPrompt .lexTarget{animation:lexFill .36s ease-out}
+  @keyframes lexFill{from{background:#9cecd0;box-shadow:0 0 0 5px #54daae55}}
+}
 .lexTile{min-width:44px;min-height:46px;background:var(--paper);border:1px solid var(--border);box-shadow:0 3px var(--border);border-radius:12px;font-weight:900;font-size:1.35rem}
 #lexSpelling button:disabled{opacity:.45}
 .lexPrize{font-size:2rem;font-weight:950;margin:12px auto}
@@ -251,7 +286,6 @@
 .lexAnswer.lexRight{border-color:#15aa82;box-shadow:0 4px #15aa82}
 .lexAnswer.lexWrong{opacity:.55;border-color:#ec9177;box-shadow:none}
 .lexFilters{scroll-margin-top:16px}
-.lexSlots{direction:ltr}
 .lexStamp{grid-template-rows:minmax(0,1fr) auto}
 .lexStamp img{height:100%;min-height:0;max-height:45px}
 .lexStamp strong{line-height:1.35}

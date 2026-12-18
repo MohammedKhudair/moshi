@@ -39,8 +39,8 @@ document.addEventListener('click',event=>{
   route();
   enterFullscreen(true);
 });
-function focusTools(){
-  return '<span class="focusTools">'+act('focusSound',icon(profile.on?'sound':'mute',22),'iconBtn','id="focusAudio" aria-label="'+(profile.on?'كتم الصوت':'تشغيل الصوت')+'"')+
+function focusTools(showMusic=true){
+  return '<span class="focusTools">'+(showMusic?lessonMusic.button():'')+
     '<span id="screenSlot">'+screenButton()+'</span></span>';
 }
 function projectOptions(){
@@ -107,11 +107,12 @@ function celebrate(){
   player.play().catch(()=>{if(id===audioMark)tone(true)});
 }
 function finish(){
+  lessonMusic.stop();
   const heading=review?'أحسنت في المراجعة!':done()===lessons.length?'أكملت '+units[unitNo-1].label+'!':'أحسنت، أكملت الدرس!';
   const text=review?'أعدت حلّ '+review.length+' من التمارين.':'أكملت '+done()+' من '+lessons.length+' دروس وجمعت '+total()+' نجمة.';
   app.innerHTML=`<section class="board finish success">
     ${bubbles()}
-    ${review?'':'<div class="finishTools">'+focusTools()+'</div>'}
+    ${review?'':'<div class="finishTools">'+focusTools(false)+'</div>'}
     ${img('moshi','winner')}
     <h1>${heading}</h1>
     ${review?'':stars(data.stars[li])}

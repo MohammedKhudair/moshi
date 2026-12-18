@@ -78,11 +78,6 @@ function topbar(){
   const count=Object.keys(unitContent).reduce((n,id)=>n+starsIn(id),0);
   $('score').innerHTML=icon('star',25)+'<b>'+count+'</b>';
   $('score').ariaLabel='إنجازاتي، '+count+' نجمة';
-  for(const button of [$('focusAudio')]){
-    if(!button)continue;
-    button.innerHTML=icon(profile.on?'sound':'mute');
-    button.ariaLabel=button.title=profile.on?'كتم الصوت':'تشغيل الصوت';
-  }
 }
 
 
@@ -103,15 +98,16 @@ $('themeBtn').onclick=()=>{
 paintTheme();
 let toast;
 function notice(t){clearTimeout(toast);$('notice').textContent=t;$('notice').className='show';toast=setTimeout(()=>$('notice').className='',2600)}
-function toggleAudio(){fadeEffects();stop();profile.on=!profile.on;persist();notice(profile.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
 let player=new Audio(),audioMark=0,toneCtx,reading;
-function stop(){audioMark++;reading?.clear();reading=null;player.pause();window.speechSynthesis?.cancel();document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking'))}
+function stop(){audioMark++;lessonMusic.duck(false);reading?.clear();reading=null;player.pause();window.speechSynthesis?.cancel();document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking'))}
 function speak(text,btn,slow=false,explicit=true){
  stop();if(!profile.on){if(!explicit)return;profile.on=true;persist()}
  const id=audioMark;
+ lessonMusic.duck(true);
  reading=followReading(text,btn,player);
  const end=()=>{
    if(id!==audioMark)return;
+   lessonMusic.duck(false);
    reading?.clear();reading=null;
    btn?.classList.remove('speaking');
  };
@@ -480,6 +476,7 @@ function flip(btn,j){
  }
 }
 function route(){
+  lessonMusic.stop();
   stop();
   review=null;
   game='';
@@ -498,6 +495,7 @@ function route(){
   $('homeLink').hidden=!id||id==='home';
   let pageTitle='الوحدات';
   if(validLesson){
+    lessonMusic.start();
     startLesson(lessonIndex);
     pageTitle=current().ar;
   }else if(id==='unit'&&routeUnit){
@@ -532,7 +530,7 @@ app.addEventListener('click',event=>{
  switch(cmd){
  case 'print':window.print();break;
  case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
- case 'focusSound':toggleAudio();break;
+ case 'music':lessonMusic.toggle();break;
  case 'rule':chooseRule(i,btn);break;
  case 'makePoster':showPoster();break;
  case 'editPoster':showStep();break;

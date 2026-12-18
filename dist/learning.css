@@ -344,3 +344,30 @@
 .testResult .finishbuttons>*{min-width:170px}
 .lessonMode #skipQuestion{background:#fff1bf;border-color:#f1c356;color:#773d05;box-shadow:0 3px #e4ae39;font-weight:850}
 .finishbuttons .soft:disabled{color:#676584;background:#eeeff6;cursor:default}
+
+.musicToggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:7px 14px;min-height:43px;white-space:nowrap;border-radius:14px;
+  background:#eee7ff;color:#512ba8;border:1px solid #d1bdff;
+  box-shadow:0 3px #bfabef;font-size:.95rem;font-weight:800
+}
+.musicToggle::before{content:"♫";font:700 1.25rem/1 sans-serif}
+.musicToggle[data-muted="true"]{
+  color:#075b4a;background:#dcfaf0;border-color:#92dbc5;box-shadow:0 3px #85cfbb
+}
+.musicToggle[data-muted="true"]::before{content:"▶";font-size:.78rem}
+.musicToggle:active{transform:translateY(2px);box-shadow:none}
+.dark .musicToggle{color:#eee6ff;background:#42346c;border-color:#7761ac;box-shadow:0 3px #251c47}
+.dark .musicToggle[data-muted="true"]{background:#154641;color:#a2ffdf;border-color:#408c77;box-shadow:0 3px #102e2b}
+@media(max-width:600px){
+  .musicToggle{font-size:.84rem;min-height:39px;padding:6px 10px;gap:5px}
+  .lessonMode .activityHead{flex-wrap:wrap}
+  .lessonMode .activityHead .meter{order:1;flex:0 0 100%;height:6px}
+  .lessonMode .focusTools{margin-inline-start:auto}
+}
+@media(max-width:390px){
+  .musicToggle::before{display:none}
+  .lessonMode .activityHead{column-gap:5px}
+  .lessonMode .activityHead .iconBtn{width:35px;height:35px}
+  .musicToggle{font-size:.8rem;padding-inline:8px}
+}

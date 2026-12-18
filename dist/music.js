@@ -1,0 +1,98 @@
+// One independent Web Audio source per lesson. Narration and cheers use the speech player.
+const lessonMusic=(()=>{
+  const tracks=['trail','pixel','stars','lagoon','wings','clues'];
+  let last,session=null,quiet=false,muted=false;
+  try{muted=localStorage.getItem('moshi-music')==='off'}catch{}
+
+  function label(){return muted?'تشغيل الموسيقى':'كتم الموسيقى'}
+  function button(){
+    return act('music',label(),'musicToggle','id="musicToggle" data-muted="'+muted+'"');
+  }
+  function refresh(){
+    const control=$('musicToggle');
+    if(control){
+      control.textContent=label();
+      control.dataset.muted=String(muted);
+    }
+  }
+  function adjust(){
+    if(!session?.bus)return;
+    const gain=session.bus.gain;
+    const level=muted||document.hidden?0:quiet ? .032 : .17;
+    // Bring the music down immediately for consonants, and back gently between phrases.
+    gain.setTargetAtTime(level,toneCtx.currentTime,level===0 ? .01 : quiet ? .012 : .28);
+  }
+  function duck(value){
+    if(value===quiet)return;
+    quiet=value;
+    adjust();
+  }
+  function unlock(){
+    if(!session||muted||document.hidden||!toneCtx)return;
+    if(toneCtx.state==='suspended'||toneCtx.state==='interrupted')toneCtx.resume().catch(()=>{});
+  }
+  async function play(current){
+    if(muted||!current)return;
+    try{
+      toneCtx??=new (window.AudioContext||window.webkitAudioContext)();
+      unlock();
+      if(current.loading||current.source){adjust();return}
+      current.loading=true;
+      current.request=new AbortController();
+      const response=await fetch('music/'+current.track+'.mp3',{signal:current.request.signal});
+      if(!response.ok)throw Error('Track unavailable');
+      const buffer=await toneCtx.decodeAudioData(await response.arrayBuffer());
+      if(session!==current)return;
+      const source=current.source=toneCtx.createBufferSource();
+      const bus=current.bus=toneCtx.createGain();
+      bus.gain.value=0;
+      source.buffer=buffer;
+      source.loop=true;
+      source.connect(bus);
+      bus.connect(toneCtx.destination);
+      source.start();
+      adjust();
+    }catch{
+      if(session!==current)return;
+      current.loading=false;
+      current.source=null;
+      muted=true;
+      refresh();
+    }
+  }
+  function stopMusic(){
+    const previous=session;
+    session=null;
+    quiet=false;
+    previous?.request?.abort();
+    if(previous?.source){
+      previous.bus.disconnect();
+      previous.source.stop();
+      previous.source.disconnect();
+    }
+  }
+  function start(){
+    stopMusic();
+    const choices=tracks.filter(track=>track!==last);
+    last=choices[Math.floor(Math.random()*choices.length)];
+    session={track:last};
+    play(session);
+  }
+  function toggle(){
+    if(!session)return;
+    muted=!muted;
+    try{localStorage.setItem('moshi-music',muted?'off':'on')}catch{}
+    refresh();
+    if(muted)adjust();else play(session);
+  }
+
+  // Deep links may load before the first gesture permitted by the browser.
+  document.addEventListener('click',unlock,true);
+  document.addEventListener('keydown',unlock,true);
+  document.addEventListener('visibilitychange',()=>{adjust();unlock()});
+  addEventListener('pagehide',stopMusic);
+  addEventListener('pageshow',event=>{
+    if(event.persisted&&$('musicToggle')&&!session)start();
+  });
+  return {start,stop:stopMusic,button,toggle,duck};
+})();

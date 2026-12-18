@@ -84,7 +84,7 @@ function cueFor(el){
  }
  const cmd=(el.dataset.do||'').split('/')[0];
  // These controls already play speech, game feedback or their own sound.
- if(['answer','spin','timeCheck','numPick','picture','focusSound'].includes(cmd))return null;
+ if(['answer','spin','timeCheck','numPick','picture','music'].includes(cmd))return null;
  if(['read','slow','hear','hearSlow','word','sayTime','soundTime','number','hearItem','rule'].includes(cmd)){
   fadeEffects();return null;
  }

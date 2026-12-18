@@ -14,14 +14,14 @@ function updateScreenButton(){
   if(slot)slot.innerHTML=screenButton();
 }
 async function enterFullscreen(automatic){
-  if(isFullscreen())return;
+  if(isFullscreen()||(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled))return;
   const request=screenRoot.requestFullscreen||screenRoot.webkitRequestFullscreen;
   if(!request)return;
   try{
     await request.call(screenRoot);
     if(!document.body.classList.contains('lessonMode'))leaveFullscreen();
   }catch{
-    if(!automatic)notice('يعرض موشي الدرس بكامل المساحة المتاحة في المتصفّح.');
+    if(!automatic)notice('يعرض موشي النشاط بكامل المساحة المتاحة في المتصفّح.');
   }
 }
 async function leaveFullscreen(){
@@ -32,12 +32,13 @@ async function leaveFullscreen(){
 document.addEventListener('fullscreenchange',updateScreenButton);
 document.addEventListener('webkitfullscreenchange',updateScreenButton);
 document.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#lesson/"]');
+  const link=event.target.closest('a[href^="#lesson/"], a[href^="#tests/"]');
+  if(link?.getAttribute('href')==='#tests/choose')return;
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
   history.pushState(null,'',link.getAttribute('href'));
   route();
-  enterFullscreen(true);
+  if(link.getAttribute('href').startsWith('#lesson/'))enterFullscreen(true);
 });
 function focusTools(showMusic=true){
   return '<span class="focusTools">'+(showMusic?lessonMusic.button():'')+
@@ -130,6 +131,7 @@ function gamesReturn(){
   return `<a class="primary gamesReturn" href="${unitLink(unitNo,'games')}">ألعابي</a>`;
 }
 function finishGame(heading,summary){
+  lessonMusic.stop();
   const board=$('gameboard');
   board.classList.add('success','gameWin');
   board.innerHTML=`${bubbles()}${img('moshi','winner')}

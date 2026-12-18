@@ -1,4 +1,4 @@
-"""Render Moshi's six original lesson loops. Run from repo root with NumPy and ffmpeg."""
+"""Render Moshi's lesson and game loops. Run from repo root with NumPy and ffmpeg."""
 import subprocess
 from pathlib import Path
 import numpy as np
@@ -21,8 +21,25 @@ scores = [
     ('clues', 91, 8, 57, [0,2,3,5,7,8,10], '14651475' '36124751', 'pluck',
      ['.0.1..23','2..10...', '1...23.2','1..0....', '..12.3.1','0.1..2..','3..2.10.', '2.......'])
 ]
+game_scores = [
+    ('dash', 144, 8, 62, [0,2,4,5,7,9,11], '14651425' '64515645', 'spark',
+     ['0.12.321','2..31.2.', '312.301.', '02.1.2..','2.30.132','1.20.3..','210.123.', '2..10...']),
+    ('orbit', 136, 8, 57, [0,2,3,5,7,9,10], '14731471' '36417451', 'laser',
+     ['03.21.32','..12.10.', '2.013.23','12.1..0.', '31.31.20','1.023.1.', '012.321.', '0..1.2..']),
+    ('summit', 132, 8, 60, [0,2,4,5,7,9,11], '15416425' '62513455', 'horn',
+     ['0..22.13','2.1.2...', '3..21.02','1..0.1..','2..33.21','2.103...', '1.2.3.21','2...1.2.']),
+    ('safari', 128, 8, 59, [0,2,4,5,7,9,10], '11744171' '24174157', 'wood',
+     ['.30.2312','0..21.0.', '12.012.3','..32.10.', '2.10.123','.20.123.', '30.21.02','1..2.0..']),
+    ('comet', 174, 6, 64, [0,2,3,5,7,8,10], '16731675' '36476175', 'spark',
+     ['0123.2','1.20.1','3..212','1.0.12','312.32','2.1..0','0.1123','2..10.']),
+    ('bounce', 124, 8, 58, [0,2,4,5,7,9,11], '16254125' '43516125', 'brass',
+     ['.2.13..2','10.21.3.', '.21.0.12','3.2.1...', '12.3.1.2','0.2..132','1.230.21','..10.2..'])
+]
 # Partial frequency, amplitude, decay multiplier. Inharmonic upper partials on mallets.
 voices = {
+    'spark': [(1,.83,1),(2,.37,1.6),(3,.14,2),(4,.12,4),(6,.08,5)],
+    'brass': [(1,.8,1),(1.007,.23,1),(2,.54,1.4),(3,.32,1.8),(4,.2,3)],
+    'laser': [(1,.89,1),(3,.29,1.3),(5,.15,1.8),(7,.09,2.2)],
     'flute': [(1,1,1),(2,.17,1),(3,.065,2)],
     'pulse': [(1,.86,1),(2,.28,2),(3,.15,2),(5,.075,4)],
     'celesta': [(1,.9,1),(2,.33,2),(3.998,.24,3),(5.42,.09,6)],
@@ -33,9 +50,9 @@ voices = {
     'bass': [(1,1,1),(2,.28,1.5),(3,.095,3)]
 }
 
-def render(index, score):
+def render(index, score, arcade=False):
     name,bpm,beats,tonic,scale,changes,lead,melody = score
-    rng = np.random.default_rng(771+index)
+    rng = np.random.default_rng(771+index+100*arcade)
     unit = 30/bpm
     frames = round(32*beats*unit*RATE)
     mix = np.zeros((frames,2),np.float32)
@@ -67,6 +84,8 @@ def render(index, score):
         noise = rng.normal(size=len(t))
         if kind=='kick':
             y = np.sin(TAU*(58*t+1.55*(1-np.exp(-46*t))))*np.exp(-16*t)
+        elif kind=='snare':
+            y = (.48*np.sin(TAU*187*t)+noise*.29)*np.exp(-24*t)
         elif kind=='rim':
             y = (.58*np.sin(TAU*413*t)+.32*np.sin(TAU*622*t)+noise*.16)*np.exp(-43*t)
         else:
@@ -86,11 +105,18 @@ def render(index, score):
             note(start,key-12 if key>65 else key,beats,'pad',
                  [.115,.065,.15,.09,.19,.102][index],[-.57,.23,.63][j])
         bassline = [[0,4,7],[0,3,4,6],[0,3],[0,3,6],[0,3],[0,3,5]][index]
+        if arcade:
+            bassline=[[0,1.5,3,4,5.5,7],[0,1,3,4,5,7],[0,2,3,4,6],[0,2.5,4,5.5,7],[0,2,3,5],[0,1.5,3,5,6.5]][index]
         for j,offset in enumerate(bassline):
             if part==2 and j>0:continue
             key = bass+(7 if j==1 else 12 if j else 0)
-            note(start+offset,key,1.55 if index==1 else 2.8,'bass',.42 if j==0 else .25)
+            if arcade:
+                note(start+offset,bass+[0,12,7,0,12,7][j],1.75,'bass',.44 if j==0 else .31)
+            else:
+                note(start+offset,key,1.55 if index==1 else 2.8,'bass',.42 if j==0 else .25)
         arp = ['.12..021','01232121','0.1.2.','0..21.2.','012.21','0.2..1.2'][index]
+        if arcade:
+            arp=['.1.2.123','02130213','0.12.123','02.1.320','021321','.1.2.1.3'][index]
         for j,c in enumerate(arp):
             if c=='.' or (part==0 and j%2 and b<2):continue
             key=chord[int(c)]
@@ -111,7 +137,22 @@ def render(index, score):
         elif part==1:
             for k,j in [(1,1),(3,2),(beats-1,0)]:
                 note(start+k,chord[j]+12,2.7,'celesta',.17,-.25)
-        if part!=2 or b>=6:
+        if arcade:
+            # Punchier offbeats and a break before each return of the theme.
+            kicks=[[0,2,4,6],[0,3,4,6.5],[0,3,4,7],[0,3,5],[0,3],[0,2.5,4,5.5]][index]
+            for k in (kicks if part!=2 or b>=6 else [0]):
+                drum(start+k,'kick',.54)
+            for k in ([3] if beats==6 else [2,6]):
+                drum(start+k,'snare',.34)
+                drum(start+k+.05,'rim',.12)
+            for k in range(beats):
+                drum(start+k,'hat',.15 if k%2 else .065)
+                if part==3 or (b==7 and k>=beats-2):
+                    drum(start+k+.5,'hat',.083)
+            if b in (3,7):
+                for j in range(3):
+                    drum(start+beats-1.5+j*.5,'snare',.09+j*.065)
+        elif part!=2 or b>=6:
             for k in [[0,4],[0,2,4,6],[0],[0,5],[0,3],[0,5]][index]:
                 drum(start+k,'kick',.33 if index!=2 else .15)
             for k in [[2,6],[2,6],[],[2,4,7],[3],[2,6]][index]:
@@ -135,5 +176,7 @@ def render(index, score):
     print(name,round(frames/RATE,2),'seconds',round(float(np.max(abs(mix))),3),'peak',flush=True)
 
 if __name__=='__main__':
-    for index,score in enumerate(scores):
-        render(index,score)
+    import sys
+    games = '--games' in sys.argv
+    for index,score in enumerate(game_scores if games else scores):
+        render(index,score,arcade=games)

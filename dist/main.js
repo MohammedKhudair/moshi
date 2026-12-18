@@ -201,13 +201,20 @@ function chooseTest(){
 }
 let exam=null;
 function beginTest(){
+ document.body.classList.add('lessonMode','examMode');
  const pool=lessons.map((lesson,i)=>shuffle(lesson.quiz.map((question,j)=>[i,j])));
  const questions=pool.map(group=>group.pop());
  exam={questions:shuffle(questions.concat(shuffle(pool.flat()).slice(0,4))),missed:[]};
  step=0;
  showStep();
+ lessonMusic.start('exam');
+ enterFullscreen(true);
 }
 function finishTest(){
+ lessonMusic.stop();
+ stop();
+ document.body.classList.remove('lessonMode','examMode');
+ leaveFullscreen();
  const {questions,missed}=exam;
  const points=Math.round(100*(questions.length-missed.length)/questions.length);
  const results=data.results||[];
@@ -330,7 +337,7 @@ function showStep(){
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
  <div class="activityHead"><a class="iconBtn" href="${exam?unitLink(unitNo,'tests'):review?awardLink():unitLink(unitNo)}" aria-label="خروج">${icon('close')}</a>
- <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b>${!exam&&!review?focusTools():''}</div>
+ <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b>${review?'':focusTools(!exam)}</div>
  <div class="board"><div class="miniTitle">${review?l.ar:'الدرس '+(li+1)} ${detail}</div>
  <div id="studyContent">${learn?.project?renderProject():learn?renderLearn():renderQuiz()}</div>
  <div id="feedback" role="status"></div>
@@ -413,7 +420,9 @@ function runGame(id){
  let option=unitGames().find(g=>g[0]===id);if(!option){gamesPage();return}
  game=id;gameScore=0;round=0;spinning=false;ready=true;
  if(unitNo===1)prepareSchoolGame();
- app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="'+unitLink(unitNo,'games')+'" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span></div><div class="board gameboard" id="gameboard"></div></div>';newRound()
+ app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="'+unitLink(unitNo,'games')+'" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span></div><div class="board gameboard" id="gameboard"></div></div>';
+ lessonMusic.start('game');
+ newRound()
 }
 function newRound(){
  stop();correct=false;ready=true;round++;
@@ -490,8 +499,10 @@ function route(){
   else if(id!=='awards'&&id!=='review')activateUnit(profile.resume);
   const lessonIndex=Number(section||arg)-1;
   const validLesson=isLesson&&routeUnit?.available&&lessons[lessonIndex];
-  document.body.classList.toggle('lessonMode',Boolean(validLesson));
-  if(!validLesson)leaveFullscreen();
+  const validExam=id==='tests'&&routeUnit?.available;
+  document.body.classList.toggle('examMode',Boolean(validExam));
+  document.body.classList.toggle('lessonMode',Boolean(validLesson||validExam));
+  if(!validLesson&&!validExam)leaveFullscreen();
   $('homeLink').hidden=!id||id==='home';
   let pageTitle='الوحدات';
   if(validLesson){
@@ -507,7 +518,7 @@ function route(){
     pageTitle=id==='games'?'ألعابي':'قاموسي';
   }else if(id==='tests'){
     pageTitle='اختبار الوحدات';
-    if(routeUnit?.available)beginTest();
+    if(validExam)beginTest();
     else if(arg==='choose')chooseTest();
     else testMenu();
   }else if(id==='review'&&reviewCount()){

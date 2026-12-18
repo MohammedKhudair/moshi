@@ -1,7 +1,12 @@
-// One independent Web Audio source per lesson. Narration and cheers use the speech player.
+// One independent Web Audio source per activity. Narration and cheers use the speech player.
 const lessonMusic=(()=>{
-  const tracks=['trail','pixel','stars','lagoon','wings','clues'];
-  let last,session=null,quiet=false,muted=false;
+  const playlists={
+    lesson:['trail','pixel','stars','lagoon','wings','clues'],
+    game:['dash','orbit','summit','safari','comet','bounce'],
+    exam:['trail','stars','lagoon','clues']
+  };
+  const last={};
+  let session=null,quiet=false,muted=false;
   try{muted=localStorage.getItem('moshi-music')==='off'}catch{}
 
   function label(){return muted?'تشغيل الموسيقى':'كتم الموسيقى'}
@@ -61,6 +66,7 @@ const lessonMusic=(()=>{
     }
   }
   function stopMusic(){
+    document.querySelector('footer #musicToggle')?.remove();
     const previous=session;
     session=null;
     quiet=false;
@@ -71,11 +77,16 @@ const lessonMusic=(()=>{
       previous.source.disconnect();
     }
   }
-  function start(){
+  function start(mode='lesson'){
     stopMusic();
-    const choices=tracks.filter(track=>track!==last);
-    last=choices[Math.floor(Math.random()*choices.length)];
-    session={track:last};
+    const choices=playlists[mode].filter(track=>track!==last[mode]);
+    last[mode]=choices[Math.floor(Math.random()*choices.length)];
+    session={track:last[mode],mode};
+    if(mode!=='lesson'){
+      const effects=$('effectsBtn');
+      effects.insertAdjacentHTML('beforebegin',button());
+      effects.previousElementSibling.onclick=toggle;
+    }
     play(session);
   }
   function toggle(){
@@ -90,9 +101,13 @@ const lessonMusic=(()=>{
   document.addEventListener('click',unlock,true);
   document.addEventListener('keydown',unlock,true);
   document.addEventListener('visibilitychange',()=>{adjust();unlock()});
-  addEventListener('pagehide',stopMusic);
+  let restoreMode;
+  addEventListener('pagehide',event=>{
+    restoreMode=event.persisted?session?.mode:null;
+    stopMusic();
+  });
   addEventListener('pageshow',event=>{
-    if(event.persisted&&$('musicToggle')&&!session)start();
+    if(event.persisted&&restoreMode&&!session)start(restoreMode);
   });
   return {start,stop:stopMusic,button,toggle,duck};
 })();

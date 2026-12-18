@@ -371,3 +371,26 @@
   .lessonMode .activityHead .iconBtn{width:35px;height:35px}
   .musicToggle{font-size:.8rem;padding-inline:8px}
 }
+
+/* In tests the two audio controls stay in the layout, below the question.
+   Longer questions scroll naturally, without controls covering answers. */
+footer #musicToggle,footer #musicToggle + #effectsBtn{
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 10px;width:min(100%,245px);padding:7px 12px;
+  font-size:.94rem;min-height:42px;line-height:1.5
+}
+@media screen{
+  body.examMode{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .examMode main.wrap,.examMode .activity{min-height:0;flex:1 0 auto;display:flex;flex-direction:column}
+  .examMode>footer.wrap{
+    display:block;margin:0 auto;padding:4px 0 max(4px,env(safe-area-inset-bottom));
+  }
+  .examMode>footer>span{display:none}
+  .examMode .activity>.board{padding-block:14px}
+  .examMode .activityHead b{white-space:nowrap}
+  .examMode .activityHead .focusTools:has(#screenSlot:empty){display:none}
+  .examMode .activityHead .meter{min-width:0}
+}
+@media screen and (max-width:360px){
+  .examMode .activityHead b{font-size:.75rem}
+}

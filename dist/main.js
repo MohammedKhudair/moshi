@@ -112,10 +112,10 @@ function speak(text,btn,slow=false,explicit=true){
    btn?.classList.remove('speaking');
  };
  const fallback=()=>{if(id!==audioMark)return;if(!window.speechSynthesis){end();notice('تعذّر تشغيل الصوت، تحقّق من الاتصال وحاول مجددًا.');return}
- const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow ? .56 : .77;reading.useVoice(u);u.onend=end;u.onerror=end;speechSynthesis.speak(u)};
+ const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow ? .56 : .86 * .80;reading.useVoice(u);u.onend=end;u.onerror=end;speechSynthesis.speak(u)};
  btn?.classList.add('speaking');
  if(speech[text]===undefined)return fallback();
- player.src='audio/'+speech[text]+'.mp3?us=1';player.preservesPitch=true;player.playbackRate=slow ? .65 : .90;player.onended=end;player.play().catch(fallback);
+ player.src='audio/'+speech[text]+'.mp3?us=1';player.preservesPitch=true;player.playbackRate=slow ? .65 : .80;player.onended=end;player.play().catch(fallback);
 }
 function tone(good=true){effect(good?'correct':'retry')}
 const stars=n=>'<div class="stars" aria-label="'+n+' من 3 نجوم">'+[1,2,3].map(i=>'<span class="'+(n>=i?'won':'')+'">'+icon('star',22)+'</span>').join('')+'</div>';

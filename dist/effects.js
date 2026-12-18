@@ -37,7 +37,7 @@ function effect(name){
   fadeEffects();
   const [notes,gap,length,wave,ratio]=motifs[name]||motifs.tap;
   const bus=effectBus=ctx.createGain();
-  bus.gain.value=.09;
+  bus.gain.value=.09 * 10**(2/20);
   bus.connect(ctx.destination);
   const start=ctx.currentTime+.004;
   function note(hz,time,duration,level,type,bend){

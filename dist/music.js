@@ -18,7 +18,7 @@ const lessonMusic=(()=>{
   function adjust(){
     if(!session?.bus)return;
     const gain=session.bus.gain;
-    const level=muted||document.hidden?0:quiet ? .032 : .34;
+    const level=muted||document.hidden?0:quiet ? .025 : .34 * 10**(3/20);
     // Bring the music down immediately for consonants, and back gently between phrases.
     gain.setTargetAtTime(level,toneCtx.currentTime,level===0 ? .01 : quiet ? .012 : .28);
   }

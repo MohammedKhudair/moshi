@@ -1,6 +1,7 @@
 let wordList=[];
 const dictionary=(()=>{
   const filters=['جميع الكلمات','المفضّلة','أتقنتها','أحتاج مراجعتها'];
+  const favoritesFilter=1;
   const lessonsNames=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
   const labels={ar:'عربي',en:'English',ku:'كردي',sat:'السبت',tue:'الثلاثاء',london:'لندن',baghdad:'بغداد',tigris:'دجلة',euphrates:'الفرات'};
   const backdrops={london:'flags/England',baghdad:'flags/Iraq',tigris:'river',euphrates:'river'};
@@ -167,9 +168,11 @@ const dictionary=(()=>{
       const [cmd,i]=btn.dataset.do.split('/');
       btn.setAttribute('aria-pressed',String(+i===(cmd==='lexLesson'?lesson:filter)));
     }
+    // Keep the selected lesson for other filters, but search favorites across this unit.
+    const lessonScope=filter===favoritesFilter?-1:lesson;
     const text=normalize(query.trim());
     const cards=wordList.map(({e,a,art,lessons,state},i)=>{
-      if(lesson!==-1&&!lessons.includes(lesson))return '';
+      if(lessonScope!==-1&&!lessons.includes(lessonScope))return '';
       if(filter&&![true,state.favorite,state.mastered,state.review][filter])return '';
       if(!normalize(e+' '+a).includes(text))return '';
       return `<article class="lexCard voiceLine" id="entry${i}">
@@ -345,7 +348,7 @@ const dictionary=(()=>{
         const w=wordList[i];
         w.state.favorite=!w.state.favorite;
         save(w);
-        if($('list')&&filter===1){stop();draw()}
+        if($('list')&&filter===favoritesFilter){stop();draw()}
         else{
           btn.setAttribute('aria-pressed',String(w.state.favorite));
           btn.querySelector('path').setAttribute('fill',w.state.favorite?'currentColor':'none');

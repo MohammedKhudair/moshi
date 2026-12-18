@@ -21,7 +21,14 @@
 .lexSlider{
   display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
   grid-template-areas:"prev track next" ". dots .";
-  align-items:center;gap:0 12px;margin:18px 0 0;direction:rtl
+  align-items:center;gap:0 12px;margin:18px 0 0;direction:rtl;
+  padding:10px clamp(9px,1.4vw,18px) 5px;border-radius:26px;
+  background:linear-gradient(115deg,#e6f3ff,#eee9ff);
+  border:1px solid #dcdafa
+}
+.dark .lexSlider{
+  background:linear-gradient(115deg,#1c3452,#332b53);
+  border-color:#484772
 }
 .lexLessons{
   --gap:14px;--per-page:4;
@@ -68,7 +75,7 @@
 .lexArrow[data-step="-1"]{grid-area:prev}
 .lexArrow[data-step="1"]{grid-area:next}
 .lexArrow[data-step="1"] svg{transform:rotate(180deg)}
-.lexArrow:disabled{background:var(--soft);color:var(--text);box-shadow:none;opacity:.62}
+.lexArrow:disabled{background:var(--paper);color:var(--text);box-shadow:none;opacity:.72}
 .lexArrow:enabled:active{box-shadow:none;transform:translateY(2px)}
 .lexDots{grid-area:dots;display:flex;justify-content:center;align-items:center}
 .lexDots button{display:grid;place-items:center;width:32px;height:32px;border-radius:12px}
@@ -94,7 +101,8 @@
 @media(max-width:680px){
   .lexSlider{
     grid-template-areas:"track track track" "prev dots next";
-    grid-template-columns:1fr auto 1fr;row-gap:4px;margin-top:12px
+    grid-template-columns:1fr auto 1fr;row-gap:4px;margin-top:12px;
+    padding:6px 9px 12px;border-radius:22px
   }
   .lexArrow[data-step="-1"]{justify-self:end}
   .lexArrow[data-step="1"]{justify-self:start}

@@ -13,17 +13,104 @@
 .lexMeter svg,.lexStar,.lexPrize svg{color:#ffd044;stroke:#e99612}
 .lexMeter .meter{width:100%;height:9px;margin-top:4px}
 .lexMeter .meter span{background:linear-gradient(90deg,#12b697,#4dcbcc)}
-.lexLessons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
 .lexLesson,.lexCard,.lexExample,.lexAnswer{
   border-radius:22px;border:2px solid var(--border);background:var(--paper);
   box-shadow:0 4px var(--border);min-width:0
 }
-.lexLesson{padding:9px;display:flex;align-items:center;gap:11px;text-align:right;font-size:.81rem;color:var(--pop);font-weight:750;line-height:1.45}
-.lexLesson img{width:34%;height:74px;object-fit:cover;border-radius:15px}
-.lexLesson b{display:block;font-size:.97rem;color:var(--ink);margin-block:3px}
-.lexLesson small{font-size:.78rem;color:var(--text)}
-.lexLesson[aria-pressed=true]{background:var(--soft);border-color:var(--edge);box-shadow:0 4px var(--edge)}
-.lexFilters{flex-wrap:wrap;justify-content:flex-start;margin:26px 0 20px;gap:9px}
+/* Dictionary carousel. The track starts on the right, in textbook order. */
+.lexSlider{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+  grid-template-areas:"prev track next" ". dots .";
+  align-items:center;gap:0 12px;margin:18px 0 0;direction:rtl
+}
+.lexLessons{
+  --gap:14px;--per-page:4;
+  grid-area:track;display:grid;grid-auto-flow:column;gap:var(--gap);
+  grid-auto-columns:calc((100% + var(--gap)) / var(--per-page) - var(--gap));
+  overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+  padding:5px 0 9px;scrollbar-width:none;user-select:none;-webkit-user-select:none
+}
+.lexLessons::-webkit-scrollbar{display:none}
+.lexSnap{scroll-snap-align:start;scroll-snap-stop:always}
+.lexLessons.dragging{scroll-snap-type:none}
+.lexLessons.dragging,.lexLessons.dragging button{cursor:grabbing}
+.lexLesson{
+  --tint:#e0f3ff;--accent:#14689c;--line:#b7dff6;
+  padding:9px;display:flex;align-items:center;gap:10px;text-align:right;
+  line-height:1.45;border-color:var(--line);box-shadow:0 4px var(--line);
+  background:linear-gradient(125deg,var(--paper) 10%,var(--tint))
+}
+.lexLesson:nth-child(4n+2){--tint:#e1faf2;--accent:#056955;--line:#afe8d6}
+.lexLesson:nth-child(4n+3){--tint:#fff2d8;--accent:#924710;--line:#ffdaa2}
+.lexLesson:nth-child(4n+4){--tint:#f1eaff;--accent:#6934b6;--line:#d8c4ff}
+.dark .lexLesson{
+  --line:var(--border);background:linear-gradient(125deg,var(--paper),color-mix(in srgb,var(--accent) 33%,var(--paper)))
+}
+.lexLesson img{
+  width:38%;height:78px;object-fit:cover;border-radius:15px;pointer-events:none
+}
+.lexLesson span{flex:1;min-width:0}
+.lexLesson strong{
+  display:inline-block;padding:2px 9px;border-radius:12px;white-space:nowrap;
+  font-size:.84rem;background:var(--tint);color:var(--accent)
+}
+.lexLesson b{display:block;font-size:1rem;color:var(--ink);margin:4px 0 1px;text-wrap:balance}
+.lexLesson small{font-size:.82rem;font-weight:650;color:var(--text)}
+.lexLesson[aria-pressed=true]{
+  background:var(--soft);border-color:var(--edge);box-shadow:0 4px var(--edge)
+}
+.lexLesson[aria-pressed=true] strong{background:#6340d8;color:#fff}
+.lexLesson:focus-visible{outline-offset:-4px}
+.lexArrow{
+  width:44px;height:44px;display:grid;place-items:center;
+  border-radius:50%;background:#6942df;color:white;box-shadow:0 3px #4822ab
+}
+.lexArrow[data-step="-1"]{grid-area:prev}
+.lexArrow[data-step="1"]{grid-area:next}
+.lexArrow[data-step="1"] svg{transform:rotate(180deg)}
+.lexArrow:disabled{background:var(--soft);color:var(--text);box-shadow:none;opacity:.62}
+.lexArrow:enabled:active{box-shadow:none;transform:translateY(2px)}
+.lexDots{grid-area:dots;display:flex;justify-content:center;align-items:center}
+.lexDots button{display:grid;place-items:center;width:32px;height:32px;border-radius:12px}
+.lexDots button::before{content:"";width:10px;height:10px;border-radius:12px;background:var(--pop);opacity:.32}
+.lexDots button[aria-current=true]::before{width:26px;opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  .lexDots button::before{transition:width .18s,opacity .18s}
+  .lexLesson,.lexArrow{transition:border-color .16s,box-shadow .16s,transform .16s}
+}
+@media(max-width:1150px){
+  .lexSlider{column-gap:8px}
+  .lexLessons{--gap:10px}
+  .lexLesson{gap:7px;padding:7px}
+  .lexLesson img{width:34%;height:72px}
+  .lexLesson b{font-size:.94rem}
+}
+@media(max-width:970px){
+  .lexLessons{--per-page:2;--gap:12px}
+  .lexLesson{gap:12px;padding:9px}
+  .lexLesson img{width:40%;height:84px}
+  .lexLesson b{font-size:1rem}
+}
+@media(max-width:680px){
+  .lexSlider{
+    grid-template-areas:"track track track" "prev dots next";
+    grid-template-columns:1fr auto 1fr;row-gap:4px;margin-top:12px
+  }
+  .lexArrow[data-step="-1"]{justify-self:end}
+  .lexArrow[data-step="1"]{justify-self:start}
+  .lexLesson{padding:7px;gap:7px}
+  .lexLesson img{width:34%;height:72px}
+  .lexLesson b{font-size:.9rem}
+  .lexDots button{height:44px}
+}
+@media(max-width:480px){
+  .lexLessons{--gap:10px}
+  .lexLesson{flex-direction:column;gap:6px;text-align:center;border-radius:19px}
+  .lexLesson img{width:100%;height:clamp(68px,20vw,94px);border-radius:12px;object-position:50% 57%}
+  .lexLesson span{width:100%}
+  .lexLesson b{margin-top:3px;font-size:.92rem}
+}
+.lexFilters{flex-wrap:wrap;justify-content:flex-start;margin:12px 0 20px;gap:9px}
 .lexFilters button,.lexTranslate{font-size:.94rem;min-height:43px;font-weight:720;padding:7px 15px;border:1px solid var(--border);border-radius:15px;background:var(--paper);color:var(--text)}
 .lexFilters [aria-pressed=true]{background:var(--soft);border-color:var(--edge);color:var(--purple)}
 .lexFilters .lexAll[aria-pressed=true]{background:#6240db;border-color:transparent;color:white}
@@ -102,18 +189,13 @@
  .lexLearn:hover,.lexAudio button:hover,.lexHeart:hover{transform:translateY(-2px)}
 }
 @media(max-width:970px){
- .lexLessons{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lexHead{gap:14px}
- .lexLesson img{width:29%;height:66px}
  .lexExample .lexAudio{flex-direction:column}
  .lexExample .lexAudio button{width:67px}
  .lexExample{grid-template-columns:22% 1fr auto;gap:12px}
 }
 @media(max-width:720px){
  .lexHead .search{flex-basis:100%;max-width:none}
- .lexLesson{gap:7px;padding:7px}
- .lexLesson b{font-size:.84rem}
- .lexLesson img{width:30%;height:58px}
  .lexFilters{gap:7px}
  .lexFilters button{padding:6px 10px;font-size:.83rem;flex-grow:1}
  .lexLead{gap:10px}
@@ -134,13 +216,10 @@
  .lexActions button{padding:8px 15px;min-width:0}
 }
 @media(max-width:540px){
- .lexLessons,.lexCatalog #list{gap:12px 9px}
+ .lexCatalog #list{gap:12px 9px}
  .lexHead h2{font-size:1.17rem;gap:5px}
  .lexHead img{width:32px;height:32px}
  .lexMeter{font-size:.8rem;gap:3px}
- .lexLesson{font-size:.8rem;gap:6px}
- .lexLesson img{height:62px}
- .lexLesson b{margin:0;font-size:.88rem}
  .lexLearn{gap:6px;font-size:.89rem}
  .lexCard p{font-size:.9rem}
  .lexNav{padding:8px 3%}
@@ -163,7 +242,7 @@
  .lexStart{font-size:.96rem;padding-inline:15px}
 }
 @media(max-width:365px){
- .lexLesson b,.lexLearn{font-size:.8rem}
+ .lexLearn{font-size:.8rem}
  .lexCard .lexAudio button{min-width:41px;padding-inline:8px}
  .lexLead .lexScene{width:65px}
  .lexHead{gap:5px}

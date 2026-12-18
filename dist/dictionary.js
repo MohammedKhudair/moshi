@@ -10,7 +10,7 @@ const dictionary=(()=>{
     if(currentUnit===unitNo)return;
     currentUnit=unitNo;
     progress=data.dictionary??={};
-    lesson=-1;filter=0;query='';scroll=0;
+    firstLesson=0;lesson=-1;filter=0;query='';scroll=0;
     const entries=new Map();
     lessons.forEach((l,index)=>l.words.forEach(([e,a])=>{
       const key=e==='walk'&&a==='نزهة'?'walk-noun':e;
@@ -43,6 +43,105 @@ const dictionary=(()=>{
   function listen(index){
     return `<span class="lexAudio">${act('lexHear/'+index,icon('sound',22),'lexPlay','aria-label="استمع" title="استمع"')}${act('lexSlow/'+index,'ببطء','lexSlow')}</span>`;
   }
+  let firstLesson=0,resizeObserver;
+  function lessonSlider(){
+    const arrow=(step,label)=>`<button type="button" class="lexArrow" data-step="${step}" aria-label="${label}" aria-controls="lexTrack">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+    return `<section class="lexSlider" aria-label="دروس القاموس" aria-roledescription="شريط تمرير">
+      <div class="lexLessons" id="lexTrack" dir="rtl">
+        ${lessons.map((l,i)=>act('lexLesson/'+i,
+          `${img(lessonArt(i))}<span><strong>الدرس ${lessonsNames[i]}</strong><b>${l.ar}</b><small>${new Set(l.words.map(([e])=>e)).size} كلمة</small></span>`,'lexLesson')).join('')}
+      </div>
+      ${arrow(-1,'الدروس السابقة')}
+      <div class="lexDots"></div>
+      ${arrow(1,'الدروس التالية')}
+    </section>`;
+  }
+  function connectSlider(){
+    const track=$('lexTrack'),slider=track.parentElement;
+    const dots=slider.querySelector('.lexDots');
+    const [prev,next]=slider.querySelectorAll('.lexArrow');
+    const cards=[...track.children];
+    let page,size,pages,stride,drag;
+    function indicate(n){
+      page=n;
+      firstLesson=n*size;
+      prev.disabled=n===0;
+      next.disabled=n===pages-1;
+      [...dots.children].forEach((button,i)=>button.setAttribute('aria-current',String(i===n)));
+    }
+    // RTL scrolling starts at the right edge, with negative offsets towards later lessons.
+    function move(n,animate=true){
+      indicate(Math.min(pages-1,Math.max(0,n)));
+      const left=-page*stride;
+      if(animate&&track.scrollTo&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        track.scrollTo({left,behavior:'smooth'});
+      else track.scrollLeft=left;
+    }
+    function layout(){
+      const anchor=lesson>=firstLesson&&lesson<firstLesson+size?lesson:firstLesson;
+      const visible=matchMedia('(max-width: 970px)').matches?2:4;
+      if(visible!==size){
+        size=visible;
+        pages=Math.ceil(cards.length/size);
+        track.style.setProperty('--per-page',size);
+        cards.forEach((card,i)=>card.classList.toggle('lexSnap',i%size===0));
+        dots.innerHTML=Array.from({length:pages},(_,i)=>`<button type="button" aria-label="الدروس من ${i*size+1} إلى ${Math.min(cards.length,(i+1)*size)}" aria-controls="lexTrack" data-page="${i}"></button>`).join('');
+      }
+      stride=cards[0].offsetLeft-cards[size]?.offsetLeft||track.clientWidth||1;
+      move(Math.floor(anchor/size),false);
+    }
+    layout();
+    if(typeof ResizeObserver!=='undefined'){
+      resizeObserver=new ResizeObserver(()=>{if(track.isConnected)layout()});
+      resizeObserver.observe(track);
+    }
+    prev.onclick=()=>move(page-1);
+    next.onclick=()=>move(page+1);
+    dots.onclick=event=>{
+      const button=event.target.closest('[data-page]');
+      if(button)move(Number(button.dataset.page));
+    };
+    track.onscroll=()=>{
+      if(drag)return;
+      const n=Math.min(pages-1,Math.round(Math.abs(track.scrollLeft)/stride));
+      if(n!==page)indicate(n);
+    };
+    track.onkeydown=event=>{
+      const index=cards.indexOf(event.target);
+      const to={ArrowLeft:index+1,ArrowRight:index-1,Home:0,End:cards.length-1}[event.key];
+      if(to===undefined||index<0)return;
+      event.preventDefault();
+      if(!cards[to])return;
+      cards[to].focus({preventScroll:true});
+      move(Math.floor(to/size));
+    };
+    // Touch and trackpad use native scrolling. Mouse drags only capture after a threshold.
+    track.onpointerdown=event=>{
+      if(event.pointerType==='mouse'&&event.button===0)
+        drag={x:event.clientX,start:track.scrollLeft,page,active:false};
+    };
+    track.onpointermove=event=>{
+      if(!drag||!(event.buttons&1))return;
+      const dx=event.clientX-drag.x;
+      if(!drag.active){
+        if(Math.abs(dx)<6)return;
+        track.setPointerCapture(event.pointerId);
+        track.classList.add('dragging');
+        drag.active=true;
+      }
+      track.scrollLeft=drag.start-dx;
+    };
+    track.onpointerup=track.onpointercancel=track.onlostpointercapture=event=>{
+      const last=drag;
+      drag=null;
+      if(!last?.active)return;
+      track.classList.remove('dragging');
+      const dx=event.clientX-last.x;
+      move(last.page+(event.type==='pointerup'&&Math.abs(dx)>35?Math.sign(dx):0));
+    };
+    track.onpointerleave=()=>{if(!drag?.active)drag=null};
+  }
   function catalog(){
     prepare();
     app.innerHTML=`<section class="lexCatalog">
@@ -50,13 +149,13 @@ const dictionary=(()=>{
         <div class="lexMeter" id="lexMeter"></div>
         <label class="search">${icon('search',21)}<input id="find" type="search" dir="auto" placeholder="ابحث بالعربية أو الإنجليزية" aria-label="ابحث عن كلمة"></label>
       </div>
-      <div class="lexLessons">${lessons.map((l,i)=>act('lexLesson/'+i,
-        `${img(lessonArt(i))}<span>الدرس ${lessonsNames[i]}<b>${l.ar}</b><small>${new Set(l.words.map(([e])=>e)).size} كلمة</small></span>`,'lexLesson')).join('')}</div>
+      ${lessonSlider()}
       <div class="lexFilters">${act('lexLesson/-1',icon('layers',18)+'كل الدروس','lexAll')}
         ${filters.map((name,i)=>act('lexFilter/'+i,name,'lexFilter')).join('')}
       </div>
       <div id="list"></div>
     </section>`;
+    connectSlider();
     $('find').value=query;
     $('find').oninput=()=>{query=$('find').value;stop();draw()};
     draw();
@@ -203,7 +302,7 @@ const dictionary=(()=>{
       case 'lexLesson':
         lesson=lesson===i?-1:i;
         stop();draw();
-        if(window.innerWidth<=720)app.querySelector('.lexFilters').scrollIntoView({block:'start'});
+        if(window.innerWidth<=720)app.querySelector('.lexSlider').scrollIntoView({block:'nearest'});
         break;
       case 'lexFilter':filter=i;stop();draw();break;
       case 'lexReset':lesson=-1;filter=0;$('find').value=query='';draw();break;
@@ -241,6 +340,6 @@ const dictionary=(()=>{
     }
   }
   return {catalog,detail,action,valid(index){prepare();return !!wordList[index]},
-    remember(){if($('find'))scroll=window.scrollY||0},
+    remember(){resizeObserver?.disconnect();if($('find'))scroll=window.scrollY||0},
     position(){return $('find')?scroll:0}};
 })();

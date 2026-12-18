@@ -116,11 +116,9 @@ function finish(){
     ${review?'':stars(data.stars[li])}
     <p>${text}</p>
     <div class="finishbuttons">
-      <a class="soft" href="${unitLink(unitNo)}">دروسي</a>
-      <a class="soft" href="${awardLink()}">إنجازاتي</a>
+      <a class="primary" href="${unitLink(unitNo)}">دروسي</a>
       ${reviewCount()?'<a class="plain" href="#review/'+unitNo+'">راجع أخطائي ('+reviewCount()+')</a>':''}
     </div>
-    ${gamesReturn()}
   </section>`;
   window.scrollTo(0,0);
   celebrate();

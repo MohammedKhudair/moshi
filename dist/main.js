@@ -209,10 +209,13 @@ function finishTest(){
  data.results=[{points,missed},...results].slice(0,10);
  persist();
  exam=null;
- app.innerHTML=`<section class="board finish">${img('cup')}<h1>أكملت اختبار ${units[unitNo-1].label}!</h1>
- <h2>${points} من 100</h2><p>أجبت عن ${questions.length-missed.length} من ${questions.length} من أول محاولة.</p>
- ${mistakeLinks(missed)}
- <div class="finishbuttons">${act('retryTest','اختبر نفسك مجددًا','primary')}<a href="${awardLink()}" class="soft">إنجازاتي</a></div></section>`;
+ app.innerHTML=`<section class="board finish testResult">${img('cup')}
+ <h1>أكملت اختبار ${units[unitNo-1].label}!</h1>
+ <div class="resultScore"><strong>${points}</strong> من 100</div>
+ <p>أجبت عن ${questions.length-missed.length} من ${questions.length} من أول محاولة.</p>
+ <b>${points===100?'ممتاز!':points>=75?'أحسنت!':'واصل التدرّب!'}</b>
+ <div class="finishbuttons"><a href="${unitLink(unitNo)}" class="primary">دروسي</a>
+ ${act('retryTest','اختبر نفسك مجددًا','soft')}</div></section>`;
  window.scrollTo(0,0);
 }
 function mistakeLinks(missed){
@@ -311,7 +314,9 @@ const quizId=()=>review?review[step]:li+':'+(step-current().learn.length);
 function startLesson(index){
  profile.resume=unitNo;li=index;data.last=li;step=data.pos[li]===totalSteps()?0:data.pos[li];persist();showStep();
 }
+let errorsThisStep=0;
 function showStep(){
+ errorsThisStep=0;
  stop();now=180;correct=false;wrong=false;orderedReset();
  if(exam){const [i,j]=exam.questions[step];li=i;learn=null;quiz=current().quiz[j]}
  else if(review){let [i,j]=review[step].split(':').map(Number);li=i;learn=null;quiz=current().quiz[j]}
@@ -324,7 +329,8 @@ function showStep(){
  <div class="board"><div class="miniTitle">${review?l.ar:'الدرس '+(li+1)} ${detail}</div>
  <div id="studyContent">${learn?.project?renderProject():learn?renderLearn():renderQuiz()}</div>
  <div id="feedback" role="status"></div>
- <div class="actions" id="lessonActions">${step&&!exam?act('prev','السابق','plain'):''}
+ <div class="actions" id="lessonActions">
+ ${learn?'':act('skip','تجاوز','soft','hidden id="skipQuestion"')}${step&&!exam?act('prev','السابق','plain'):''}
  ${learn?.project?act('makePoster','اعرض ملصقي','primary','id="makePoster" '+(data.poster?.length===5?'':'disabled')):learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
  </div></div></section>`;
  window.scrollTo(0,0);
@@ -362,17 +368,19 @@ function feedback(win,extra=''){
  stop();correct=win;tone(win);
  const id=exam?exam.questions[step].join(':'):quizId(),f=$('feedback');
  if(!win){
+ if(++errorsThisStep>=3)$('skipQuestion').hidden=false;
  if(exam&&!wrong)exam.missed.push(id);
  wrong=true;if(!data.review.includes(id))data.review.push(id);persist();
  f.className='try';f.textContent='حاول مرّة أخرى. '+(extra||quiz.hint||'ابحث عن الكلمتين المتطابقتين.');
  }else{
+ $('skipQuestion').hidden=true;
  if(!wrong||review)data.review=data.review.filter(r=>r!==id);
  progress(step+1);persist();
  f.className='ok';f.innerHTML=icon('check',22)+'أحسنت! '+(quiz.audio||quiz.words||quiz.e?.includes('___')?act('read',icon('sound',20)+en(quiz.e.replace('___',quiz.correct)),'repeat'):'');
  $('advance').hidden=false;
  document.querySelectorAll('.choice,.chip,[data-do="verify"],.adjust button').forEach(b=>b.disabled=true);
  }
- requestAnimationFrame(()=>{(win?$('advance'):f)?.scrollIntoView({block:'nearest',behavior:'smooth'})})
+ requestAnimationFrame(()=>{(win?$('advance'):errorsThisStep>=3?$('skipQuestion'):f)?.scrollIntoView({block:'nearest',behavior:'smooth'})})
 }
 function choosePair(btn,i,j){
  if(!ready||correct||matched.includes(j))return;
@@ -523,8 +531,12 @@ app.addEventListener('click',event=>{
  case 'picture':selectPicture(i,btn);break;
  case 'hearItem':speak(packingList[i],btn);break;
  case 'retryTest':beginTest();break;
+ case 'skip':
  case 'next':
- if(!learn&&!correct)return;
+ if(cmd==='skip'){
+   if(learn||correct||errorsThisStep<3)return;
+   progress(step+1);
+ }else if(!learn&&!correct)return;
  if(learn?.project&&data.poster?.length!==5)return;
  if(learn)progress(step+1);
  if(exam){step++;if(step===exam.questions.length)finishTest();else showStep();break}
@@ -539,7 +551,12 @@ app.addEventListener('click',event=>{
  case 'word':speak(wordList[i].e,btn);break;
  case 'answer':
  if(correct)return;
- btn.classList.add(order[i]===quiz.correct?'right':'wrong');btn.disabled=true;feedback(order[i]===quiz.correct);break;
+ btn.classList.add(order[i]===quiz.correct?'right':'wrong');
+ if(order[i]!==quiz.correct){
+   btn.disabled=true;
+   setTimeout(()=>{if(btn.isConnected&&!correct){btn.disabled=false;btn.classList.remove('wrong')}},650);
+ }
+ feedback(order[i]===quiz.correct);break;
  case 'pair':choosePair(btn,i,+param2);break;
  case 'pick':case 'undo':
  if(correct)return;

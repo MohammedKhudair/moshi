@@ -116,11 +116,24 @@ function finish(){
     ${review?'':stars(data.stars[li])}
     <p>${text}</p>
     <div class="finishbuttons">
-      <a class="primary" href="${unitLink(unitNo)}">دروسي</a>
+      <a class="soft" href="${unitLink(unitNo)}">دروسي</a>
       <a class="soft" href="${awardLink()}">إنجازاتي</a>
       ${reviewCount()?'<a class="plain" href="#review/'+unitNo+'">راجع أخطائي ('+reviewCount()+')</a>':''}
-    </div></section>`;
+    </div>
+    ${gamesReturn()}
+  </section>`;
   window.scrollTo(0,0);
   celebrate();
 }
 
+function gamesReturn(){
+  return `<a class="primary gamesReturn" href="${unitLink(unitNo,'games')}">ألعابي</a>`;
+}
+function finishGame(heading,summary){
+  const board=$('gameboard');
+  board.classList.add('success','gameWin');
+  board.innerHTML=`${bubbles()}${img('moshi','winner')}
+    <h1>${heading}</h1><p>${summary}</p>${gamesReturn()}`;
+  window.scrollTo(0,0);
+  celebrate();
+}

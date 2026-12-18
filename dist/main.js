@@ -184,7 +184,7 @@ function testMenu(unit){
  app.innerHTML=(unit?'':title('اختبار الوحدات','book','اختر نوع الاختبار'))+`
  <div class="testCards">
  <a class="board" href="${currentUnit?unitTest():'#tests/choose'}">${img('test')}
- <h2>اختبار وحدة</h2><p>${currentUnit?unit.label+' · 12 سؤالًا':'اختر وحدة لتختبر ما تعلّمته'}</p>
+ <h2>${currentUnit?'اختبر هذه الوحدة':'اختبار وحدة'}</h2><p>${currentUnit?unit.label+' · 12 سؤالًا':'اختر وحدة لتختبر ما تعلّمته'}</p>
  <span class="primary small">${currentUnit?'ابدأ الاختبار':'اختر الوحدة'}</span></a>
  <div class="board">${img('cup')}<h2>الاختبار الشامل</h2>
  <p>40 سؤالًا من الوحدات الثماني</p><span class="soon">يتاح بعد اكتمال الوحدات</span></div></div>
@@ -406,7 +406,8 @@ function newRound(){
  const targetBoard=$('gameboard');
  $('points').textContent='النتيجة '+gameScore+' / 5';
  if(round>5){
- targetBoard.innerHTML=img('moshi','smallCat')+'<h2>أحسنت، أكملت خمس جولات!</h2><p>أجبت من أول محاولة في '+gameScore+' من 5 جولات.</p>'+act('restart','العب من جديد','primary');return;
+ finishGame('أحسنت، أكملت خمس جولات!','أجبت من أول محاولة في '+gameScore+' من 5 جولات.');
+ return;
  }
  wrong=false;
  if(game==='memory'){
@@ -455,7 +456,7 @@ function flip(btn,j){
  const cards=openCards;openCards=[];
  if(cards[0].entry.id===entry.id){
  tone(true);deckMatch++;cards.forEach(({btn})=>btn.classList.add('found'));
- if(deckMatch===6)$('gameboard').insertAdjacentHTML('beforeend','<p class="ok">رائع! وجدت الأزواج الستّة في '+tries+' محاولة.</p>'+act('restart','العب من جديد','primary small'));
+ if(deckMatch===6)finishGame('رائع، وجدت الأزواج الستّة!','عدد المحاولات '+tries);
  }else{
  ready=false;setTimeout(()=>{if(!btn.isConnected)return;cards.forEach(({btn})=>{btn.textContent='؟';btn.classList.remove('up');btn.disabled=false;btn.ariaLabel='بطاقة مخفيّة'});ready=true},1000)
  }

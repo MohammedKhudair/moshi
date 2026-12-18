@@ -298,3 +298,23 @@
   text-underline-offset:.12em;
 }
 #numberText:not(:empty){margin-top:.4em;font-size:1.35rem;font-weight:900}
+
+.homeLink,.other{
+  width:fit-content;padding:8px 16px;border-radius:15px;
+  background:#eee8ff;color:#5430b5;border:1px solid #d6c7ff;
+  box-shadow:0 3px #c7b4fa;white-space:nowrap
+}
+.other{padding:11px 24px}
+.homeLink:hover,.other:hover{background:#e2d7ff}
+@media(max-width:720px){.homeLink{padding:5px 9px}}
+@media(max-width:480px){.bar:has(.homeLink:not([hidden])){padding-bottom:53px}}
+.gameWin,.lessonMode .success{
+  background:
+    radial-gradient(circle at 9% 21%,#fff9 0 3%,transparent 3.2%),
+    radial-gradient(circle at 87% 76%,#fff9 0 5%,transparent 5.2%),
+    radial-gradient(ellipse at center,#fff 25%,transparent 76%),
+    linear-gradient(130deg,#bcefff,#e8ddff 60%,#ffebca)
+}
+.gameWin{display:flex;flex-direction:column;align-items:center;gap:12px;padding:clamp(24px,5vw,54px) 16px;text-align:center}
+.gameWin .bubbles{position:absolute;border-radius:inherit}
+.success .gamesReturn{width:fit-content;min-width:168px;margin:18px auto 6px}

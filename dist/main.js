@@ -78,7 +78,7 @@ function topbar(){
   const count=Object.keys(unitContent).reduce((n,id)=>n+starsIn(id),0);
   $('score').innerHTML=icon('star',25)+'<b>'+count+'</b>';
   $('score').ariaLabel='إنجازاتي، '+count+' نجمة';
-  for(const button of [$('audioBtn'),$('focusAudio')]){
+  for(const button of [$('focusAudio')]){
     if(!button)continue;
     button.innerHTML=icon(profile.on?'sound':'mute');
     button.ariaLabel=button.title=profile.on?'كتم الصوت':'تشغيل الصوت';
@@ -86,9 +86,24 @@ function topbar(){
 }
 
 
+function paintTheme(){
+ const dark=document.documentElement.classList.contains('dark');
+ const button=$('themeBtn');
+ button.title=dark?'تفعيل الوضع الفاتح':'تفعيل الوضع الداكن';
+ button.setAttribute('aria-label',button.title);
+ const shape=dark?'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><path d="M17 3v5m-2.5-2.5h5"/>';
+ button.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">'+shape+'</svg>';
+ document.querySelector('meta[name="theme-color"]').content=dark?'#11152a':'#fcfbff';
+}
+$('themeBtn').onclick=()=>{
+ const dark=document.documentElement.classList.toggle('dark');
+ paintTheme();
+ try{localStorage.setItem('moshi-theme',dark?'dark':'light')}catch{}
+};
+paintTheme();
 let toast;
 function notice(t){clearTimeout(toast);$('notice').textContent=t;$('notice').className='show';toast=setTimeout(()=>$('notice').className='',2600)}
-$('audioBtn').onclick=()=>{stop();profile.on=!profile.on;persist();notice(profile.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
+function toggleAudio(){stop();profile.on=!profile.on;persist();notice(profile.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
 let player=new Audio(),audioMark=0,toneCtx,reading;
 function stop(){audioMark++;reading?.clear();reading=null;player.pause();window.speechSynthesis?.cancel();document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking'))}
 function speak(text,btn,slow=false,explicit=true){
@@ -523,7 +538,7 @@ app.addEventListener('click',event=>{
  switch(cmd){
  case 'print':window.print();break;
  case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
- case 'focusSound':$('audioBtn').click();break;
+ case 'focusSound':toggleAudio();break;
  case 'rule':chooseRule(i,btn);break;
  case 'makePoster':showPoster();break;
  case 'editPoster':showStep();break;

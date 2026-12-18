@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 110">
+<defs>
+ <linearGradient id="date" x2=".8" y2=".4"><stop stop-color="#f79949"/><stop offset=".5" stop-color="#b74a28"/><stop offset="1" stop-color="#742414"/></linearGradient>
+ <g id="fruit"><rect width="32" height="57" rx="16" fill="url(#date)" stroke="#742414" stroke-width="3"/><path d="M9 13Q5 18 8 32" stroke="#ffbd70" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M9 3q7 7 14 0l-4-6h-6Z" fill="#d09736"/></g>
+</defs>
+<path d="M57 40Q56 8 112 5Q90 37 57 40" fill="#44b261"/><path d="M23 40Q50 3 94 48M54 6V47" fill="none" stroke="#87682d" stroke-width="6"/>
+<use href="#fruit" transform="translate(12 31) rotate(13 16 10)"/><use href="#fruit" transform="translate(77 37) rotate(-26 16 10)"/><use href="#fruit" transform="translate(40 42) rotate(-6 16 10)"/>
+</svg>

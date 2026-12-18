@@ -78,18 +78,19 @@ function cueFor(el){
  const href=el.getAttribute('href');
  if(href){
   const [page,id,tab]=href.slice(1).split('/');
+  if(page==='learn')return 'reveal';
   if(page==='unit')return el.classList.contains('unitCard')?'unit':tab;
   if(page==='tests'&&Number(id))return 'challenge';
   return page;
  }
  const cmd=(el.dataset.do||'').split('/')[0];
  // These controls already play speech, game feedback or their own sound.
- if(['answer','spin','timeCheck','numPick','picture','music'].includes(cmd))return null;
- if(['read','slow','hear','hearSlow','word','sayTime','soundTime','number','hearItem','rule'].includes(cmd)){
+ if(['answer','spin','timeCheck','numPick','picture','music','lexAnswer','lexVerify'].includes(cmd))return null;
+ if(['read','slow','hear','hearSlow','lexHear','lexSlow','lexReplay','lexStart','sayTime','soundTime','number','hearItem','rule'].includes(cmd)){
   fadeEffects();return null;
  }
  if(cmd==='next'&&learn&&step===current().learn.length-1)return 'tests';
- return ({retryTest:'challenge',prev:'back',skip:'back',pick:'pick',undo:'undo',pair:'pick',
+ return ({lexHeart:'reveal',lexLesson:'lesson',lexFilter:'pick',lexLetter:'pick',lexUndo:'undo',lexNext:'next',retryTest:'challenge',prev:'back',skip:'back',pick:'pick',undo:'undo',pair:'pick',
   flip:'pick',change:'tick',showClue:'reveal',makePoster:'awards',another:'next',restart:'games',next:'next'})[cmd]||'tap';
 }
 document.addEventListener('click',event=>{

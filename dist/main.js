@@ -179,7 +179,7 @@ function viewUnit(unit,section){
   <p>تعال نكتشف العالم في الوحدة الثانية.</p>
   <a class="primary small" href="${unitLink(2,section)}">اذهب إلى الوحدة الثانية</a></div>`;
  }else if(section==='games')gamesPage();
- else if(section==='words')dict();
+ else if(section==='words')dictionary.catalog();
  else app.innerHTML='<div class="grid">'+lessons.map((l,i)=>card(i)).join('')+'</div>';
  app.insertAdjacentHTML('afterbegin',unitHeader(unit,section));
  $('unitSelect').onchange=event=>location.hash=unitLink(event.target.value,section);
@@ -247,24 +247,6 @@ function achievements(){
 }
 
 const title=(heading,i,desc)=>'<div class="heading"><h1>'+icon(i,36)+heading+'</h1><p>'+desc+'</p></div>';
-let wordList=[],filterIndex=-1;
-function dict(){
- wordList=lessons.flatMap((l,i)=>l.words.map(([e,a])=>({e,a,i})));
- filterIndex=-1;
- app.innerHTML=title('قاموسي','library','ابحث بالعربية أو الإنجليزية، واضغط على الكلمة لتسمعها.')+
- '<label class="search">'+icon('search')+'<input type="search" id="find" placeholder="ابحث عن كلمة..." aria-label="ابحث عن كلمة"></label>'+
- '<div class="filters">'+['كل الدروس',...lessons.map((l,i)=>'الدرس '+(i+1))].map((s,i)=>act('filter/'+(i-1),s,'filter')).join('')+'</div><div id="list"></div>';
- $('find').oninput=drawWords;drawWords()
-}
-function drawWords(){
- const val=$('find').value.toLowerCase().trim().replace(/[ًَُِّْ]/g,'');
- document.querySelectorAll('.filter').forEach((x,i)=>x.classList.toggle('active',filterIndex===i-1));
- const seen=new Set();
- $('list').innerHTML=wordList.map(({e,a,i},j)=>{
- if((i!==filterIndex&&filterIndex!==-1)||seen.has(e)||!(e+' '+a).toLowerCase().replace(/[ًَُِّْ]/g,'').includes(val))return '';
- seen.add(e);return act('word/'+j,'<span class="smallSound">'+icon('sound',21)+'</span><div>'+en(e)+'<span>'+a+'</span></div>','word')
- }).join('')||'<p class="empty">لم أجد هذه الكلمة. جرّب كلمة أخرى.</p>';
-}
 const reviewCount=()=>data.review.length;
 function awards(){
   const unit=units[unitNo-1];
@@ -485,6 +467,7 @@ function flip(btn,j){
  }
 }
 function route(){
+  dictionary.remember();
   lessonMusic.stop();
   stop();
   review=null;
@@ -499,13 +482,17 @@ function route(){
   else if(id!=='awards'&&id!=='review')activateUnit(profile.resume);
   const lessonIndex=Number(section||arg)-1;
   const validLesson=isLesson&&routeUnit?.available&&lessons[lessonIndex];
+  const validWord=id==='learn'&&routeUnit?.available&&dictionary.valid(lessonIndex);
   const validExam=id==='tests'&&routeUnit?.available;
   document.body.classList.toggle('examMode',Boolean(validExam));
-  document.body.classList.toggle('lessonMode',Boolean(validLesson||validExam));
-  if(!validLesson&&!validExam)leaveFullscreen();
+  document.body.classList.toggle('lessonMode',Boolean(validLesson||validExam||validWord));
+  if(!validLesson&&!validExam&&!validWord)leaveFullscreen();
   $('homeLink').hidden=!id||id==='home';
   let pageTitle='الوحدات';
-  if(validLesson){
+  if(validWord){
+    dictionary.detail(lessonIndex);
+    pageTitle=wordList[lessonIndex].e;
+  }else if(validLesson){
     lessonMusic.start();
     startLesson(lessonIndex);
     pageTitle=current().ar;
@@ -531,13 +518,14 @@ function route(){
     pageTitle='إنجازاتي';
   }else home();
   document.title='موشي | '+pageTitle;
-  window.scrollTo(0,0);
+  window.scrollTo(0,dictionary.position());
 }
 
 
 app.addEventListener('click',event=>{
  const btn=event.target.closest('[data-do]');if(!btn)return;
  const [cmd,param,param2]=btn.dataset.do.split('/'),i=Number(param);
+ if(cmd.startsWith('lex'))return dictionary.action(cmd,i,btn);
  switch(cmd){
  case 'print':window.print();break;
  case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
@@ -566,8 +554,6 @@ app.addEventListener('click',event=>{
  stop();now=60+(now-60+i+720)%720;$('clockbox').innerHTML=clockControls(!game&&!!learn);document.querySelector('[data-do="change/'+param+'"]')?.focus({preventScroll:true});break;
  case 'sayTime':speak(timeText(now),btn);break;
  case 'number':$('numberText').textContent=hundreds[i];speak(hundreds[i],btn);break;
- case 'filter':filterIndex=i;drawWords();break;
- case 'word':speak(wordList[i].e,btn);break;
  case 'answer':
  if(correct)return;
  btn.classList.add(order[i]===quiz.correct?'right':'wrong');

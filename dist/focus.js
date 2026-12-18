@@ -32,13 +32,13 @@ async function leaveFullscreen(){
 document.addEventListener('fullscreenchange',updateScreenButton);
 document.addEventListener('webkitfullscreenchange',updateScreenButton);
 document.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#lesson/"], a[href^="#tests/"]');
+  const link=event.target.closest('a[href^="#lesson/"], a[href^="#learn/"], a[href^="#tests/"]');
   if(link?.getAttribute('href')==='#tests/choose')return;
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
   history.pushState(null,'',link.getAttribute('href'));
   route();
-  if(link.getAttribute('href').startsWith('#lesson/'))enterFullscreen(true);
+  if(!link.getAttribute('href').startsWith('#tests/'))enterFullscreen(true);
 });
 function focusTools(showMusic=true){
   return '<span class="focusTools">'+(showMusic?lessonMusic.button():'')+

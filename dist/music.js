@@ -3,6 +3,7 @@ const lessonMusic=(()=>{
   const playlists={
     lesson:['trail','pixel','stars','lagoon','wings','clues'],
     game:['dash','orbit','summit','safari','comet','bounce'],
+    dictionary:['pages'],
     exam:['trail','stars','lagoon','clues']
   };
   const last={};
@@ -23,7 +24,7 @@ const lessonMusic=(()=>{
   function adjust(){
     if(!session?.bus)return;
     const gain=session.bus.gain;
-    const level=muted||document.hidden?0:quiet ? .025 : .34 * 10**(3/20);
+    const level=muted||document.hidden?0:quiet ? .025 : session.mode==='dictionary' ? .22 : .34 * 10**(3/20);
     // Bring the music down immediately for consonants, and back gently between phrases.
     gain.setTargetAtTime(level,toneCtx.currentTime,level===0 ? .01 : quiet ? .012 : .28);
   }
@@ -79,10 +80,10 @@ const lessonMusic=(()=>{
   }
   function start(mode='lesson'){
     stopMusic();
-    const choices=playlists[mode].filter(track=>track!==last[mode]);
+    const choices=playlists[mode].filter(track=>playlists[mode].length===1||track!==last[mode]);
     last[mode]=choices[Math.floor(Math.random()*choices.length)];
     session={track:last[mode],mode};
-    if(mode!=='lesson'){
+    if(mode!=='lesson'&&mode!=='dictionary'){
       const effects=$('effectsBtn');
       effects.insertAdjacentHTML('beforebegin',button());
       effects.previousElementSibling.onclick=toggle;

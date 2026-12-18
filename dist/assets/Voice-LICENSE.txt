@@ -1,3 +1,8 @@
+Dictionary examples (audio/607.mp3 through audio/962.mp3) use Kokoro-82M, af_heart, US English.
+https://huggingface.co/hexgrad/Kokoro-82M (Apache-2.0)
+
+Original voice credits
+
 # Model card for alba (medium)
 
 * Language: en_GB (English, Great Britain)

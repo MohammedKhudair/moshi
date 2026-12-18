@@ -103,7 +103,7 @@ $('themeBtn').onclick=()=>{
 paintTheme();
 let toast;
 function notice(t){clearTimeout(toast);$('notice').textContent=t;$('notice').className='show';toast=setTimeout(()=>$('notice').className='',2600)}
-function toggleAudio(){stop();profile.on=!profile.on;persist();notice(profile.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
+function toggleAudio(){fadeEffects();stop();profile.on=!profile.on;persist();notice(profile.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
 let player=new Audio(),audioMark=0,toneCtx,reading;
 function stop(){audioMark++;reading?.clear();reading=null;player.pause();window.speechSynthesis?.cancel();document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking'))}
 function speak(text,btn,slow=false,explicit=true){
@@ -121,13 +121,7 @@ function speak(text,btn,slow=false,explicit=true){
  if(speech[text]===undefined)return fallback();
  player.src='audio/'+speech[text]+'.mp3';player.playbackRate=slow?.74:1;player.onended=end;player.play().catch(fallback);
 }
-function tone(good=true){
- if(!profile.on)return;
- try{toneCtx??=new (window.AudioContext||window.webkitAudioContext)();toneCtx.resume();
- (good?[523,659,784]:[370,311]).forEach((f,i)=>{const osc=toneCtx.createOscillator(),gn=toneCtx.createGain(),t=toneCtx.currentTime+i*.085;
- osc.frequency.value=f;gn.gain.setValueAtTime(.001,t);gn.gain.exponentialRampToValueAtTime(.07,t+.015);gn.gain.exponentialRampToValueAtTime(.001,t+.19);osc.connect(gn);gn.connect(toneCtx.destination);osc.start(t);osc.stop(t+.2)});
- }catch{}
-}
+function tone(good=true){effect(good?'correct':'retry')}
 const stars=n=>'<div class="stars" aria-label="'+n+' من 3 نجوم">'+[1,2,3].map(i=>'<span class="'+(n>=i?'won':'')+'">'+icon('star',22)+'</span>').join('')+'</div>';
 function meter(n,max){return '<div class="meter" role="progressbar" aria-label="التقدّم" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="'+max+'"><span style="width:'+(n/max*100)+'%"></span></div>'}
 function card(i){
@@ -450,19 +444,19 @@ function clockGame(){
  return '<p>اضبط الساعة على هذا الوقت</p>'+act('soundTime',icon('sound',20)+en(timeText(target)),'sayTime')+'<div id="clockbox">'+clockControls(false)+'</div>'+act('timeCheck','تحقّق','primary small')
 }
 function spin(){
- if(spinning)return;spinning=true;tone(true);target=Math.floor(Math.random()*10);
+ if(spinning)return;spinning=true;effect('spin');target=Math.floor(Math.random()*10);
  const disc=$('disc');$('gamePick').innerHTML='<p>أيّ عدد ستختار العجلة؟</p>';
  disc.style.transform='rotate('+(1800-target*36)+'deg)';
  setTimeout(()=>{
  if(!disc.isConnected)return;
- spinning=false;order=shuffle([target,...shuffle(hundreds.map((n,i)=>i).filter(i=>i!==target)).slice(0,2)]);
+ effect('reveal');spinning=false;order=shuffle([target,...shuffle(hundreds.map((n,i)=>i).filter(i=>i!==target)).slice(0,2)]);
  $('gamePick').innerHTML='<p>ما اسم العدد '+(target+1)*100+' بالإنجليزية؟</p><div class="answers">'+order.map(i=>act('numPick/'+i,en(hundreds[i]),'choice')).join('')+'</div>'
  },matchMedia('(prefers-reduced-motion: reduce)').matches?80:2160)
 }
 function gameFeedback(ok,button){
  if(correct)return;correct=ok;
  const f=$('feedback');f.className=ok?'ok':'try';button?.classList.add(ok?'right':'wrong');
- if(!ok){tone(false);wrong=true;f.textContent=unitNo===1?'حاول مرّة أخرى. '+gameHint:game==='clock'?'حاول من جديد. اضبط الساعة على '+printTime(target):'حاول مرة أخرى، واستمع إلى العدد.';if(game==='wheel')speak(hundreds[target],null,false,false);return}
+ if(!ok){tone(false);wrong=true;f.textContent=unitNo===1?'حاول مرّة أخرى. '+gameHint:game==='clock'?'حاول من جديد. اضبط الساعة على '+printTime(target):'حاول مرة أخرى، واستمع إلى العدد.';if(game==='wheel'){fadeEffects();speak(hundreds[target],null,false,false)}return}
  if(!wrong)gameScore++;
  $('points').textContent='النتيجة '+gameScore+' / 5';
  f.innerHTML=icon('check',22)+'إجابة صحيحة!';

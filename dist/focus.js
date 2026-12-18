@@ -97,6 +97,7 @@ function bubbles(){
   }).join('')+'</div>';
 }
 function celebrate(){
+  fadeEffects();
   stop();
   if(!profile.on)return;
   const id=audioMark;

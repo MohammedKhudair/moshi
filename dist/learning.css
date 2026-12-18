@@ -286,3 +286,15 @@
   .lessonMode .schoolPoster img{width:117px}
 }
 
+
+/* Keep the same text metrics as the original line, including at mobile sizes. */
+.readWord{color:inherit;background:transparent;padding:0}
+.readWord.spoken{
+  color:#452099;
+  background:#ffe477;
+  border-radius:.22em;
+  box-shadow:0 0 0 .05em #ffe477;
+  text-decoration:underline .08em;
+  text-underline-offset:.12em;
+}
+#numberText:not(:empty){margin-top:.4em;font-size:1.35rem;font-weight:900}

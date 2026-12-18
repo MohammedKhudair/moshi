@@ -89,14 +89,19 @@ function topbar(){
 let toast;
 function notice(t){clearTimeout(toast);$('notice').textContent=t;$('notice').className='show';toast=setTimeout(()=>$('notice').className='',2600)}
 $('audioBtn').onclick=()=>{stop();profile.on=!profile.on;persist();notice(profile.on?'الصوت مفعّل':'كتمت الصوت. اضغط على مكبّر الصوت لسماع النطق.')};
-let player=new Audio(),audioMark=0,toneCtx;
-function stop(){audioMark++;player.pause();window.speechSynthesis?.cancel();document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking'))}
+let player=new Audio(),audioMark=0,toneCtx,reading;
+function stop(){audioMark++;reading?.clear();reading=null;player.pause();window.speechSynthesis?.cancel();document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking'))}
 function speak(text,btn,slow=false,explicit=true){
  stop();if(!profile.on){if(!explicit)return;profile.on=true;persist()}
  const id=audioMark;
- const end=()=>{if(id===audioMark)btn?.classList.remove('speaking')};
+ reading=followReading(text,btn,player);
+ const end=()=>{
+   if(id!==audioMark)return;
+   reading?.clear();reading=null;
+   btn?.classList.remove('speaking');
+ };
  const fallback=()=>{if(id!==audioMark)return;if(!window.speechSynthesis){end();notice('تعذّر تشغيل الصوت، تحقّق من الاتصال وحاول مجددًا.');return}
- const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=slow?.63:.86;u.onend=end;u.onerror=end;speechSynthesis.speak(u)};
+ const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=slow?.63:.86;reading.useVoice(u);u.onend=end;u.onerror=end;speechSynthesis.speak(u)};
  btn?.classList.add('speaking');
  if(speech[text]===undefined)return fallback();
  player.src='audio/'+speech[text]+'.mp3';player.playbackRate=slow?.74:1;player.onended=end;player.play().catch(fallback);
@@ -292,7 +297,7 @@ function visual(name){
  if(kind==='clock')return clock(+v);
  if(kind==='interactive')return '<div id="clockbox">'+clockControls()+'</div>';
  if(kind==='flag')return '<div class="flagPic" role="img" aria-label="علم البلد">'+img('flags/'+v)+'</div>';
- if(kind==='numbers')return '<div class="numbers">'+hundreds.map((n,i)=>act('number/'+i,100*(i+1),'num')).join('')+'</div>';
+ if(kind==='numbers')return '<div class="numbers">'+hundreds.map((n,i)=>act('number/'+i,100*(i+1),'num')).join('')+'</div><div id="numberText" dir="ltr"></div>';
  if(kind==='table3'||kind==='table7'){
  const third=kind==='table3';
  return '<table><caption>بحسب جدول الكتاب في الصفحة '+(third?'26':'34')+'</caption><thead><tr><th></th><th>Iraq</th><th>'+(third?'England':'The United States')+'</th></tr></thead><tbody><tr><th>الصيف</th><td>'+(third?'43':'40')+'°C</td><td>'+(third?'19':'27')+'°C</td></tr><tr><th>الشتاء</th><td>24°C</td><td>'+(third?'7':'11')+'°C</td></tr><tr><th>سكّان العاصمة</th><td>7.7 million</td><td>'+(third?'9.6 million':'700,000')+'</td></tr></tbody></table>';
@@ -513,7 +518,7 @@ app.addEventListener('click',event=>{
  case 'makePoster':showPoster();break;
  case 'editPoster':showStep();break;
  case 'hear':case 'hearSlow':speak(clue,btn,cmd==='hearSlow');break;
- case 'showClue':$('clueText').textContent=clue;break;
+ case 'showClue':if(!$('clueText').textContent){$('clueText').textContent=clue;reading?.reveal()}break;
  case 'picture':selectPicture(i,btn);break;
  case 'hearItem':speak(packingList[i],btn);break;
  case 'retryTest':beginTest();break;
@@ -528,7 +533,7 @@ app.addEventListener('click',event=>{
  case 'change':
  stop();now=60+(now-60+i+720)%720;$('clockbox').innerHTML=clockControls(!game&&!!learn);document.querySelector('[data-do="change/'+param+'"]')?.focus({preventScroll:true});break;
  case 'sayTime':speak(timeText(now),btn);break;
- case 'number':speak(hundreds[i],btn);break;
+ case 'number':$('numberText').textContent=hundreds[i];speak(hundreds[i],btn);break;
  case 'filter':filterIndex=i;drawWords();break;
  case 'word':speak(wordList[i].e,btn);break;
  case 'answer':

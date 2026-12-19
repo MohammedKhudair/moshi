@@ -1,6 +1,6 @@
 let wordList=[];
 const dictionary=(()=>{
-  const filters=['جميع الكلمات','المفضّلة','أتقنتها','أحتاج مراجعتها'];
+  const filters=['جميع الكلمات','المفضّلة','أتقنتها'];
   const favoritesFilter=1;
   const lessonsNames=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
   const labels={ar:'عربي',en:'English',ku:'كردي',sat:'السبت',tue:'الثلاثاء',london:'لندن',baghdad:'بغداد',tigris:'دجلة',euphrates:'الفرات'};
@@ -173,7 +173,7 @@ const dictionary=(()=>{
     const text=normalize(query.trim());
     const cards=wordList.map(({e,a,art,lessons,state},i)=>{
       if(lessonScope!==-1&&!lessons.includes(lessonScope))return '';
-      if(filter&&![true,state.favorite,state.mastered,state.review][filter])return '';
+      if(filter&&![true,state.favorite,state.mastered][filter])return '';
       if(!normalize(e+' '+a).includes(text))return '';
       return `<article class="lexCard voiceLine" id="entry${i}">
         ${heart(i)}${state.mastered?'<span class="lexStar" aria-label="أتقنتها">'+icon('star',25)+'</span>':''}
@@ -182,7 +182,7 @@ const dictionary=(()=>{
         <a class="lexLearn" href="#learn/${unitNo}/${i+1}">${icon('book',19)}تعلّم الكلمة</a>
       </article>`;
     }).join('');
-    const empty=['جرّب البحث عن كلمة أخرى.','اضغط على القلب لحفظ كلمة هنا.','أكمل تحدّي الكلمة لتحصل على نجمة.','لا توجد كلمات للمراجعة هنا.'];
+    const empty=['جرّب البحث عن كلمة أخرى.','اضغط على القلب لحفظ كلمة هنا.','أكمل تحدّي الكلمة لتحصل على نجمة.'];
     $('list').innerHTML=cards||`<div class="lexEmpty">${img('moshi')}<p>${text?empty[0]:empty[filter]}</p>${act('lexReset','عرض كل الكلمات','soft')}</div>`;
   }
   function top(){
@@ -301,7 +301,6 @@ const dictionary=(()=>{
     const word=en('<mark class="lexTarget">'+w.e+'</mark>');
     if(!ok){
       challenge.errors++;
-      w.state.review=true;
       w.state.mastered=false;
       save(w);
       $('lexFeedback').innerHTML='حاول مرة أخرى!'+(challenge.errors>=2?' '+word:'');
@@ -325,7 +324,7 @@ const dictionary=(()=>{
   function win(){
     const w=wordList[focus];
     lessonMusic.stop();
-    w.state.mastered=true;w.state.review=false;
+    w.state.mastered=true;
     save(w);
     app.innerHTML=`<section class="board finish success">${bubbles()}
       ${img('moshi','winner')}<h1>أحسنت! أتقنت الكلمة</h1>

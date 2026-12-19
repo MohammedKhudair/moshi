@@ -30,3 +30,33 @@
 .trailList .awards a{gap:6px;font-size:.92rem}
 }
 @media print{.myTrail{display:none}}
+
+/* Shared test menu, both inside a unit and on the tests landing page. */
+.testCards>.board{
+  --sky:#d9f5ff;--base:#f5f1ff;--rim:#bddbef;--spark:#7458db;--glow:#ffffffad;
+  display:flex;flex-direction:column;align-items:center;position:relative;
+  padding:26px 14px 30px;border:2px solid var(--rim);border-radius:28px;
+  background:radial-gradient(circle at 50% 72px,var(--glow) 60px,transparent 61px),
+    radial-gradient(ellipse 85% 36% at 12% 115%,var(--glow) 99%,transparent 100%),
+    linear-gradient(160deg,var(--sky),var(--base) 82%);
+  box-shadow:0 5px var(--rim)
+}
+.testCards>div.board{--sky:#fff1c6;--base:#fff2eb;--rim:#f5d6ae;--spark:#de850d}
+.dark .testCards>.board{--sky:#194760;--base:#292650;--rim:#41618a;--spark:#a6deff;--glow:#ffffff0e}
+.dark .testCards>div.board{--sky:#503652;--base:#302841;--rim:#80566b;--spark:#ffd57e}
+.testCards>.board:before,.testCards>.board:after{
+  content:"✦";position:absolute;top:26px;left:21%;color:var(--spark);font-size:1.55rem
+}
+.testCards>.board:after{top:82px;left:auto;right:22%;font-size:1rem}
+.testCards>.board img{width:94px;height:94px;margin:0 0 20px;filter:drop-shadow(0 5px 3px #38236516)}
+.testCards>.board h2{font-size:clamp(1.38rem,3vw,1.72rem)}
+.testCards>.board p{margin:6px 0 18px}
+.testCards>.board>span{margin-top:auto}
+.testCards>div .soon{background:#ffffffbd;color:#834217}
+.dark .testCards>div .soon{background:#503846;color:#ffe1ae}
+@media(max-width:600px){
+  .testCards>.board{padding:16px 10px 22px;border-radius:22px}
+  .testCards>.board img{width:72px;height:72px;margin-bottom:8px}
+  .testCards>.board:after{top:56px}
+  .testCards>.board p{margin:4px 0 12px}
+}

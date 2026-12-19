@@ -70,6 +70,7 @@ function chooseRule(index,button){
   button.setAttribute('aria-pressed',String(!checked));
   $('ruleCount').textContent=data.poster.length+' من 5';
   $('makePoster').disabled=data.poster.length!==5;
+  activityHelp.enabled(data.poster.length<5);
   persist();
 }
 function posterMarkup(){

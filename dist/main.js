@@ -77,7 +77,7 @@ const done=(unit=unitNo)=>profile.progress[unit].stars.filter(n=>n===3).length;
 function topbar(){
   const count=Object.keys(unitContent).reduce((n,id)=>n+starsIn(id),0);
   $('score').innerHTML=icon('star',25)+'<b>'+count+'</b>';
-  $('score').ariaLabel='إنجازاتي، '+count+' نجمة';
+  $('score').parentElement.setAttribute('aria-label','إنجازاتي، '+count+' نجمة');
 }
 
 
@@ -239,7 +239,18 @@ function achievements(){
  awards();
  const history=data.results||[];
  const badges=[done()>0?'بداية موفّقة':'',done()===lessons.length?'بطل '+units[unitNo-1].label:'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
- const certificate=done()===lessons.length?'<section class="board diploma">'+img('cup')+'<h2>شهادة إتمام '+units[unitNo-1].label+'</h2><p>أتممت دروس '+course.name+' وجمعت '+total()+' نجمة!</p>'+act('print','اطبع شهادتي','soft')+'</section>':'';
+ const certificate=done()===lessons.length?`<section class="board diploma">
+   <div class="certTop">${icon('star',27)}${img('cup')}${icon('star',27)}</div>
+   <h2>شهادة إنجاز</h2>
+   <div class="certUnit">${units[unitNo-1].label} · ${course.name}<br>${en(course.english)}</div>
+   <div class="certScene">${img('banner'+unitNo)}</div>
+   <div class="certMessage"><strong>أنا فخور بك!</strong>
+   <p>أكملت دروس الوحدة الثمانية وجمعت ${total()} نجمة.</p>
+   <p>${unitNo===1?'تعلّمت كيف تصف أصدقاءك وتتحدّث عن مدرستك بالإنجليزية.':'تعلّمت كيف تقدّم نفسك وتتحدّث عن بلدك بالإنجليزية.'}</p>
+   <p>كلّ كلمة جديدة تعلّمتها تستحقّ أن تفرح بها!</p></div>
+   <div class="certSign">${img('moshi')}<span>صديقك<b>موشي</b></span></div>
+   ${act('print','اطبع شهادتي','primary')}
+ </section>`:'';
  app.insertAdjacentHTML('beforeend',`<section class="board history">
  <h2>اختبارات ${units[unitNo-1].label}</h2>
  ${history.length?'<p>أحدث الدرجات من 100</p><div class="filters">'+history.map(r=>'<b class="tag">'+r.points+'</b>').join('')+'</div>'+mistakeLinks(history[0].missed):'<p>ستظهر درجاتك هنا بعد أول اختبار.</p>'}
@@ -325,8 +336,8 @@ function showStep(){
  <div id="studyContent">${learn?.project?renderProject():learn?renderLearn():renderQuiz()}</div>
  <div id="feedback" role="status"></div>
  <div class="actions" id="lessonActions">
- ${exam?activityHelp.button():''}
- ${exam&&(quiz.words||quiz.setTime)?act('verify','تحقّق','primary small'):''}
+ ${!learn||learn.project?activityHelp.button(learn?.project&&data.poster?.length===5):''}
+ ${!learn&&(quiz.words||quiz.setTime)?act('verify','تحقّق','primary small'):''}
  ${learn?'':act('skip','تجاوز','soft','hidden id="skipQuestion"')}${step&&!exam?act('prev','السابق','plain'):''}
  ${learn?.project?act('makePoster','اعرض ملصقي','primary','id="makePoster" '+(data.poster?.length===5?'':'disabled')):learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
  </div></div></section>`;
@@ -344,11 +355,11 @@ function renderQuiz(){
  if(quiz.art)html+='<div class="promptArt">'+visual(quiz.art)+'</div>';
  if(quiz.words){
  order=shuffle(quiz.words);if(order.join(' ')===quiz.e)order.reverse();
- return html+'<p class="meaning">'+quiz.a+'</p><div id="arrange">'+arrange()+'</div>'+(exam?'':act('verify','تحقّق','primary small'));
+ return html+'<p class="meaning">'+quiz.a+'</p><div id="arrange">'+arrange()+'</div>';
  }
  if(quiz.audio)html+=audioButtons();
  else if(quiz.e)html+='<div class="question">'+en(quiz.e)+(!quiz.e.includes('___')?act('read',icon('sound',21),'iconBtn','aria-label="استمع"'):'')+'</div>';
- if(quiz.setTime)return html+'<div id="clockbox">'+clockControls(false)+'</div>'+(exam?'':act('verify','تحقّق','primary small'));
+ if(quiz.setTime)return html+'<div id="clockbox">'+clockControls(false)+'</div>';
  order=shuffle([quiz.correct,...quiz.others]);
  return html+'<div class="answers">'+order.map((t,i)=>act('answer/'+i,'<bdi>'+t+'</bdi>','choice')).join('')+'</div>';
 }
@@ -373,7 +384,7 @@ function feedback(win,extra=''){
  f.className='try';f.textContent='حاول مرّة أخرى. '+(extra||quiz.hint||'ابحث عن الكلمتين المتطابقتين.');
  }else{
  $('skipQuestion').hidden=true;
- if(exam){
+ if($('activityHelp')){
    $('activityHelp').hidden=true;
    const verify=app.querySelector('[data-do="verify"]');
    if(verify)verify.hidden=true;

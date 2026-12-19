@@ -409,6 +409,61 @@ th{background:#eeeaff}
 }
 @media print{
  header,footer,.history,.heading,.awards,.unitSummary,.callout,.stats,.diploma button{display:none}
- .diploma{margin-top:20vh;padding:70px 20px}
+
 }
 
+
+/* One destination for the trophy and the running total. */
+.awardLink .score{
+  height:32px;min-width:0;padding:0 8px;gap:4px;font-size:1.05rem;
+  border:0;background:#fffaf0;color:#804208
+}
+.awardLink .score svg{width:21px}
+@media(max-width:720px){
+  .awardLink .score{height:27px;font-size:.92rem;padding:0 5px}
+  .awardLink .score svg{width:17px}
+}
+@media(max-width:390px){
+  .awardLink img{display:none}
+}
+.diploma{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:32px 5%;border:5px double #f2b83c;border-radius:28px;
+  background:radial-gradient(ellipse at top left,#e3f6ff,transparent 55%),
+    radial-gradient(ellipse at bottom right,#fff0ce,transparent 50%),#fffdf9
+}
+.diploma .certTop,.certSign{display:flex;align-items:center;justify-content:center;gap:14px}
+.certTop svg{color:#ffcf42;stroke:#e79c12}
+.diploma .certTop img{width:78px}
+.diploma h2{font-size:clamp(2rem,5vw,3.2rem);color:var(--purple)}
+.certUnit{font-weight:800;font-size:1.2rem}
+.certUnit bdi{font-size:1.25em;font-weight:900;color:var(--green)}
+.certScene{width:min(100%,500px);border-radius:28px;overflow:hidden;background:linear-gradient(155deg,#a7e4ff,#e4faff)}
+.diploma .certScene img{width:100%;display:block}
+.certMessage strong{font-size:1.5rem;color:var(--purple)}
+.certMessage p{margin-top:6px}
+.certSign{line-height:1.2;color:var(--purple);transform:rotate(-5deg);margin-top:8px}
+.diploma .certSign img{width:63px}
+.certSign b{display:block;font-size:2rem;font-weight:900}
+.certSign b:after{content:"";display:block;height:7px;border-top:3px solid;border-radius:50%;transform:rotate(-4deg)}
+.diploma button{margin:10px 0 0}
+@page certificate{size:A4 portrait;margin:8mm}
+@media print{
+  html:has(.diploma),body:has(.diploma),main.wrap:has(.diploma){
+    page:certificate;width:100%;max-width:none;margin:0;padding:0;min-height:0;background:white
+  }
+  main:has(.diploma)>:not(.diploma){display:none!important}
+  .board.diploma{
+    width:100%;height:279mm;max-width:none;margin:0;padding:10mm 9mm;
+    justify-content:space-evenly;gap:2mm;box-shadow:none;break-inside:avoid;
+    border:2mm double #f2b83c;print-color-adjust:exact;-webkit-print-color-adjust:exact
+  }
+  .diploma .certTop img{width:25mm}
+  .diploma h2{font-size:36pt}
+  .certUnit{font-size:18pt}
+  .diploma .certScene{width:143mm}
+  .certMessage strong{font-size:20pt}
+  .certMessage p{font-size:14pt;line-height:1.65}
+  .diploma .certSign img{width:21mm}
+  .diploma button{display:none}
+}

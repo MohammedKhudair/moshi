@@ -187,7 +187,7 @@
 .lexAnswer b{font-size:1rem}
 .lexQuiz #lexFeedback{min-height:48px;font-size:1.2rem;font-weight:800;color:var(--pop)}
 .lexQuiz .lexTarget{
-  padding:.02em .2em;border-radius:.32em;background:#ffe681;color:#45225e;
+  padding:.02em .2em;border-radius:.32em;background:#ffe681;color:#493407;
   box-shadow:0 2px #edbd3c;box-decoration-break:clone;-webkit-box-decoration-break:clone
 }
 #lexFeedback bdi{font-size:1.14em;font-weight:950;margin-inline:5px;overflow-wrap:anywhere}
@@ -222,7 +222,7 @@
 }
 @media(prefers-reduced-motion:no-preference){
   #lexAttempt .lexTarget,.lexPrompt .lexTarget{animation:lexFill .36s ease-out}
-  @keyframes lexFill{from{background:#9cecd0;box-shadow:0 0 0 5px #54daae55}}
+  @keyframes lexFill{from{background:#fff59d;box-shadow:0 0 0 5px #ffdc5255}}
 }
 .lexTile{min-width:44px;min-height:46px;background:var(--paper);border:1px solid var(--border);box-shadow:0 3px var(--border);border-radius:12px;font-weight:900;font-size:1.35rem}
 #lexSpelling button:disabled{opacity:.45}

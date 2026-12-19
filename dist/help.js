@@ -87,7 +87,11 @@ const activityHelp=(()=>{
       const hint=unitGames().find(([id])=>id===game)?.[4]??gameHints[game];
       if(hint)hint({pulse,option,setClock});
       else pulse($('gameboard').querySelectorAll('.choice')[target]);
-    }else if(exam){
+    }else if(learn?.project){
+      const index=schoolRules.findIndex((_,i)=>!(data.poster||[]).includes(i));
+      const rule=app.querySelector('[data-do="rule/'+index+'"]');
+      if(rule){chooseRule(index,rule);pulse(rule)}
+    }else if(!learn&&quiz){
       if(quiz.pairs)matchPair();
       else if(quiz.words)placeWord();
       else if(quiz.setTime)setClock(quiz.setTime);

@@ -101,3 +101,27 @@ document.addEventListener('click',event=>{
 },true);
 document.addEventListener('change',event=>{if(event.target.id==='unitSelect')effect('unit')},true);
 addEventListener('pagehide',fadeEffects);
+
+// A short, quiet mouse cue on a separate gain node, never cutting off a click.
+let lastHover=-Infinity;
+document.addEventListener('pointerover',event=>{
+ if(event.pointerType!=='mouse'||event.buttons||!effectsEnabled||!profile.on||reading||document.hidden)return;
+ const item=event.target.closest('a[href],button,select');
+ if(!item||item.disabled||item.getAttribute('aria-disabled')==='true'||(event.relatedTarget&&item.contains(event.relatedTarget)))return;
+ if(!toneCtx&&!navigator.userActivation?.hasBeenActive)return;
+ try{
+  toneCtx??=new (window.AudioContext||window.webkitAudioContext)();
+  const ctx=toneCtx,t=ctx.currentTime;
+  if(ctx.state!=='running'||t-lastHover<.12)return;
+  lastHover=t;
+  const note=ctx.createOscillator(),volume=ctx.createGain();
+  const pitch=item.matches('.tabs a,.lessonCard,.lexLesson')?740:590;
+  note.frequency.setValueAtTime(pitch,t);
+  note.frequency.exponentialRampToValueAtTime(pitch*1.17,t+.055);
+  volume.gain.setValueAtTime(0,t);
+  volume.gain.linearRampToValueAtTime(.018,t+.009);
+  volume.gain.exponentialRampToValueAtTime(.0001,t+.085);
+  note.connect(volume);volume.connect(ctx.destination);
+  note.start(t);note.stop(t+.09);
+ }catch{/* The browser may require a user gesture before allowing sound. */}
+});

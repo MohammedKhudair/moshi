@@ -393,13 +393,13 @@
 .helpButton:enabled:active{transform:translateY(2px);box-shadow:none}
 .helpButton:disabled{opacity:.52;box-shadow:none}
 .gameboard>.helpButton{margin:18px auto 6px}
-.examMode .actions .primary.small{margin:0}
-.hintWord{color:#45225e;background:#ffe47b;border-radius:.3em;padding:0 .18em;box-shadow:0 2px #efbd3f}
+.activity .actions .primary.small{margin:0}
+.hintWord{color:#493407;background:#ffe47b;border-radius:.3em;padding:0 .18em;box-shadow:0 2px #efbd3f}
 .hintPulse{scroll-margin-block:118px 20px;animation:showAnswer .72s ease-in-out 2}
 @keyframes showAnswer{
   25%,65%{
-    background-color:#ffe680;color:#362062;border-color:#7146db;
-    box-shadow:0 0 0 5px #ffce34,0 0 0 8px #8153eb,0 8px 24px #6841e653
+    background-color:#ffeb76;color:#413005;border-color:#efb500;
+    box-shadow:0 0 0 5px #ffce34,0 0 0 8px #ffe96e,0 8px 24px #ffcf3377
   }
 }
 @media(prefers-reduced-motion:reduce){

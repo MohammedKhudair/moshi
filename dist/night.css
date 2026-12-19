@@ -12,7 +12,9 @@ html.dark{
 .dark #themeBtn:hover{background:#604421}
 .dark .hero,.dark .unitHeader{background:linear-gradient(115deg,#274f79,#24234b 75%);--accent:#9fe8ff}
 .dark .sky{opacity:.18}
-.dark .hello h1,.dark .bannerText h1,.dark .search input,.dark .digit{color:var(--ink)}
+.dark .hello h1,.dark .bannerText h1,.dark .search input{color:var(--ink)}
+.dark .digit{background:#303859;color:#fff3af;border:1px solid #68769d}
+.dark .dial text{fill:#20214f}
 .dark .hello p,.dark .bannerText .summary{color:#d2eaff}
 .dark .bannerText select{background-color:#161e38;color:#b4eaff;color-scheme:dark}
 .dark .tabs a{background:color-mix(in srgb,var(--label) 31%,#181d36);color:var(--edge);box-shadow:0 4px var(--label)}
@@ -49,3 +51,5 @@ html.dark:fullscreen{background:var(--bg)}
 .dark .word.speaking span{color:white}
 .dark .lessonMode .actions .primary:disabled{background:#343c58;color:#bcc4df}
 .dark .bannerText select{background-image:none;appearance:auto;padding-inline:14px}
+.dark .awardLink .score{background:#32251a;color:#ffe998}
+.dark .diploma .certUnit bdi{color:#93f4d8}

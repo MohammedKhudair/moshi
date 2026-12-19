@@ -158,6 +158,7 @@ const dictionary=(()=>{
         lessonSlider()+`<div class="lexFilters">${act('lexLesson/-1',icon('layers',18)+'كل الدروس','lexAll')}
           ${[1,2].map(i=>`<a class="lexFilter" href="${collectionLink(i)}">${filters[i]}</a>`).join('')}
         </div>`}
+      <div class="lexCountRow"><output id="lexCount" aria-live="polite" aria-atomic="true"></output></div>
       <div id="list"></div>
     </section>`;
     if(!filter)connectSlider();
@@ -174,10 +175,12 @@ const dictionary=(()=>{
     }
     const lessonScope=filter?-1:lesson;
     const text=normalize(query.trim());
+    let visible=0;
     const cards=wordList.map(({e,a,art,lessons,state},i)=>{
       if(lessonScope!==-1&&!lessons.includes(lessonScope))return '';
       if(filter&&![true,state.favorite,state.mastered][filter])return '';
       if(!normalize(e+' '+a).includes(text))return '';
+      visible++;
       return `<article class="lexCard voiceLine" id="entry${i}">
         ${heart(i)}${state.mastered?'<span class="lexStar" aria-label="أتقنتها">'+icon('star',25)+'</span>':''}
         ${scene(art)}<h3>${en(e)}</h3><p>${a}</p>
@@ -186,6 +189,8 @@ const dictionary=(()=>{
       </article>`;
     }).join('');
     const empty=['جرّب البحث عن كلمة أخرى.','اضغط على القلب لحفظ كلمة هنا.','أكمل تحدّي الكلمة لتحصل على نجمة.'];
+    const noun=visible%100>=3&&visible%100<=10?'كلمات':visible===2?'كلمتان':'كلمة';
+    $('lexCount').innerHTML=`<b>${visible}</b> ${noun}`;
     $('list').innerHTML=cards||`<div class="lexEmpty">${img('moshi')}<p>${text?empty[0]:empty[filter]}</p>${text?act('lexReset','مسح البحث','soft'):''}</div>`;
   }
   function top(){

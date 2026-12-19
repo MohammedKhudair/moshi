@@ -308,3 +308,8 @@
 }
 .lexGuide{grid-area:guide;text-align:center;color:var(--ink);font-weight:800;font-size:1rem;margin:4px 0}
 .lexCatalog .lexBack{display:flex;width:fit-content;margin:16px auto}
+.lexCountRow{display:flex;justify-content:flex-end;direction:rtl;margin:0 0 12px}
+#lexCount{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border-radius:14px;border:1px solid #8463de45;background:#8863ed12;color:var(--ink);font-weight:750}
+#lexCount b{min-width:32px;text-align:center;padding:2px 8px;border-radius:10px;background:#e2d8ff;color:#5224ae;font-size:1.1rem;font-weight:900;font-variant-numeric:tabular-nums}
+.dark #lexCount{background:#b9a6ff16;border-color:#beafff55}
+.dark #lexCount b{color:#f3edff;background:#6346ac}

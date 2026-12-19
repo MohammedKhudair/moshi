@@ -63,7 +63,7 @@ function effect(name){
 function updateEffects(){
  const btn=$('effectsBtn');
  btn.setAttribute('aria-pressed',String(effectsEnabled));
- btn.innerHTML=icon(effectsEnabled?'sound':'mute',19)+' مؤثرات الأزرار '+(effectsEnabled?'مفعّلة':'متوقفة');
+ btn.innerHTML=icon(effectsEnabled?'sound':'mute',21)+'مؤثرات الأزرار';
 }
 $('effectsBtn').onclick=()=>{
  effectsEnabled=!effectsEnabled;
@@ -90,7 +90,7 @@ function cueFor(el){
   fadeEffects();return null;
  }
  if(cmd==='next'&&learn&&step===current().learn.length-1)return 'tests';
- return ({lexHeart:'reveal',lexLesson:'lesson',lexFilter:'pick',lexLetter:'pick',lexHelp:'reveal',lexUndo:'undo',lexNext:'next',retryTest:'challenge',prev:'back',skip:'back',pick:'pick',undo:'undo',pair:'pick',
+ return ({activityHelp:'reveal',lexHeart:'reveal',lexLesson:'lesson',lexFilter:'pick',lexLetter:'pick',lexHelp:'reveal',lexUndo:'undo',lexNext:'next',retryTest:'challenge',prev:'back',skip:'back',pick:'pick',undo:'undo',pair:'pick',
   flip:'pick',change:'tick',showClue:'reveal',makePoster:'awards',another:'next',restart:'games',next:'next'})[cmd]||'tap';
 }
 document.addEventListener('click',event=>{

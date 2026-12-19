@@ -372,25 +372,97 @@
   .musicToggle{font-size:.8rem;padding-inline:8px}
 }
 
-/* In tests the two audio controls stay in the layout, below the question.
-   Longer questions scroll naturally, without controls covering answers. */
-footer #musicToggle,footer #musicToggle + #effectsBtn{
-  display:flex;align-items:center;justify-content:center;
-  margin:0 auto 10px;width:min(100%,245px);padding:7px 12px;
-  font-size:.94rem;min-height:42px;line-height:1.5
+/* The music control stays in the top bar. Button sounds remain independent. */
+#effectsBtn{
+  display:flex;align-items:center;gap:8px;margin:0 auto 16px;padding:8px 18px;
+  min-height:44px;border:1px solid;border-radius:15px;font-size:.95rem;
+  font-weight:750;transition:background .16s,color .16s
+}
+#effectsBtn[aria-pressed=true]{background:#ddf9ee;color:#08624e;border-color:#80d9bc;box-shadow:0 3px #9ae2cb}
+#effectsBtn[aria-pressed=false]{background:#ffedf0;color:#9f2849;border-color:#f0abc0;box-shadow:0 3px #f6b8c9}
+.dark #effectsBtn[aria-pressed=true]{background:#16433e;color:#a9ffe0;border-color:#418e7b;box-shadow:0 3px #132f32}
+.dark #effectsBtn[aria-pressed=false]{background:#512d42;color:#ffc1d4;border-color:#995573;box-shadow:0 3px #34172a}
+#effectsBtn:active{transform:translateY(2px)}
+.helpButton{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:8px 18px;min-height:48px;border-radius:16px;font-weight:800;
+  background:#fff1b7;color:#663508;border:2px solid #ffcf58;box-shadow:0 3px #e9aa29
+}
+.helpButton img{width:27px;height:27px}
+.dark .helpButton{background:#533d1c;color:#ffeb9e;border-color:#be8a32;box-shadow:0 3px #352510}
+.helpButton:enabled:active{transform:translateY(2px);box-shadow:none}
+.helpButton:disabled{opacity:.52;box-shadow:none}
+.gameboard>.helpButton{margin:18px auto 6px}
+.examMode .actions .primary.small{margin:0}
+.hintWord{color:#45225e;background:#ffe47b;border-radius:.3em;padding:0 .18em;box-shadow:0 2px #efbd3f}
+.hintPulse{scroll-margin-block:118px 20px;animation:showAnswer .72s ease-in-out 2}
+@keyframes showAnswer{
+  25%,65%{
+    background-color:#ffe680;color:#362062;border-color:#7146db;
+    box-shadow:0 0 0 5px #ffce34,0 0 0 8px #8153eb,0 8px 24px #6841e653
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .hintPulse{outline:5px solid #ffcb29;outline-offset:2px}
 }
 @media screen{
-  body.examMode{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-  .examMode main.wrap,.examMode .activity{min-height:0;flex:1 0 auto;display:flex;flex-direction:column}
-  .examMode>footer.wrap{
-    display:block;margin:0 auto;padding:4px 0 max(4px,env(safe-area-inset-bottom));
+  body:is(.examMode,.gameMode){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  :is(.examMode,.gameMode) main.wrap,:is(.examMode,.gameMode) .activity{
+    min-height:0;flex:1 0 auto;display:flex;flex-direction:column;width:100%
   }
-  .examMode>footer>span{display:none}
-  .examMode .activity>.board{padding-block:14px}
-  .examMode .activityHead b{white-space:nowrap}
-  .examMode .activityHead .focusTools:has(#screenSlot:empty){display:none}
+  :is(.examMode,.gameMode)>footer.wrap{
+    display:block;margin:0 auto;padding:4px 0 max(8px,env(safe-area-inset-bottom))
+  }
+  :is(.examMode,.gameMode)>footer>span{display:none}
+  :is(.examMode,.gameMode) #effectsBtn{margin-bottom:4px}
+  :is(.examMode,.gameMode) .activity>.board{padding-block:14px}
+  :is(.examMode,.gameMode) .activityHead b,.gameMode #points{white-space:nowrap}
   .examMode .activityHead .meter{min-width:0}
+  .gameMode #gameboard{width:100%;max-width:900px}
+  .gameMode .wheel{width:min(70vw,39vh,334px);max-width:none}
+  .gameMode .gameboard .lessonArt{width:auto;height:clamp(110px,24vh,250px)}
+  .gameMode .deck{max-width:760px}
+  .gameMode .tile{min-height:clamp(70px,13vh,130px)}
+  .gameMode .gameboard h2{font-size:clamp(1.35rem,3.2vw,2rem)}
+  .gameMode .pictureChoices{max-width:min(760px,118vh)}
+  .gameMode .pictureChoices:has(>:nth-child(4):last-child){max-width:min(580px,78vh)}
+  .gameMode .pictureChoices:has(>:nth-child(6)){max-width:min(640px,95vh)}
+  .gameMode #myBag img{width:clamp(46px,9vh,85px)}
+  .lessonMode .testResult .resultScore{margin-block:14px}
 }
-@media screen and (max-width:360px){
-  .examMode .activityHead b{font-size:.75rem}
+@media(max-width:700px){
+  :is(.gameMode,.examMode) .activityHead{gap:8px;flex-wrap:wrap;padding-inline:3vw}
+  .gameMode .activityHead .focusTools{margin-inline-start:0}
+  .gameMode #points{font-size:.9rem}
+  .gameMode .pictureChoices:has(>:nth-child(3):last-child){
+    grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%
+  }
+  .gameMode .pictureChoices:has(>:nth-child(6)){max-width:410px}
+  .gameMode .wheel{width:min(68vw,35vh,280px)}
+  .gameMode .tile{min-height:clamp(66px,10vh,92px)}
+  .gameMode .tile.up{font-size:.97rem}
+}
+@media(max-width:510px){
+  :is(.gameMode,.examMode) .activityHead{display:grid;grid-template-columns:auto 1fr auto;row-gap:5px}
+  :is(.gameMode,.examMode) .activityHead .focusTools{grid-column:3;grid-row:1}
+  :is(.gameMode,.examMode) .activityHead .meter{grid-area:2/1/3/3;width:100%;height:7px}
+  .examMode .activityHead b[dir]{grid-area:2/3/3/4;justify-self:end}
+  .gameMode #points{grid-area:2/1/3/4;margin:auto;font-size:.84rem}
+  .gameMode .gameboard .question{font-size:1.18rem}
+  .lessonMode .testResult .finishbuttons{gap:12px;margin-top:18px}
+  .lessonMode .testResult .finishbuttons>*{min-width:0;padding-inline:16px}
+  .gameMode .pictureChoices:has(>:nth-child(3):last-child){
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .gameMode .pictureChoices:has(>:nth-child(3):last-child)>:last-child{
+    grid-column:1/-1;width:calc(50% - 5px);justify-self:center
+  }
+}
+@media(max-width:370px){
+  .examMode .activityHead b{font-size:.75rem;white-space:normal}
+  .gameMode .activityHead b{white-space:normal}
+  .examMode .actions button{padding-inline:10px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  :is(.gameMode,.examMode) .activityHead{position:static}
 }

@@ -213,15 +213,15 @@ function beginTest(){
 function finishTest(){
  lessonMusic.stop();
  stop();
- document.body.classList.remove('lessonMode','examMode');
- leaveFullscreen();
+ document.body.classList.remove('examMode');
  const {questions,missed}=exam;
  const points=Math.round(100*(questions.length-missed.length)/questions.length);
  const results=data.results||[];
  data.results=[{points,missed},...results].slice(0,10);
  persist();
  exam=null;
- app.innerHTML=`<section class="board finish testResult">${img('cup')}
+ app.innerHTML=`<section class="board finish testResult success">
+ ${bubbles()}<div class="finishTools">${focusTools(false)}</div>${img('cup','winner')}
  <h1>أكملت اختبار ${units[unitNo-1].label}!</h1>
  <div class="resultScore"><strong>${points}</strong> من 100</div>
  <p>أجبت عن ${questions.length-missed.length} من ${questions.length} من أول محاولة.</p>
@@ -229,6 +229,7 @@ function finishTest(){
  <div class="finishbuttons"><a href="${unitLink(unitNo)}" class="primary">دروسي</a>
  ${act('retryTest','اختبر نفسك مجددًا','soft')}</div></section>`;
  window.scrollTo(0,0);
+ celebrate();
 }
 function mistakeLinks(missed){
  const indexes=[...new Set(missed.map(key=>Number(key.split(':')[0])))];
@@ -319,11 +320,13 @@ function showStep(){
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
  <div class="activityHead"><a class="iconBtn" href="${exam?unitLink(unitNo,'tests'):review?awardLink():unitLink(unitNo)}" aria-label="خروج">${icon('close')}</a>
- <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b>${review?'':focusTools(!exam)}</div>
+ <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b>${review?'':focusTools()}</div>
  <div class="board"><div class="miniTitle">${review?l.ar:'الدرس '+(li+1)} ${detail}</div>
  <div id="studyContent">${learn?.project?renderProject():learn?renderLearn():renderQuiz()}</div>
  <div id="feedback" role="status"></div>
  <div class="actions" id="lessonActions">
+ ${exam?activityHelp.button():''}
+ ${exam&&(quiz.words||quiz.setTime)?act('verify','تحقّق','primary small'):''}
  ${learn?'':act('skip','تجاوز','soft','hidden id="skipQuestion"')}${step&&!exam?act('prev','السابق','plain'):''}
  ${learn?.project?act('makePoster','اعرض ملصقي','primary','id="makePoster" '+(data.poster?.length===5?'':'disabled')):learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
  </div></div></section>`;
@@ -341,11 +344,11 @@ function renderQuiz(){
  if(quiz.art)html+='<div class="promptArt">'+visual(quiz.art)+'</div>';
  if(quiz.words){
  order=shuffle(quiz.words);if(order.join(' ')===quiz.e)order.reverse();
- return html+'<p class="meaning">'+quiz.a+'</p><div id="arrange">'+arrange()+'</div>'+act('verify','تحقّق','primary small');
+ return html+'<p class="meaning">'+quiz.a+'</p><div id="arrange">'+arrange()+'</div>'+(exam?'':act('verify','تحقّق','primary small'));
  }
  if(quiz.audio)html+=audioButtons();
  else if(quiz.e)html+='<div class="question">'+en(quiz.e)+(!quiz.e.includes('___')?act('read',icon('sound',21),'iconBtn','aria-label="استمع"'):'')+'</div>';
- if(quiz.setTime)return html+'<div id="clockbox">'+clockControls(false)+'</div>'+act('verify','تحقّق','primary small');
+ if(quiz.setTime)return html+'<div id="clockbox">'+clockControls(false)+'</div>'+(exam?'':act('verify','تحقّق','primary small'));
  order=shuffle([quiz.correct,...quiz.others]);
  return html+'<div class="answers">'+order.map((t,i)=>act('answer/'+i,'<bdi>'+t+'</bdi>','choice')).join('')+'</div>';
 }
@@ -359,6 +362,7 @@ function progress(n){
 }
 function feedback(win,extra=''){
  if(correct)return;
+ activityHelp.clear();
  stop();correct=win;tone(win);
  const id=exam?exam.questions[step].join(':'):quizId(),f=$('feedback');
  if(!win){
@@ -369,6 +373,11 @@ function feedback(win,extra=''){
  f.className='try';f.textContent='حاول مرّة أخرى. '+(extra||quiz.hint||'ابحث عن الكلمتين المتطابقتين.');
  }else{
  $('skipQuestion').hidden=true;
+ if(exam){
+   $('activityHelp').hidden=true;
+   const verify=app.querySelector('[data-do="verify"]');
+   if(verify)verify.hidden=true;
+ }
  if(!wrong||review)data.review=data.review.filter(r=>r!==id);
  progress(step+1);persist();
  f.className='ok';f.innerHTML=icon('check',22)+'أحسنت! '+(quiz.audio||quiz.words||quiz.e?.includes('___')?act('read',icon('sound',20)+en(quiz.e.replace('___',quiz.correct)),'repeat'):'');
@@ -385,13 +394,13 @@ function choosePair(btn,i,j){
  matched.push(j);[btn,old].forEach(x=>{x.className='choice right';x.disabled=true});selected=null;
  if(matched.length===quiz.pairs.length)feedback(true);else {tone(true);$('feedback').textContent='';$('feedback').className=''}
  }else{
- ready=false;btn.classList.add('wrong');feedback(false,'اختر كلمة ثم ابحث عن رفيقتها في الجهة الأخرى.');
- setTimeout(()=>{if(!btn.isConnected)return;btn.classList.remove('wrong');old.classList.remove('chosen');selected=null;ready=true},570)
+ ready=false;activityHelp.enabled(false);btn.classList.add('wrong');feedback(false,'اختر كلمة ثم ابحث عن رفيقتها في الجهة الأخرى.');
+ setTimeout(()=>{if(!btn.isConnected)return;btn.classList.remove('wrong');old.classList.remove('chosen');selected=null;ready=true;activityHelp.enabled(true)},570)
  }
 }
 
 const worldGames=[['wheel',7,'عجلة الأرقام','أدر العجلة واختر اسم العدد.'],['clock',5,'ساعة موشي','اضبط العقارب على الوقت الصحيح.'],['memory',1,'لعبة الذاكرة','طابق كل كلمة إنجليزية بمعناها.']];
-const unitGames=()=>unitNo===1?schoolGames:worldGames;
+const unitGames=()=>course.games??(unitNo===1?schoolGames:worldGames);
 function gamesPage(){app.innerHTML=title('ألعابي','game','اختر لعبة وتمرّن على ما تعلّمته.')+'<div class="games '+(unitNo===1?'schoolGames':'')+'">'+unitGames().map(([route,pic,label,desc])=>'<a href="#games/'+unitNo+'/'+route+'" class="lessonCard">'+img(pic)+'<div class="cardText"><h2>'+label+'</h2><p>'+desc+'</p><span class="primary small">'+icon('play',20)+'العب</span></div></a>').join('')+'</div>'}
 function wheel(){
  const colours=['#7552df','#ee5762','#3175d0','#308575','#cf4f90'];
@@ -402,14 +411,14 @@ function runGame(id){
  let option=unitGames().find(g=>g[0]===id);if(!option){gamesPage();return}
  game=id;gameScore=0;round=0;spinning=false;ready=true;
  if(unitNo===1)prepareSchoolGame();
- app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="'+unitLink(unitNo,'games')+'" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span></div><div class="board gameboard" id="gameboard"></div></div>';
+ app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="'+unitLink(unitNo,'games')+'" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span>'+focusTools()+'</div><div class="board"><div class="gameboard" id="gameboard"></div></div></div>';
  lessonMusic.start('game');
  newRound()
 }
 function newRound(){
  stop();correct=false;ready=true;round++;
  const targetBoard=$('gameboard');
- $('points').textContent='النتيجة '+gameScore+' / 5';
+ $('points').innerHTML='النتيجة '+en(gameScore+' / 5');
  if(round>5){
  finishGame('أحسنت، أكملت خمس جولات!','أجبت من أول محاولة في '+gameScore+' من 5 جولات.');
  return;
@@ -420,10 +429,10 @@ function newRound(){
  const pairs=shuffle(lessons.flatMap(x=>x.words).filter(([e,a])=>e.length<12&&a.length<12&&/^[a-zA-Z]/.test(e))).reduce((acc,pair)=>acc.length<6&&!acc.some(([e,a])=>e===pair[0]||a===pair[1])?[...acc,pair]:acc,[]);
  deck=shuffle(pairs.flatMap(([e,a],i)=>[{id:i,t:e,e},{id:i,t:a,e}]));
  $('points').textContent='المحاولات 0';
- targetBoard.innerHTML='<h2>اعثر على الكلمة ومعناها</h2><div class="deck">'+deck.map((item,i)=>act('flip/'+i,'؟','tile','aria-label="بطاقة '+(i+1)+'"')).join('')+'</div>';
+ targetBoard.innerHTML='<h2>اعثر على الكلمة ومعناها</h2><div class="deck">'+deck.map((item,i)=>act('flip/'+i,'؟','tile','aria-label="بطاقة '+(i+1)+'"')).join('')+'</div>'+activityHelp.button();
  }else{
  const inner=unitNo===1?schoolRound():game==='wheel'?wheel()+'<div id="gamePick">'+act('spin','أدر العجلة','primary small')+'</div>':clockGame();
- targetBoard.innerHTML='<h2>الجولة '+round+' من 5</h2>'+inner+'<div id="feedback" role="status"></div>'+act('another',round===5?'النتيجة':'الجولة التالية','primary small','hidden id="advance"');
+ targetBoard.innerHTML='<h2>الجولة '+round+' من 5</h2>'+inner+'<div id="feedback" role="status"></div>'+activityHelp.button(game==='wheel')+act('another',round===5?'النتيجة':'الجولة التالية','primary small','hidden id="advance"');
  }
 }
 function clockGame(){
@@ -431,21 +440,23 @@ function clockGame(){
  return '<p>اضبط الساعة على هذا الوقت</p>'+act('soundTime',icon('sound',20)+en(timeText(target)),'sayTime')+'<div id="clockbox">'+clockControls(false)+'</div>'+act('timeCheck','تحقّق','primary small')
 }
 function spin(){
- if(spinning)return;spinning=true;effect('spin');target=Math.floor(Math.random()*10);
+ if(spinning)return;spinning=true;activityHelp.enabled(false);effect('spin');target=Math.floor(Math.random()*10);
  const disc=$('disc');$('gamePick').innerHTML='<p>أيّ عدد ستختار العجلة؟</p>';
  disc.style.transform='rotate('+(1800-target*36)+'deg)';
  setTimeout(()=>{
  if(!disc.isConnected)return;
  effect('reveal');spinning=false;order=shuffle([target,...shuffle(hundreds.map((n,i)=>i).filter(i=>i!==target)).slice(0,2)]);
  $('gamePick').innerHTML='<p>ما اسم العدد '+(target+1)*100+' بالإنجليزية؟</p><div class="answers">'+order.map(i=>act('numPick/'+i,en(hundreds[i]),'choice')).join('')+'</div>'
+ activityHelp.enabled(true);
  },matchMedia('(prefers-reduced-motion: reduce)').matches?80:2160)
 }
 function gameFeedback(ok,button){
- if(correct)return;correct=ok;
+ if(correct)return;activityHelp.clear();correct=ok;
  const f=$('feedback');f.className=ok?'ok':'try';button?.classList.add(ok?'right':'wrong');
  if(!ok){tone(false);wrong=true;f.textContent=unitNo===1?'حاول مرّة أخرى. '+gameHint:game==='clock'?'حاول من جديد. اضبط الساعة على '+printTime(target):'حاول مرة أخرى، واستمع إلى العدد.';if(game==='wheel'){fadeEffects();speak(hundreds[target],null,false,false)}return}
+ $('activityHelp').hidden=true;
  if(!wrong)gameScore++;
- $('points').textContent='النتيجة '+gameScore+' / 5';
+ $('points').innerHTML='النتيجة '+en(gameScore+' / 5');
  f.innerHTML=icon('check',22)+'إجابة صحيحة!';
  if(game==='wheel')speak(hundreds[target],null,false,false);else tone(true);
  if(unitNo===1&&game!=='pack')f.innerHTML+=' '+en(clue);
@@ -463,7 +474,7 @@ function flip(btn,j){
  tone(true);deckMatch++;cards.forEach(({btn})=>btn.classList.add('found'));
  if(deckMatch===6)finishGame('رائع، وجدت الأزواج الستّة!','عدد المحاولات '+tries);
  }else{
- ready=false;setTimeout(()=>{if(!btn.isConnected)return;cards.forEach(({btn})=>{btn.textContent='؟';btn.classList.remove('up');btn.disabled=false;btn.ariaLabel='بطاقة مخفيّة'});ready=true},1000)
+ ready=false;activityHelp.enabled(false);setTimeout(()=>{if(!btn.isConnected)return;cards.forEach(({btn})=>{btn.textContent='؟';btn.classList.remove('up');btn.disabled=false;btn.ariaLabel='بطاقة مخفيّة'});ready=true;activityHelp.enabled(true)},1000)
  }
 }
 function route(){
@@ -484,9 +495,11 @@ function route(){
   const validLesson=isLesson&&routeUnit?.available&&lessons[lessonIndex];
   const validWord=id==='learn'&&routeUnit?.available&&dictionary.valid(lessonIndex);
   const validExam=id==='tests'&&routeUnit?.available;
+  const validGame=id==='games'&&routeUnit?.available&&unitGames().some(([name])=>name===(section||arg));
+  document.body.classList.toggle('gameMode',Boolean(validGame));
   document.body.classList.toggle('examMode',Boolean(validExam));
-  document.body.classList.toggle('lessonMode',Boolean(validLesson||validExam||validWord));
-  if(!validLesson&&!validExam&&!validWord)leaveFullscreen();
+  document.body.classList.toggle('lessonMode',Boolean(validLesson||validExam||validWord||validGame));
+  if(!validLesson&&!validExam&&!validWord&&!validGame)leaveFullscreen();
   $('homeLink').hidden=!id||id==='home';
   let pageTitle='الوحدات';
   if(validWord){
@@ -530,12 +543,13 @@ app.addEventListener('click',event=>{
  case 'print':window.print();break;
  case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
  case 'music':lessonMusic.toggle();break;
+ case 'activityHelp':activityHelp.request();break;
  case 'rule':chooseRule(i,btn);break;
  case 'makePoster':showPoster();break;
  case 'editPoster':showStep();break;
  case 'hear':case 'hearSlow':speak(clue,btn,cmd==='hearSlow');break;
  case 'showClue':if(!$('clueText').textContent){$('clueText').textContent=clue;reading?.reveal()}break;
- case 'picture':selectPicture(i,btn);break;
+ case 'picture':activityHelp.clear();selectPicture(i,btn);break;
  case 'hearItem':speak(packingList[i],btn);break;
  case 'retryTest':beginTest();break;
  case 'skip':
@@ -551,7 +565,7 @@ app.addEventListener('click',event=>{
  case 'prev':if(step>0){--step;showStep()}break;
  case 'read':case 'slow':speak(learn?learn.e:quiz.e.replace('___',quiz.correct),btn,cmd==='slow');break;
  case 'change':
- stop();now=60+(now-60+i+720)%720;$('clockbox').innerHTML=clockControls(!game&&!!learn);document.querySelector('[data-do="change/'+param+'"]')?.focus({preventScroll:true});break;
+ activityHelp.clear();stop();now=60+(now-60+i+720)%720;$('clockbox').innerHTML=clockControls(!game&&!!learn);document.querySelector('[data-do="change/'+param+'"]')?.focus({preventScroll:true});break;
  case 'sayTime':speak(timeText(now),btn);break;
  case 'number':$('numberText').textContent=hundreds[i];speak(hundreds[i],btn);break;
  case 'answer':

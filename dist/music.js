@@ -67,7 +67,6 @@ const lessonMusic=(()=>{
     }
   }
   function stopMusic(){
-    document.querySelector('footer #musicToggle')?.remove();
     const previous=session;
     session=null;
     quiet=false;
@@ -83,11 +82,6 @@ const lessonMusic=(()=>{
     const choices=playlists[mode].filter(track=>playlists[mode].length===1||track!==last[mode]);
     last[mode]=choices[Math.floor(Math.random()*choices.length)];
     session={track:last[mode],mode};
-    if(mode!=='lesson'&&mode!=='dictionary'){
-      const effects=$('effectsBtn');
-      effects.insertAdjacentHTML('beforebegin',button());
-      effects.previousElementSibling.onclick=toggle;
-    }
     play(session);
   }
   function toggle(){

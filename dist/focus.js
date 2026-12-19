@@ -32,13 +32,13 @@ async function leaveFullscreen(){
 document.addEventListener('fullscreenchange',updateScreenButton);
 document.addEventListener('webkitfullscreenchange',updateScreenButton);
 document.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#lesson/"], a[href^="#learn/"], a[href^="#tests/"]');
+  const link=event.target.closest('a[href^="#lesson/"], a[href^="#games/"], a[href^="#learn/"], a[href^="#tests/"]');
   if(link?.getAttribute('href')==='#tests/choose')return;
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
   history.pushState(null,'',link.getAttribute('href'));
   route();
-  if(!link.getAttribute('href').startsWith('#tests/'))enterFullscreen(true);
+  if(document.body.classList.contains('lessonMode')&&!link.getAttribute('href').startsWith('#tests/'))enterFullscreen(true);
 });
 function focusTools(showMusic=true){
   return '<span class="focusTools">'+(showMusic?lessonMusic.button():'')+
@@ -133,8 +133,10 @@ function gamesReturn(){
 function finishGame(heading,summary){
   lessonMusic.stop();
   const board=$('gameboard');
-  board.classList.add('success','gameWin');
-  board.innerHTML=`${bubbles()}${img('moshi','winner')}
+  document.body.classList.remove('gameMode');
+  app.replaceChildren(board);
+  board.classList.add('board','success','gameWin');
+  board.innerHTML=`${bubbles()}<div class="finishTools">${focusTools(false)}</div>${img('moshi','winner')}
     <h1>${heading}</h1><p>${summary}</p>${gamesReturn()}`;
   window.scrollTo(0,0);
   celebrate();

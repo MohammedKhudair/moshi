@@ -84,8 +84,8 @@ const lessonMusic=(()=>{
     session={track:last[mode],mode};
     play(session);
   }
-  function toggle(){
-    if(!session)return;
+  function toggle(cinemaMode=false){
+    if(!session&&!cinemaMode)return;
     muted=!muted;
     try{localStorage.setItem('moshi-music',muted?'off':'on')}catch{}
     refresh();
@@ -104,5 +104,5 @@ const lessonMusic=(()=>{
   addEventListener('pageshow',event=>{
     if(event.persisted&&restoreMode&&!session)start(restoreMode);
   });
-  return {start,stop:stopMusic,button,toggle,duck};
+  return {start,stop:stopMusic,button,toggle,duck,muted:()=>muted};
 })();

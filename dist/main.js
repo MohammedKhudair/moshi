@@ -29,7 +29,7 @@ const unitContent = {
   },
   2: {
     name: 'حول العالم', english: 'Around the world', lessons: worldLessons,
-    covers: worldLessons.map((_,i)=>String(i+1))
+    covers: worldLessons.map((_,i)=>i===7?'lion-cinema':String(i+1))
   }
 };
 function emptyProgress(count){
@@ -123,7 +123,7 @@ function meter(n,max){return '<div class="meter" role="progressbar" aria-label="
 function card(i){
  const lesson=lessons[i];
  return `<a href="${lessonLink(i)}" class="lessonCard">
- <div class="cover">${img(lessonArt(i))}<span class="lessonNumber">${i+1}</span></div>
+ <div class="cover">${img(lessonArt(i))}${unitNo===2&&i===7?'<span class="filmTicket">'+icon('play',15)+'سينما موشي</span>':''}<span class="lessonNumber">${i+1}</span></div>
  <div class="cardText"><h3>${en(lesson.en)}</h3><p>${lesson.ar}</p>${stars(data.stars[i])}</div></a>`
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}
@@ -238,7 +238,7 @@ function mistakeLinks(missed){
 function achievements(){
  awards();
  const history=data.results||[];
- const badges=[done()>0?'بداية موفّقة':'',done()===lessons.length?'بطل '+units[unitNo-1].label:'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
+ const badges=[unitNo===2&&data.stars[7]===3?'مستكشف القصص':'',done()>0?'بداية موفّقة':'',done()===lessons.length?'بطل '+units[unitNo-1].label:'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
  const certificate=done()===lessons.length?`<section class="board diploma">
    <div class="certTop">${icon('star',27)}${img('cup')}${icon('star',27)}</div>
    <h2>شهادة إنجاز</h2>
@@ -328,8 +328,8 @@ let li=0,step=0,review=null,game='',quiz,learn,round,correct,ready,order,selecte
 const current=()=>lessons[li];
 const totalSteps=()=>current().learn.length+current().quiz.length;
 const quizId=()=>review?review[step]:li+':'+(step-current().learn.length);
-function startLesson(index){
- profile.resume=unitNo;li=index;data.last=li;step=data.pos[li]===totalSteps()?0:data.pos[li];persist();showStep();
+function startLesson(index,replayStory=false){
+ profile.resume=unitNo;li=index;data.last=li;step=replayStory||data.pos[li]===totalSteps()?0:data.pos[li];persist();showStep();
 }
 let errorsThisStep=0;
 function showStep(){
@@ -338,6 +338,12 @@ function showStep(){
  if(exam){const [i,j]=exam.questions[step];li=i;learn=null;quiz=current().quiz[j]}
  else if(review){let [i,j]=review[step].split(':').map(Number);li=i;learn=null;quiz=current().quiz[j]}
  else {learn=current().learn[step];quiz=current().quiz[step-current().learn.length]}
+ if(learn&&cinema.applies()){
+  lessonMusic.stop();
+  cinema.show();
+  return;
+ }
+ cinema.leave();
  const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار '+units[unitNo-1].label:review?'مراجعة أخطائي':learn?(li===7&&unitNo===2?'وقت القصّة':'تعلّم'):'تدرّب';
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
@@ -501,6 +507,7 @@ function flip(btn,j){
  }
 }
 function route(){
+  cinema.reset();
   dictionary.remember();
   lessonMusic.stop();
   stop();
@@ -529,8 +536,8 @@ function route(){
     dictionary.detail(lessonIndex);
     pageTitle=wordList[lessonIndex].e;
   }else if(validLesson){
-    lessonMusic.start();
-    startLesson(lessonIndex);
+    startLesson(lessonIndex,location.hash==='#lesson/2/8/cinema');
+    if(!$('stage'))lessonMusic.start();
     pageTitle=current().ar;
   }else if(id==='collection'&&routeUnit?.available&&['favorites','mastered'].includes(section)){
     pageTitle=dictionary.catalog(section==='favorites'?1:2)+' · '+routeUnit.label;
@@ -567,7 +574,7 @@ app.addEventListener('click',event=>{
  switch(cmd){
  case 'print':window.print();break;
  case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
- case 'music':lessonMusic.toggle();break;
+ case 'music':if($('stage'))cinema.music();else lessonMusic.toggle();break;
  case 'activityHelp':activityHelp.request();break;
  case 'rule':chooseRule(i,btn);break;
  case 'makePoster':showPoster();break;

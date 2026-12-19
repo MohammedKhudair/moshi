@@ -1,0 +1,69 @@
+"""Render a synchronized woodland score for Moshi Cinema. Requires NumPy and FFmpeg."""
+import json, subprocess
+from pathlib import Path
+import numpy as np
+
+rate=32000
+tau=2*np.pi
+rng=np.random.default_rng(122)
+scenes=json.loads(Path('dist/cinema/scenes.js').read_text().split('=',1)[1].strip().rstrip(';'))
+# Root, third, fifth, colour note. Theme returns in the last movement.
+D=(50,54,57,64)
+G=(43,47,50,57)
+A=(45,49,52,59)
+B=(47,50,54,61)
+E=(40,43,47,54)
+score=[[D,G,A,D],[G,D,B,A,G,D,A,D],[B,E,B,E,(42,45,49,52),B,G,A],[E,B,G,A,D,G,A,D]]
+for n,scene in enumerate(scenes):
+ length=scene['ms']/1000
+ mix=np.zeros((round(rate*length),2))
+ def add(at,w,pan=0):
+  start=round(at*rate)
+  y=mix[start:start+len(w)]
+  y+=w[:len(y),None]*np.sqrt([1-pan,1+pan])
+ def note(at,key,vol,dur,soft=False,pan=0):
+  t=np.arange(round(dur*rate))/rate
+  a=t*tau*440*2**((key-69)/12)
+  if soft:
+   w=(np.sin(a)+.55*np.sin(1.003*a)+.16*np.sin(2*a))*np.sin(np.pi*t/dur)**1.7
+  else:
+   w=(np.sin(a)+.28*np.sin(2*a)+.13*np.sin(3.996*a)*np.exp(-t*7))*(1-np.exp(-t*105))*np.exp(-5*t/dur)
+  add(at,w*vol,pan)
+ def bird(at,f,pan):
+  t=np.arange(round(.21*rate))/rate
+  add(at,.03*np.sin(tau*f*(t+1.5*t*t-6*t*t*t))*np.sin(np.pi*t/.21)**2,pan)
+ bar=length/len(score[n])
+ for j,chord in enumerate(score[n]):
+  time=j*bar
+  for k,p in enumerate(chord):
+   note(time,p,.036,bar*1.36,True,(k-2)*.27)
+  seq=[0,2,1,3] if n!=2 else [0,0,2,1]
+  for k,v in enumerate(seq):
+   note(time+bar*k/4,chord[v]+(0 if n==2 else 12),.057-.006*k,1.5,False,(-1)**k*.27)
+  if n!=2 and j%2==0:
+   for k,v in enumerate([2,3,1]):
+    note(time+k*.29,chord[v]+19,.039,1.2,False,.45)
+ if n in (0,1,3):
+  for j in range(3):bird(.04+.22*j,1480+240*(j%2),-.65)
+  bird(length-1.24,1860,.6)
+ if n==2:
+  # Falling rope, soft impact and low growl.
+  t=np.arange(rate)/rate
+  add(4.22,.12*np.sin(tau*(420*t-186*t**2))*np.sin(t*np.pi)**3)
+  add(5.1,.32*np.sin(tau*(106*t-36*t**2))*np.exp(-9*t))
+  env=np.sin(np.pi*t)**2
+  phase=tau*(83*t+13*t**2)+.6*np.sin(34*t)
+  add(7.44,.043*env*sum(np.sin(k*phase) for k in range(1,8)))
+ if n==3:
+  for at in [4.4,4.65,5.1,5.32,5.55,6.25,6.52]:
+   note(at,78,.074,.10)
+  for k,key in enumerate([62,66,69,74,78,81,86]):note(7.75+.103*k,key,.11,1.8)
+  for k,key in enumerate([62,69,74,78]):note(length-1.53+k*.125,key,.086,1.21)
+ for delay,gain in [(.032,.12),(.078,.10),(.212,.17),(.328,.09)]:
+  m=int(rate*delay)
+  mix[m:]+=mix[:-m,::-1]*gain
+ t=np.arange(len(mix))/rate
+ mix*=np.minimum(1,(length-t)/.55)[:,None]
+ mix*=.047/np.sqrt(np.mean(mix**2))
+ assert np.max(abs(mix))<.97
+ subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','112k',f'dist/cinema/forest{n+1}.mp3'],input=mix.astype('float32').tobytes(),check=True)

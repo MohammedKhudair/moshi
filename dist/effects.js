@@ -73,6 +73,7 @@ $('effectsBtn').onclick=()=>{
 };
 updateEffects();
 function cueFor(el){
+ if(el.closest('#sentence,.transport'))return null;
  if(el.id==='themeBtn')return 'theme';
  if(el.id==='effectsBtn')return null;
  const href=el.getAttribute('href');
@@ -107,7 +108,7 @@ let lastHover=-Infinity;
 document.addEventListener('pointerover',event=>{
  if(event.pointerType!=='mouse'||event.buttons||!effectsEnabled||!profile.on||reading||document.hidden)return;
  const item=event.target.closest('a[href],button,select');
- if(!item||item.disabled||item.getAttribute('aria-disabled')==='true'||(event.relatedTarget&&item.contains(event.relatedTarget)))return;
+ if(!item||item.closest('.movie')||item.disabled||item.getAttribute('aria-disabled')==='true'||(event.relatedTarget&&item.contains(event.relatedTarget)))return;
  if(!toneCtx&&!navigator.userActivation?.hasBeenActive)return;
  try{
   toneCtx??=new (window.AudioContext||window.webkitAudioContext)();

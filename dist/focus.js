@@ -119,6 +119,7 @@ function finish(){
     <h1>${heading}</h1>
     ${review?'':stars(data.stars[li])}
     <p>${text}</p>
+    ${cinema.applies()?'<span class="medal">'+img('cup')+'مستكشف القصص</span>':''}
     <div class="finishbuttons">
       <a class="primary" href="${unitLink(unitNo)}">دروسي</a>
       ${reviewCount()?'<a class="soft" href="#review/'+unitNo+'">أراجع أخطائي</a>':'<button class="soft" disabled title="لا توجد أخطاء للمراجعة">أراجع أخطائي</button>'}

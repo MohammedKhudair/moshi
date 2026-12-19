@@ -282,9 +282,11 @@ function awards(){
         <h2>${next<0?'أحسنت، أكملت الوحدة!':total()?'رائع، واصل التقدّم!':'لنجمع أولى النجوم!'}</h2>
         <div class="trailStats"><span>${count} من ${max} دروس مكتملة</span><span>${icon('star',21)} ${total()} من ${max*3} نجمة</span></div>
         ${meter(count,max)}
+        <div class="trailActions">
         ${next<0?act('seeCertificate','شاهد شهادتي','primary'):
           '<a class="primary" href="'+lessonLink(next)+'">'+(data.pos[next]?'تابع':'ابدأ')+' · '+lessons[next].ar+'</a>'}
         ${reviewCount()?'<a href="#review/'+unitNo+'" class="soft">راجع أخطائي ('+reviewCount()+')</a>':''}
+        </div>
       </div>
     </div>
     <details class="trailList"><summary>نجومي في كل درس</summary>
@@ -530,6 +532,8 @@ function route(){
     lessonMusic.start();
     startLesson(lessonIndex);
     pageTitle=current().ar;
+  }else if(id==='collection'&&routeUnit?.available&&['favorites','mastered'].includes(section)){
+    pageTitle=dictionary.catalog(section==='favorites'?1:2)+' · '+routeUnit.label;
   }else if(id==='unit'&&routeUnit){
     viewUnit(routeUnit,section);
     pageTitle=routeUnit.label;

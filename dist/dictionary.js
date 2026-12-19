@@ -1,7 +1,8 @@
 let wordList=[];
 const dictionary=(()=>{
-  const filters=['جميع الكلمات','المفضّلة','أتقنتها'];
-  const favoritesFilter=1;
+  const filters=['قاموسي','المفضّلة','أتقنتها'];
+  const collectionLink=i=>'#collection/'+unitNo+'/'+(i===1?'favorites':'mastered');
+  const returnLink=()=>filter?collectionLink(filter):unitLink(unitNo,'words');
   const lessonsNames=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
   const labels={ar:'عربي',en:'English',ku:'كردي',sat:'السبت',tue:'الثلاثاء',london:'لندن',baghdad:'بغداد',tigris:'دجلة',euphrates:'الفرات'};
   const backdrops={london:'flags/England',baghdad:'flags/Iraq',tigris:'river',euphrates:'river'};
@@ -49,6 +50,7 @@ const dictionary=(()=>{
     const arrow=(step,label)=>`<button type="button" class="lexArrow" data-step="${step}" aria-label="${label}" aria-controls="lexTrack">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
     return `<section class="lexSlider" aria-label="دروس القاموس" aria-roledescription="شريط تمرير">
+      <p class="lexGuide">اضغط على الدرس لعرض كلماته</p>
       <div class="lexLessons" id="lexTrack" dir="rtl">
         ${lessons.map((l,i)=>act('lexLesson/'+i,
           `${img(lessonArt(i))}<span><strong>الدرس ${lessonsNames[i]}</strong><b>${l.ar}</b><small>${new Set(l.words.map(([e])=>e)).size} كلمة</small></span>`,'lexLesson')).join('')}
@@ -143,33 +145,34 @@ const dictionary=(()=>{
     };
     track.onpointerleave=()=>{if(!drag?.active)drag=null};
   }
-  function catalog(){
+  function catalog(view=0){
     prepare();
+    if(view!==filter){query='';scroll=0}
+    filter=view;
     app.innerHTML=`<section class="lexCatalog">
-      <div class="lexHead"><h2>${img('vocab')} قاموسي</h2>
+      <div class="lexHead"><h2>${img('vocab')} ${filters[filter]}${filter?' · '+units[unitNo-1].label:''}</h2>
         <div class="lexMeter" id="lexMeter"></div>
         <label class="search">${icon('search',21)}<input id="find" type="search" dir="auto" placeholder="ابحث بالعربية أو الإنجليزية" aria-label="ابحث عن كلمة"></label>
       </div>
-      ${lessonSlider()}
-      <div class="lexFilters">${act('lexLesson/-1',icon('layers',18)+'كل الدروس','lexAll')}
-        ${filters.map((name,i)=>act('lexFilter/'+i,name,'lexFilter')).join('')}
-      </div>
+      ${filter?`<a class="soft lexBack" href="${unitLink(unitNo,'words')}">العودة إلى قاموسي</a>`:
+        lessonSlider()+`<div class="lexFilters">${act('lexLesson/-1',icon('layers',18)+'كل الدروس','lexAll')}
+          ${[1,2].map(i=>`<a class="lexFilter" href="${collectionLink(i)}">${filters[i]}</a>`).join('')}
+        </div>`}
       <div id="list"></div>
     </section>`;
-    connectSlider();
+    if(!filter)connectSlider();
     $('find').value=query;
     $('find').oninput=()=>{query=$('find').value;stop();draw()};
     draw();
+    return filters[filter];
   }
   function draw(){
     const learned=wordList.filter(w=>w.state.mastered).length;
     $('lexMeter').innerHTML=icon('star',24)+`<div>أتقنت ${learned} من أصل ${wordList.length} كلمة${meter(learned,wordList.length)}</div>`;
-    for(const btn of app.querySelectorAll('[data-do^="lexLesson/"],[data-do^="lexFilter/"]')){
-      const [cmd,i]=btn.dataset.do.split('/');
-      btn.setAttribute('aria-pressed',String(+i===(cmd==='lexLesson'?lesson:filter)));
+    for(const btn of app.querySelectorAll('[data-do^="lexLesson/"]')){
+      btn.setAttribute('aria-pressed',String(Number(btn.dataset.do.split('/')[1])===lesson));
     }
-    // Keep the selected lesson for other filters, but search favorites across this unit.
-    const lessonScope=filter===favoritesFilter?-1:lesson;
+    const lessonScope=filter?-1:lesson;
     const text=normalize(query.trim());
     const cards=wordList.map(({e,a,art,lessons,state},i)=>{
       if(lessonScope!==-1&&!lessons.includes(lessonScope))return '';
@@ -183,10 +186,10 @@ const dictionary=(()=>{
       </article>`;
     }).join('');
     const empty=['جرّب البحث عن كلمة أخرى.','اضغط على القلب لحفظ كلمة هنا.','أكمل تحدّي الكلمة لتحصل على نجمة.'];
-    $('list').innerHTML=cards||`<div class="lexEmpty">${img('moshi')}<p>${text?empty[0]:empty[filter]}</p>${act('lexReset','عرض كل الكلمات','soft')}</div>`;
+    $('list').innerHTML=cards||`<div class="lexEmpty">${img('moshi')}<p>${text?empty[0]:empty[filter]}</p>${text?act('lexReset','مسح البحث','soft'):''}</div>`;
   }
   function top(){
-    return `<div class="lexNav"><a class="soft" href="${unitLink(unitNo,'words')}">${icon('close',20)}قاموسي</a>${focusTools()}</div>`;
+    return `<div class="lexNav"><a class="soft" href="${returnLink()}">${icon('close',20)}${filters[filter]}</a>${focusTools()}</div>`;
   }
   // Keep punctuation and spaces in place for multi-word expressions.
   function targetText(s,term,blank=false){
@@ -329,7 +332,7 @@ const dictionary=(()=>{
     app.innerHTML=`<section class="board finish success">${bubbles()}
       ${img('moshi','winner')}<h1>أحسنت! أتقنت الكلمة</h1>
       <div class="lexPrize">${icon('star',44)}${en(w.e)}</div><p>${w.a}</p>
-      <div class="finishbuttons"><a class="primary" href="${unitLink(unitNo,'words')}">قاموسي</a></div>
+      <div class="finishbuttons"><a class="primary" href="${returnLink()}">${filters[filter]}</a></div>
     </section>`;
     window.scrollTo(0,0);
     celebrate();
@@ -341,13 +344,12 @@ const dictionary=(()=>{
         stop();draw();
         if(window.innerWidth<=720)app.querySelector('.lexSlider').scrollIntoView({block:'nearest'});
         break;
-      case 'lexFilter':filter=i;stop();draw();break;
-      case 'lexReset':lesson=-1;filter=0;$('find').value=query='';draw();break;
+      case 'lexReset':$('find').value=query='';draw();break;
       case 'lexHeart':{
         const w=wordList[i];
         w.state.favorite=!w.state.favorite;
         save(w);
-        if($('list')&&filter===favoritesFilter){stop();draw()}
+        if($('list')&&filter===1){stop();draw()}
         else{
           btn.setAttribute('aria-pressed',String(w.state.favorite));
           btn.querySelector('path').setAttribute('fill',w.state.favorite?'currentColor':'none');

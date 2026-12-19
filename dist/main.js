@@ -271,19 +271,28 @@ function awards(){
       ${stars(data.stars[i])}
     </a>`).join('');
   const message=saved?'يحفظ موشي تقدّمك في هذا المتصفّح على هذا الجهاز.':'التخزين غير متاح في هذا المتصفّح. سيبقى التقدّم حتى تعيد تحميل الصفحة.';
-  app.innerHTML=title('إنجازاتي','trophy',message)+`
-    <div class="filters awardsTabs">${tabs}</div>
-    <h2 class="unitSummary">${unit.label} · ${course.name}</h2>
-    <div class="stats">
-      <div>${img('moshi')}<div><b>${done()} من ${lessons.length}</b>دروس مكتملة</div></div>
-      <div><span class="won">${icon('star',58)}</span><div><b>${total()} من ${lessons.length*3}</b>نجمة جمعتها</div></div>
+  const next=done()===lessons.length?-1:nextIndex();
+  const count=done(),max=lessons.length;
+  app.innerHTML=`<section class="myTrail">
+    <h1>${icon('trophy',34)} إنجازاتي</h1>
+    <nav class="filters awardsTabs" aria-label="اختر الوحدة">${tabs}</nav>
+    <div class="trailHero">
+      ${img('moshi')}
+      <div><strong>${unit.label} · ${course.name}</strong>
+        <h2>${next<0?'أحسنت، أكملت الوحدة!':total()?'رائع، واصل التقدّم!':'لنجمع أولى النجوم!'}</h2>
+        <div class="trailStats"><span>${count} من ${max} دروس مكتملة</span><span>${icon('star',21)} ${total()} من ${max*3} نجمة</span></div>
+        ${meter(count,max)}
+        ${next<0?act('seeCertificate','شاهد شهادتي','primary'):
+          '<a class="primary" href="'+lessonLink(next)+'">'+(data.pos[next]?'تابع':'ابدأ')+' · '+lessons[next].ar+'</a>'}
+        ${reviewCount()?'<a href="#review/'+unitNo+'" class="soft">راجع أخطائي ('+reviewCount()+')</a>':''}
+      </div>
     </div>
-    <div class="callout">
-      <div><h2>${done()===lessons.length?'أحسنت، أكملت الوحدة!':'كيف أجمع النجوم؟'}</h2>
-      <p>نجمة بعد بطاقات الدرس، والثانية في منتصف التمارين، والثالثة عند حلّها كلّها.</p></div>
-      ${reviewCount()?'<a href="#review/'+unitNo+'" class="primary">راجع أخطائي ('+reviewCount()+')</a>':''}
-    </div>
-    <div class="awards">${cards}</div>`;
+    <details class="trailList"><summary>نجومي في كل درس</summary>
+      <p>نجمة بعد البطاقات، والثانية في منتصف التمارين، والثالثة عند إكمال الدرس.</p>
+      <div class="awards">${cards}</div>
+    </details>
+    <small>${message}</small>
+  </section>`;
 }
 
 
@@ -358,7 +367,7 @@ function renderQuiz(){
  return html+'<p class="meaning">'+quiz.a+'</p><div id="arrange">'+arrange()+'</div>';
  }
  if(quiz.audio)html+=audioButtons();
- else if(quiz.e)html+='<div class="question">'+en(quiz.e)+(!quiz.e.includes('___')?act('read',icon('sound',21),'iconBtn','aria-label="استمع"'):'')+'</div>';
+ else if(quiz.e)html+='<div class="question">'+en(quiz.e)+translationLink(quiz)+(!quiz.e.includes('___')?act('read',icon('sound',21),'iconBtn','aria-label="استمع"'):'')+'</div>';
  if(quiz.setTime)return html+'<div id="clockbox">'+clockControls(false)+'</div>';
  order=shuffle([quiz.correct,...quiz.others]);
  return html+'<div class="answers">'+order.map((t,i)=>act('answer/'+i,'<bdi>'+t+'</bdi>','choice')).join('')+'</div>';
@@ -391,7 +400,8 @@ function feedback(win,extra=''){
  }
  if(!wrong||review)data.review=data.review.filter(r=>r!==id);
  progress(step+1);persist();
- f.className='ok';f.innerHTML=icon('check',22)+'أحسنت! '+(quiz.audio||quiz.words||quiz.e?.includes('___')?act('read',icon('sound',20)+en(quiz.e.replace('___',quiz.correct)),'repeat'):'');
+ f.className='ok';f.innerHTML=icon('check',22)+'أحسنت! '+(quiz.words||quiz.e?.includes('___')?act('read',icon('sound',20)+en(quiz.e.replace('___',quiz.correct)),'repeat'):'');
+ if(quiz.correct)explainAnswer(f,quiz);
  $('advance').hidden=false;
  document.querySelectorAll('.choice,.chip,[data-do="verify"],.adjust button').forEach(b=>b.disabled=true);
  }
@@ -574,6 +584,14 @@ app.addEventListener('click',event=>{
  if(exam){step++;if(step===exam.questions.length)finishTest();else showStep();break}
  if(++step>=(review?review.length:totalSteps()))finish();else showStep();break;
  case 'prev':if(step>0){--step;showStep()}break;
+ case 'seeCertificate':app.querySelector('.diploma').scrollIntoView({block:'start'});break;
+ case 'translate':{
+   const el=$('arabicPrompt');
+   el.hidden=!el.hidden;
+   btn.textContent=el.hidden?'إظهار الترجمة':'إخفاء الترجمة';
+   btn.setAttribute('aria-expanded',String(!el.hidden));break;
+ }
+ case 'hearAnswer':speak(answerVoice(quiz),btn);break;
  case 'read':case 'slow':speak(learn?learn.e:quiz.e.replace('___',quiz.correct),btn,cmd==='slow');break;
  case 'change':
  activityHelp.clear();stop();now=60+(now-60+i+720)%720;$('clockbox').innerHTML=clockControls(!game&&!!learn);document.querySelector('[data-do="change/'+param+'"]')?.focus({preventScroll:true});break;

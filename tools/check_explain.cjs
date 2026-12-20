@@ -23,10 +23,36 @@ mocking.requestAnimationFrame=fn=>{frame=fn;return 3};
 mocking.cancelAnimationFrame=()=>{frame=null};
 mocking.AbortController=AbortController
 mocking.media=[]
+const localAudio=mocking.localAudio=new Map();
+mocking.Blob=Blob;
+mocking.URL={
+ createObjectURL(blob){
+  assert.equal(blob.type,'audio/mpeg');
+  const key=URL.createObjectURL(blob);
+  localAudio.set(key,blob.size);
+  return key;
+ },
+ revokeObjectURL(key){localAudio.delete(key);URL.revokeObjectURL(key)}
+};
 mocking.Audio=class {
- constructor(){this.currentTime=0;this.paused=true;mocking.media.push(this)}
- play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);this.paused=false;return Promise.resolve()}
- pause(){this.paused=true}
+ constructor(){this.time=0;this.paused=true;mocking.media.push(this)}
+ set src(value){
+  this.file=value;
+  if(this.blockBlob&&value.startsWith('blob:'))this.onerror?.();
+  else this.onloadedmetadata?.();
+ }
+ get src(){return this.file}
+ set currentTime(t){
+  this.ended=false;
+  if(this.delayed){this.seeking=true;this.target=t;this.time=0}
+  else this.time=t;
+ }
+ get currentTime(){return this.time}
+ confirm(time=this.target){
+  this.seeking=false;
+  this.time=time;
+  this.onseeked?.();
+ }
 }
 const audioEvents=[],loads=[];
 const ctx=mocking.window.AudioContext=class{
@@ -44,7 +70,7 @@ mocking.fetch=async file=>{
  return {ok:true,arrayBuffer:async()=>fs.readFileSync('dist/'+file)}
 }
 mocking.Audio.prototype.play=function(){
- assert(fs.existsSync('dist/'+this.src));
+ assert(localAudio.has(this.src)||fs.existsSync('dist/'+this.src));
  this.paused=false;
  this.onplaying?.();
  return Promise.resolve();
@@ -52,6 +78,8 @@ mocking.Audio.prototype.play=function(){
 mocking.Audio.prototype.pause=function(){
  if(!this.paused){this.paused=true;this.onpause?.()}
 };
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+async function test(){
 create();
 run(`
  effectsEnabled=false;
@@ -60,14 +88,17 @@ run(`
  data.pos[4]=3;
  go('#lesson/1/5');
  const v=media.at(-1), jumpTo=t=>{v.currentTime=t;v.ontimeupdate()};
+`);
+await flush();
+run(`
  assert.equal(v.playbackRate,.84);
  assert(!v.paused);
  assert.equal($('tutorWords').lang,'ar');
  assert.equal(app.querySelectorAll('[data-scene]').length,4);
  assert.equal($('tutorTask').hidden,true);
 `);
-setImmediate(()=>{
- assert.equal(loads.at(-1),'music/pages.mp3');
+ assert(loads.includes('music/pages.mp3'));
+ assert.equal(loads.at(-1),'explain/comparison.mp3');
  assert.equal(audioEvents.at(-1),.067 * 10**(6/20));
  run("$('tutorPlay').click()");
  assert.equal(audioEvents.at(-1),0);
@@ -110,7 +141,7 @@ setImmediate(()=>{
   assert($('tutorTask').hidden);
   assert.equal($('tutorWords').textContent,'This ruler is longer than the pen.');
   for(const row of comparison.lines)if(row.words[0][1]>comparison.gate)checkLine(row);
-  v.paused=true;v.onended();
+  v.currentTime=comparison.duration;v.paused=true;v.ended=true;v.onended();
   assert($('tutorSkip').classList.contains('primary'));
   assert.equal(JSON.stringify(data),before);
   $('tutorPlay').click();
@@ -132,6 +163,9 @@ setImmediate(()=>{
   assert.equal(data.pos[4],3);
   go('#lesson/1/5');
   const second=media.at(-1);
+ `);
+ await flush();
+ run(`
   assert(!second.paused);
   go('#lesson/2/5');
   assert(second.paused);
@@ -146,7 +180,11 @@ setImmediate(()=>{
   go('#lesson/1/1');
   const f=media.at(-1);
   const setTime=t=>{f.currentTime=t;f.ontimeupdate()};
-  assert.equal(f.src,'explain/friends.mp3');
+ `);
+ await flush();
+ assert.equal(loads.at(-1),'explain/friends.mp3');
+ run(`
+  assert(localAudio.has(f.src));
   const oldProgress=JSON.stringify(data);
   for(const spec of Object.values(tutorLessons)){
    assert(spec.questions.length<=3);
@@ -160,7 +198,7 @@ setImmediate(()=>{
   function solve(i){
    const q=introSpec.questions[i];
    setTime(q.at+.18);
-   assert.equal(f.currentTime,q.at);
+   assert.equal(Number($('tutorSeek').value),q.at);
    assert(f.paused&&!$('tutorTask').hidden);
    assert.equal($('tutorWords').textContent,q.phrase);
    assert.equal($('chalk-quiz').getAttribute('display'),'inline');
@@ -202,7 +240,7 @@ setImmediate(()=>{
    }
   }
   assert.equal(solvedCount,2);
-  f.paused=true;f.onended();
+  f.currentTime=friendsTrack.duration;f.paused=true;f.ended=true;f.onended();
   assert.equal($('tutorHint').textContent,introSpec.goodbye);
   assert.equal(JSON.stringify(data),oldProgress);
   $('tutorReplay').click();
@@ -216,4 +254,91 @@ setImmediate(()=>{
   console.log('PASS',words,'words, two independent checkpoints, English highlights, resume and replay.');
   console.log('PASS',n,'words, four scenes, pause, music, replay, quiz, progress, exit and fallback.');
  `);
-});
+
+ // Reproduce a slow fetch and an MP3 decoder reporting zero during successive seeks.
+ for(const [route,trackName] of [['#lesson/1/5','comparison'],['#lesson/1/1','friendsTrack']]){
+  run(`{
+   const track=${trackName};
+   go('${route}');
+   const tabs=app.querySelectorAll('[data-scene]');
+   const audio=media.at(-1);
+   assert(!audio.src);
+   audio.delayed=true;
+   tabs[3].click();
+   tabs[1].click();
+   assert.equal(Number($('tutorSeek').value),track.parts[1]);
+   assert.equal(tabs[1].getAttribute('aria-current'),'step');
+  }`);
+  await flush();
+  run(`{
+   const track=${trackName};
+   const tabs=app.querySelectorAll('[data-scene]');
+   const audio=media.at(-1);
+   const check=i=>{
+    assert.equal(Number($('tutorSeek').value),track.parts[i]);
+    assert.equal(tabs[i].getAttribute('aria-current'),'step');
+   };
+   assert.equal(audio.target,track.parts[1]);
+   audio.ontimeupdate();
+   check(1);
+   tabs[3].click();
+   tabs[2].click();
+   audio.ontimeupdate();
+   audio.onpause();
+   audio.onended();
+   check(2);
+   audio.confirm(0);
+   check(2);
+   assert.equal(audio.target,track.parts[2]);
+   audio.confirm();
+   assert(!audio.paused);
+   audio.time+=2;audio.ontimeupdate();
+   $('tutorReplay').click();
+   check(2);
+   audio.confirm();
+   check(2);
+   $('tutorPlay').click();
+   assert(audio.paused);
+   $('tutorSeek').value=track.parts[3];$('tutorSeek').oninput();
+   audio.confirm();
+   check(3);
+   assert(audio.paused);
+   $('tutorPlay').click();
+   assert(!audio.paused);
+   $('musicToggle').click();check(3);
+   $('musicToggle').click();check(3);
+   audio.time=0;audio.ontimeupdate();
+   check(3);
+   assert(audio.seeking);
+   audio.confirm();
+   assert(!audio.paused);
+   const gate=tutorLessons['${route.slice(8)}'].questions[0];
+   audio.time=gate.at+.02;audio.ontimeupdate();
+   assert(audio.paused);
+   assert.equal(Number($('tutorSeek').value),gate.at);
+   assert(!audio.seeking);
+   app.querySelector('[data-word="'+gate.answer+'"]').click();
+   assert(!audio.paused);
+   assert.equal(tabs[3].getAttribute('aria-current'),'step');
+   tabs[1].click();check(1);
+   $('tutorPlay').click();
+   audio.confirm();
+   assert(audio.paused);
+   check(1);
+   go('#unit/1/lessons');
+   assert.equal(localAudio.size,0);
+  }`);
+ }
+ run("go('#lesson/1/5');media.at(-1).blockBlob=true;app.querySelectorAll('[data-scene]')[2].click()");
+ await flush();
+ run(`
+  assert.equal(media.at(-1).src,'explain/comparison.mp3');
+  assert(!media.at(-1).paused);
+  assert.equal(media.at(-1).currentTime,comparison.parts[2]);
+ `);
+ run("go('#lesson/1/5');$('tutorSkip').click()");
+ await flush();
+ assert.equal(localAudio.size,0);
+ console.log('PASS slow loads, rapid scene changes, stale media events, replay, question holds, pause during seek, disposal.');
+}
+test().catch(error=>{console.error(error);process.exitCode=1});

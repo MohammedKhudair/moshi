@@ -50,6 +50,11 @@ const explanation=(()=>{
    sizeObserver.observe(app.querySelector('.tutorStage'));
   }
   const voice=new Audio();
+  const url='explain/'+lesson.audio+'.mp3';
+  const download=new AbortController();
+  // The requested position is authoritative until the media element confirms a seek.
+  let position=0,ready=false,seeking=false,wantsPlay=true,playRequest=0;
+  let objectUrl,retried=false;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const seek=$('tutorSeek'),play=$('tutorPlay'),task=$('tutorTask'),hint=$('tutorHint'),caption=$('tutorCaption');
   const tabs=app.querySelectorAll('[data-scene]');
@@ -57,22 +62,25 @@ const explanation=(()=>{
   let previousLine,previousWord,previousPart,previousBoard,lastTime=0;
   function dispose(){
    disposed=true;
+   download.abort();
    sizeObserver?.disconnect();
    if(frame!=null)cancelAnimationFrame(frame);
    document.removeEventListener('visibilitychange',visibility);
+   voice.onloadedmetadata=voice.onseeked=null;
    voice.onwaiting=voice.onplaying=voice.onpause=voice.onended=voice.ontimeupdate=voice.onerror=null;
    voice.pause();
    voice.removeAttribute?.('src');
    voice.load?.();
+   if(objectUrl)URL.revokeObjectURL(objectUrl);
    lessonMusic.stop();
   }
-  current={dispose,suspend:()=>voice.pause()};
+  current={dispose,suspend};
   function controls(playing){
    play.innerHTML=playing?pauseIcon:playIcon;
    play.title=playing?'إيقاف مؤقت':ended?'إعادة الشرح':'تشغيل الشرح';
    play.setAttribute('aria-label',play.title);
    play.disabled=asking||failed;
-   lessonMusic.hold(!playing);
+   lessonMusic.hold(!playing||!ready||seeking||voice.paused);
   }
   function question(on){
    asking=on;
@@ -80,8 +88,7 @@ const explanation=(()=>{
    hint.textContent='';
    if(!on){task.replaceChildren();return}
    const q=questions[solved];
-   voice.pause();
-   controls(false);
+   suspend();
    const count=questions.length>1?'<span class="tutorCount">'+(solved+1)+' من '+questions.length+'</span>':'';
    task.innerHTML='<div class="tutorPrompt">'+count+'<bdi lang="en" dir="ltr">'+q.phrase+'</bdi></div>'+
     '<div class="tutorAnswers" dir="ltr">'+q.choices.map(word=>'<button lang="en" data-word="'+word+'">'+word+'</button>').join('')+'</div>';
@@ -107,12 +114,7 @@ const explanation=(()=>{
   }
   function draw(){
    if(disposed)return;
-   const gate=questions[solved]?.at;
-   if(gate!=null&&voice.currentTime>=gate&&!asking&&!failed){
-    voice.currentTime=gate;
-    question(true);
-   }
-   const t=asking?gate:voice.currentTime||0;
+   const t=position;
    const part=Math.max(0,parts.findLastIndex(time=>time<=t));
    if(part!==previousPart){
     tabs.forEach((tab,i)=>tab.setAttribute('aria-current',i===part?'step':'false'));
@@ -157,27 +159,81 @@ const explanation=(()=>{
    if(!voice.paused&&t-lastTime<.3&&chimes.some(at=>lastTime<at&&at<=t))effect('pick');
    lastTime=t;
   }
+  function sync(){
+   if(disposed||!ready||seeking||voice.seeking||asking||failed||ended)return;
+   const t=voice.currentTime;
+   // Queued timeupdate events must never undo a newer user selection.
+   if(!Number.isFinite(t))return;
+   if(t<position){
+    // Recover audio as well as the display if resume actually restarted the file.
+    if(wantsPlay&&!voice.paused&&position-t>.5)recoverSeek();
+    return;
+   }
+   if(t>position)retried=false;
+   const gate=questions[solved]?.at;
+   if(gate!=null&&t>=gate){
+    position=gate;
+    question(true);
+    // Normal playback reaches a silent gap. Avoid seeking just to pause.
+    if(t-gate>.2)applySeek();
+   }else position=Math.min(t,duration);
+   draw();
+  }
   function tick(){
    if(disposed)return;
-   draw();
-   if(!voice.paused)frame=requestAnimationFrame(tick);
+   sync();
+   if(!voice.paused&&wantsPlay)frame=requestAnimationFrame(tick);
   }
-  function pause(){
+  function suspend(){
+   wantsPlay=false;
+   playRequest++;
    if(frame!=null)cancelAnimationFrame(frame);
+   voice.pause();
    controls(false);
    draw();
   }
-  function visibility(){if(document.hidden)voice.pause()}
+  function visibility(){if(document.hidden)suspend()}
   function start(){
-   if(asking||failed||disposed)return;
+   if(asking||failed||disposed||ended)return;
+   wantsPlay=true;
+   controls(true);
+   if(!ready||seeking||!voice.paused)return;
    voice.playbackRate=rate;
+   const request=++playRequest;
    voice.play().catch(()=>{
-    if(disposed||asking||failed||!voice.paused)return;
-    controls(false);
+    if(disposed||request!==playRequest||!wantsPlay||!voice.paused)return;
+    suspend();
     hint.textContent='اضغط على زر التشغيل لنبدأ معًا.';
    });
   }
+  function recoverSeek(){
+   if(!retried){
+    retried=true;
+    seeking=true;
+    voice.pause();
+    applySeek();
+    return;
+   }
+   seeking=false;
+   suspend();
+   hint.textContent='اضغط على المشهد للمحاولة مجدّدًا.';
+  }
+  function seekComplete(){
+   if(!seeking||disposed||voice.seeking)return;
+   if(Math.abs(voice.currentTime-position)>.15)return recoverSeek();
+   seeking=false;
+   if(position>=duration-.01&&!asking)return finish();
+   if(wantsPlay)start();
+   else controls(false);
+  }
+  function applySeek(){
+   if(!ready||disposed||failed)return;
+   seeking=true;
+   voice.currentTime=position;
+   if(!voice.seeking)seekComplete();
+  }
   function jump(to,resume){
+   if(failed||disposed||!Number.isFinite(to))return;
    // A seek can review an answer, but cannot skip an unanswered prompt.
    to=Math.min(to,questions[solved]?.at??duration);
    if(asking&&to<questions[solved].at)question(false);
@@ -188,18 +244,24 @@ const explanation=(()=>{
     $('tutorSkip').className='soft';
     $('tutorSkip').innerHTML='تخطَّ الشرح وابدأ الدرس '+skip;
    }
-   lastTime=to;
-   voice.currentTime=to;
+   const continuePlaying=resume||wantsPlay;
+   playRequest++;
+   seeking=true;
+   voice.pause();
+   lastTime=position=to;
+   retried=false;
+   wantsPlay=continuePlaying;
+   if(to===questions[solved]?.at&&!asking)question(true);
    draw();
-   controls(!voice.paused);
-   if(resume)start();
+   controls(wantsPlay);
+   applySeek();
   }
   tabs.forEach((tab,i)=>tab.onclick=()=>jump(parts[i],true));
   seek.oninput=()=>jump(Number(seek.value),false);
   play.onclick=()=>{
    if(ended)jump(0,true);
-   else if(voice.paused)start();
-   else voice.pause();
+   else if(wantsPlay)suspend();
+   else start();
   };
   $('tutorReplay').onclick=()=>jump(parts[previousPart],true);
   $('tutorSkip').onclick=()=>{
@@ -210,38 +272,75 @@ const explanation=(()=>{
   };
   document.addEventListener('visibilitychange',visibility);
   voice.onplaying=()=>{
-   if(disposed||voice.paused)return;
-   if(document.hidden){voice.pause();return}
+   if(disposed||voice.paused||seeking)return;
+   if(document.hidden||!wantsPlay){suspend();return}
    if(!asking)hint.textContent=meanings[previousLine?.key]||tips[previousLine?.key]||'';
    controls(true);
    if(frame!=null)cancelAnimationFrame(frame);
    tick();
   };
   voice.onwaiting=()=>lessonMusic.hold(true);
-  voice.ontimeupdate=draw;
-  voice.onpause=()=>{if(voice.paused)pause()};
+  voice.ontimeupdate=sync;
+  voice.onseeked=seekComplete;
+  voice.onpause=()=>{
+   if(voice.paused&&!voice.ended&&wantsPlay&&!seeking&&ready)suspend();
+  };
   voice.onended=()=>{
-   if(disposed||asking)return;
+   if(disposed||asking||seeking||!voice.ended||voice.currentTime<duration-.25)return;
+   sync();
+   if(!asking)finish();
+  };
+  function finish(){
+   position=duration;
    ended=true;
-   pause();
+   suspend();
    $('tutorSkip').className='primary';
    $('tutorSkip').innerHTML='ابدأ الدرس '+skip;
    hint.textContent=lesson.goodbye;
-  };
-  voice.onerror=()=>{
+  }
+  function unavailable(){
+   if(disposed)return;
    failed=true;
    if(asking)question(false);
-   pause();
+   suspend();
    seek.disabled=true;
    $('tutorReplay').disabled=true;
    hint.textContent='تعذّر تشغيل الصوت. يمكنك متابعة الدرس الآن.';
-  };
+  }
   lessonMusic.start('explain');
   voice.defaultPlaybackRate=rate;
   voice.preservesPitch=true;
-  voice.src='explain/'+lesson.audio+'.mp3';
+  voice.onerror=()=>{
+   if(disposed)return;
+   // Keep direct playback available if the browser disallows blob media.
+   if(objectUrl&&!ready){
+    URL.revokeObjectURL(objectUrl);
+    objectUrl=null;
+    voice.src=url;
+   }else unavailable();
+  };
+  voice.onloadedmetadata=()=>{
+   if(disposed||ready)return;
+   ready=true;
+   if(seeking)applySeek();
+   else if(wantsPlay)start();
+  };
+  // Each introduction is under 1 MB. A local Blob supports precise random access
+  // even when the host responds to a range request with the entire MP3.
+  async function loadVoice(){
+   try{
+    const response=await fetch(url,{signal:download.signal});
+    if(!response.ok)throw Error('Narration unavailable');
+    const bytes=await response.arrayBuffer();
+    if(disposed)return;
+    objectUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+    voice.preload='auto';
+    voice.src=objectUrl;
+   }catch{if(!disposed)voice.src=url}
+  }
   draw();
-  start();
+  controls(true);
+  loadVoice();
  }
  addEventListener('pagehide',()=>current?.suspend());
  return {open,close};

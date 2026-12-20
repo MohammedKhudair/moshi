@@ -222,7 +222,7 @@ const cinema=(()=>{
     }
     track=toneCtx.createBufferSource();
     track.buffer=buffer;track.playbackRate.value=audio.playbackRate;
-    const gain=toneCtx.createGain();gain.gain.value=.21;
+    const gain=toneCtx.createGain();gain.gain.value=.21 * 10**(6/20);
     track.connect(gain);gain.connect(toneCtx.destination);
     track.start(0,audio.currentTime);
    }catch{pause()}finally{loading=false}

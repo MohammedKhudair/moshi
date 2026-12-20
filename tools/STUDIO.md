@@ -1,6 +1,6 @@
 # School studio
 
-This recovery branch contains scene sources, synced captions, a printable poster editor and the two audio generators. The original rendered school audio has not been uploaded here. Until it is restored the first unit uses the existing narrated study cards, followed by the poster editor.
+This recovery branch contains scene sources, synced captions, a printable poster editor and the two audio generators. The playable backup uses the existing US English recordings for lines 389, 588, 144 and 567 in scene one and lines 568 through 572 in scene two. Its synchronized cues are marked lessonClips, which also selects the pages score and enables individual word playback directly from each scene. The original standalone studio narration and score can be generated as follows.
 
 To build from source, run the following at the repository root after installing the dependencies and model files described in lion.py.
 

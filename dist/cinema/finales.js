@@ -5,8 +5,9 @@ const finales={
     title:'Our School Rules',scenes:schoolScenes,stage:schoolStage,
     starts:[0,1],projectAt:6,phases:4,voice:'school',score:'bell',
     words:{
+      hello:'مرحبًا',my:'لي',classroom:'الصفّ',yes:'نعم',ill:'سوف',try:'أحاول',
       welcome:'أهلًا بك',our:'خاصّتنا',school:'مدرسة',we:'نحن',class:'الصفّ',friends:'أصدقاء',
-      walk:'نمشي',help:'نساعد',make:'اصنع',poster:'ملصق',about:'عن',rules:'قواعد',your:'الخاص بك',
+      walk:schoolScenes[0].lessonClips?'امشِ':'نمشي',help:'ساعد',make:'اصنع',poster:'ملصق',about:'عن',rules:'قواعد',your:'الخاص بك',
       do:'للتأكيد',not:'لا',drop:'ترمِ',litter:'النفايات',be:'تكون',late:'متأخّرًا',wear:'ارتدِ',
       uniform:'الزيّ المدرسي',pupils:'التلاميذ',push:'تدفع'
     }

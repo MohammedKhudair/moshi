@@ -16,7 +16,7 @@ const cinema=(()=>{
  const pauseIcon=glyph('M8 5v14M16 5v14');
  const stamp=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
  let running=null,translated=true,silent=false;
- const applies=()=>Boolean(finales[unitNo])&&(unitNo!==1||typeof studioNeedsAudio==='undefined')&&li===lessons.length-1&&!review&&!exam;
+ const applies=()=>Boolean(finales[unitNo])&&li===lessons.length-1&&!review&&!exam;
  function close(){
   running?.destroy();
   running=null;
@@ -31,7 +31,8 @@ const cinema=(()=>{
   const voice=new Audio();
   voice.src='cinema/'+spec.voice+(index+1)+'.mp3';
   voice.preload='auto';
-  voice.defaultPlaybackRate=voice.playbackRate=.88;
+  const rate=scene.lessonClips ? .78 : .88;
+  voice.defaultPlaybackRate=voice.playbackRate=rate;
   voice.muted=silent;
   let line,word,animation,playing=false,finished=false,disposed=false,lookup,clock=0;
   const sceneLabel=(projectAt?'الخطوة ':'المشهد ')+(index+1)+' من '+phases;
@@ -72,7 +73,7 @@ const cinema=(()=>{
   </section>`;
   const draw=spec.stage.mount($('stage'),index);
   const time=$('movieTime'),toggle=$('playScene'),hint=$('wordHint');
-  const music=score(voice,index,spec.score);
+  const music=score(voice,index,scene.lessonClips?'pages':spec.score);
   function controls(){
    toggle.innerHTML=playing?pauseIcon:icon('play',20);
    toggle.setAttribute('aria-label',playing?'إيقاف مؤقت':finished?'إعادة التشغيل':'تشغيل المشهد');
@@ -100,7 +101,7 @@ const cinema=(()=>{
    draw(clock,active?line.role:'');
    time.value=clock;
    time.style.setProperty('--elapsed',100*clock/scene.ms+'%');
-   const label=stamp(clock/880)+' / '+stamp(scene.ms/880);
+   const label=stamp(clock/(1000*rate))+' / '+stamp(scene.ms/(1000*rate));
    if($('movieClock').textContent!==label){
     $('movieClock').textContent=label;time.setAttribute('aria-valuetext',label);
    }
@@ -170,8 +171,20 @@ const cinema=(()=>{
    hint.innerHTML=meaning.includes(' · ')?en(meaning.split(' · ')[0])+' · '+meaning.split(' · ')[1]:en(btn.textContent.replace(/[“”!?.,]/g,''))+' · '+meaning;
    btn.classList.add('chosenWord');
    lookup=new Audio();
-   lookup.src=speech[key]===undefined?'cinema/'+key+'.mp3':'audio/'+speech[key]+'.mp3';
-   lookup.playbackRate=.88;
+   if(scene.lessonClips&&speech[key]===undefined){
+    // Use the exact take heard in this scene for words outside the dictionary.
+    const slot=2*Array.from($('sentence').children).indexOf(btn);
+    const clip=lookup,from=line.times[slot]/1000,to=line.times[slot+1]/1000;
+    clip.src=voice.src;
+    clip.currentTime=from;
+    const watch=()=>{
+     if(clip!==lookup||clip.paused)return;
+     if(clip.currentTime>=to)clip.pause();
+     else requestAnimationFrame(watch);
+    };
+    clip.onplaying=watch;
+   }else lookup.src=speech[key]===undefined?'cinema/'+key+'.mp3':'audio/'+speech[key]+'.mp3';
+   lookup.playbackRate=rate;
    lookup.play().catch(()=>{});
   };
   function change(direction){
@@ -213,14 +226,14 @@ const cinema=(()=>{
    try{
     if(!buffer){
      loading=true;
-     const res=await fetch('cinema/'+trackName+(index+1)+'.mp3',{signal:request.signal});
+     const res=await fetch(trackName==='pages'?'music/pages.mp3':'cinema/'+trackName+(index+1)+'.mp3',{signal:request.signal});
      if(!res.ok)throw Error('score');
      buffer=await toneCtx.decodeAudioData(await res.arrayBuffer());
      if(request.signal.aborted||audio.paused||lessonMusic.muted())return;
     }
     track=toneCtx.createBufferSource();
     track.buffer=buffer;track.playbackRate.value=audio.playbackRate;
-    const gain=toneCtx.createGain();gain.gain.value=.21;
+    const gain=toneCtx.createGain();gain.gain.value=trackName==='pages'?.09:.21;
     track.connect(gain);gain.connect(toneCtx.destination);
     track.start(0,audio.currentTime);
    }catch{pause()}finally{loading=false}

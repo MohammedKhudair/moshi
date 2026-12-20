@@ -97,7 +97,7 @@ $('showAr').click()
 for(let i=0;i<2;i++){
   const v=media.at(-1)
   assert.equal(v.src,'cinema/school'+(i+1)+'.mp3')
-  assert(fs.existsSync('dist/cinema/bell'+(i+1)+'.mp3'))
+  assert(fs.existsSync(schoolScenes[i].lessonClips?'dist/music/pages.mp3':'dist/cinema/bell'+(i+1)+'.mp3'))
   assert($('filmAr').hidden)
   if(i===1)$('showAr').click()
   v.onplaying()

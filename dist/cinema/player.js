@@ -98,7 +98,7 @@ const cinema=(()=>{
    if(word!==active){
     word?.classList.remove('lit');word=active;word?.classList.add('lit');
    }
-   draw(clock,active?line.role:'');
+   draw(clock,active?line.role:'',scene.lines.indexOf(line),line);
    time.value=clock;
    time.style.setProperty('--elapsed',100*clock/scene.ms+'%');
    const label=stamp(clock/(1000*rate))+' / '+stamp(scene.ms/(1000*rate));

@@ -160,3 +160,5 @@ const schoolScenes = [
     "ms": 17567
   }
 ];
+// Replaced by tools/lion.py when the two voice tracks are rendered.
+const studioNeedsAudio=true;

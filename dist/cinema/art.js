@@ -1,5 +1,5 @@
 // Moshi Cinema • an articulated vector stage. All coordinates are in stage units.
-const lionStage=(()=>{
+const vectors=(()=>{
  const path=(d,fill='none',edge='none',width=3)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+width+'"/>';
  const oval=(x,y,a,b,fill,edge='none',width=3)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+width+'"/>';
  const circle=(x,y,r,fill,edge,width)=>oval(x,y,r,r,fill,edge,width);
@@ -9,6 +9,10 @@ const lionStage=(()=>{
  const paint=name=>'url(#film-'+name+')';
  const gradient=(id,a,b)=>'<linearGradient id="film-'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
  const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ return {path,oval,circle,group,pos,at,paint,gradient,many};
+})();
+const lionStage=(()=>{
+ const {path,oval,circle,group,pos,at,paint,gradient,many}=vectors;
  const ink='#4c2730', outline='#873a20', fur=paint('fur'), cream='#fff1c9', plum='#433454', grey=paint('lavender');
  const spark=path('M0-14Q2-2 11 0Q2 2 0 14Q-2 2-11 0Q-2-2 0-14','#fff9bd');
  const palettes=[

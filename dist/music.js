@@ -4,6 +4,7 @@ const lessonMusic=(()=>{
     lesson:['trail','pixel','stars','lagoon','wings','clues'],
     game:['dash','orbit','summit','safari','comet','bounce'],
     dictionary:['pages'],
+    studio:['pages'],
     exam:['trail','stars','lagoon','clues']
   };
   const last={};
@@ -24,7 +25,7 @@ const lessonMusic=(()=>{
   function adjust(){
     if(!session?.bus)return;
     const gain=session.bus.gain;
-    const level=muted||document.hidden?0:quiet ? .025 : session.mode==='dictionary' ? .22 : .34 * 10**(3/20);
+    const level=muted||document.hidden?0:quiet ? .025 : ['dictionary','studio'].includes(session.mode) ? .22 : .34 * 10**(3/20);
     // Bring the music down immediately for consonants, and back gently between phrases.
     gain.setTargetAtTime(level,toneCtx.currentTime,level===0 ? .01 : quiet ? .012 : .28);
   }

@@ -1,6 +1,6 @@
-// Only unit 2, lesson 8 uses this prologue. Keep the original nine-card save offsets.
+// Shared scene player for the final lesson of each configured unit.
 const cinema=(()=>{
- const starts=[0,2,5,7];
+
  const gloss={
   once:'ذات مرّة',there:'هناك',was:'كان',a:'أداة نكرة',big:'كبير',lion:'أسد',one:'واحد',day:'يوم',
   small:'صغير',mouse:'فأر',ran:'ركض',over:'فوق',the:'الـ (للتعريف)',lions:'للأسد',head:'رأس',
@@ -15,31 +15,33 @@ const cinema=(()=>{
  const rewind=glyph('M3 3v6h6M3 9a9 9 0 1 1 1 9');
  const pauseIcon=glyph('M8 5v14M16 5v14');
  const stamp=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
- let running=null,translated=false,silent=false;
- const applies=()=>unitNo===2&&li===7&&!review&&!exam;
+ let running=null,translated=true,silent=false;
+ const applies=()=>Boolean(finales[unitNo])&&li===lessons.length-1&&!review&&!exam;
  function close(){
   running?.destroy();
   running=null;
  }
- function reset(){close();translated=false;silent=false}
+ function reset(){close();translated=true;silent=false}
  function show(){
+  const spec=finales[unitNo];
+  const {starts,scenes,phases,projectAt}=spec;
   const index=starts.findLastIndex(offset=>step>=offset);
   close();
-  const scene=lionScenes[index],last=index===lionScenes.length-1;
+  const scene=scenes[index],last=index===scenes.length-1;
   const voice=new Audio();
-  voice.src='cinema/act'+(index+1)+'.mp3';
+  voice.src='cinema/'+spec.voice+(index+1)+'.mp3';
   voice.preload='auto';
   voice.defaultPlaybackRate=voice.playbackRate=.88;
   voice.muted=silent;
   let line,word,animation,playing=false,finished=false,disposed=false,lookup,clock=0;
-  const sceneLabel='المشهد '+(index+1)+' من 4';
+  const sceneLabel=(projectAt?'الخطوة ':'المشهد ')+(index+1)+' من '+phases;
   app.innerHTML=`<section class="movie">
    <div class="movieTop">
     <a class="iconBtn" href="${unitLink(unitNo)}" aria-label="خروج">${icon('close')}</a>
-    <b><span aria-hidden="true">🎬</span> سينما موشي</b>${focusTools()}
+    <b><span aria-hidden="true">${spec.symbol}</span> ${spec.name}</b>${focusTools()}
    </div>
    <div class="movieBody">
-    <div class="movieTitle"><h1>${en('The Lion and the Mouse')}</h1>
+    <div class="movieTitle"><h1>${en(spec.title)}</h1>
      <span>${sceneLabel} · ${scene.title}</span>
     </div>
     <div class="movieScreen">
@@ -54,23 +56,23 @@ const cinema=(()=>{
     </div>
     <div class="captions">
      <div id="sentence" lang="en" dir="ltr"></div>
-     <div id="filmAr" hidden></div>
+     <div id="filmAr"></div>
      <div class="captionOptions">
       <button id="showAr"></button>
       <span id="wordHint">اضغط على كلمة لتتعلّمها</span>
      </div>
-     <p id="filmMoral" hidden>حتى الصغير يستطيع مساعدة الكبير!</p>
+     <p id="filmMoral" hidden>${spec.moral||''}</p>
     </div>
     <div class="movieNav">
      <button class="plain" id="filmPrev" ${index?'':'disabled'}>${glyph('M9 5l7 7-7 7')} السابق</button>
-     <span class="reels" aria-label="${sceneLabel}">${lionScenes.map((_,i)=>'<i class="'+(i===index?'here':i<index?'seen':'')+'"></i>').join('')}</span>
-     <button class="primary" id="filmNext">${last?'ابدأ التمارين':'التالي '+glyph('M15 5l-7 7 7 7')}</button>
+     <span class="reels" aria-label="${sceneLabel}">${Array.from({length:phases},(_,i)=>'<i class="'+(i===index?'here':i<index?'seen':'')+'"></i>').join('')}</span>
+     <button class="primary" id="filmNext">${last?(projectAt?'صمّم ملصقك':'ابدأ التمارين'):'التالي '+glyph('M15 5l-7 7 7 7')}</button>
     </div>
    </div>
   </section>`;
-  const draw=lionStage.mount($('stage'),index);
+  const draw=spec.stage.mount($('stage'),index);
   const time=$('movieTime'),toggle=$('playScene'),hint=$('wordHint');
-  const music=score(voice,index);
+  const music=score(voice,index,spec.score);
   function controls(){
    toggle.innerHTML=playing?pauseIcon:icon('play',20);
    toggle.setAttribute('aria-label',playing?'إيقاف مؤقت':finished?'إعادة التشغيل':'تشغيل المشهد');
@@ -79,7 +81,7 @@ const cinema=(()=>{
    $('showAr').textContent=translated?'إخفاء الترجمة':'إظهار الترجمة';
    $('showAr').setAttribute('aria-expanded',String(translated));
    $('filmAr').hidden=!translated;
-   $('filmMoral').hidden=!(last&&finished);
+   $('filmMoral').hidden=!(spec.moral&&last&&finished);
   }
   function paint(ms){
    clock=Math.max(0,Math.min(scene.ms,ms));
@@ -95,7 +97,7 @@ const cinema=(()=>{
    if(word!==active){
     word?.classList.remove('lit');word=active;word?.classList.add('lit');
    }
-   draw(clock,active?line.role:'');
+   draw(clock,active?line.role:'',scene.lines.indexOf(line),line);
    time.value=clock;
    time.style.setProperty('--elapsed',100*clock/scene.ms+'%');
    const label=stamp(clock/880)+' / '+stamp(scene.ms/880);
@@ -161,10 +163,10 @@ const cinema=(()=>{
    if(!btn)return;
    pause();clearWord();word?.classList.remove('lit');word=null;
    const key=clean(btn.textContent);
-   const meaning=({
+   const meaning=spec.words?.[key]||({
     caught:index===2?'عَلِق':'أمسك',going:'going to · سوف',thank:'thank you · شكرًا لك',
     last:'at last · أخيرًا',at:'at last · أخيرًا',one:'one day · ذات يوم'
-   })[key]||gloss[key];
+   })[key]||gloss[key]||line.ar;
    hint.innerHTML=meaning.includes(' · ')?en(meaning.split(' · ')[0])+' · '+meaning.split(' · ')[1]:en(btn.textContent.replace(/[“”!?.,]/g,''))+' · '+meaning;
    btn.classList.add('chosenWord');
    lookup=new Audio();
@@ -174,7 +176,7 @@ const cinema=(()=>{
   };
   function change(direction){
    if(disposed)return;
-   step=starts[index+direction]??current().learn.length;
+   step=starts[index+direction]??projectAt??current().learn.length;
    if(direction>0)progress(step);
    showStep();
   }
@@ -190,7 +192,7 @@ const cinema=(()=>{
   controls();paint(0);window.scrollTo(0,0);play();
  }
  // Keep score and wildlife aligned to the narrator, including on pause and seek.
- function score(audio,index){
+ function score(audio,index,trackName){
   const request=new AbortController();
   let track,buffer,loading=false;
   function pause(){
@@ -211,7 +213,7 @@ const cinema=(()=>{
    try{
     if(!buffer){
      loading=true;
-     const res=await fetch('cinema/forest'+(index+1)+'.mp3',{signal:request.signal});
+     const res=await fetch('cinema/'+trackName+(index+1)+'.mp3',{signal:request.signal});
      if(!res.ok)throw Error('score');
      buffer=await toneCtx.decodeAudioData(await res.arrayBuffer());
      if(request.signal.aborted||audio.paused||lessonMusic.muted())return;
@@ -227,6 +229,6 @@ const cinema=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)running?.suspend()});
  addEventListener('pagehide',()=>running?.suspend());
- return {applies,show,reset,leave(){if(running){close();lessonMusic.start()}},
+ return {applies,show,reset,leave(){if(running){close();lessonMusic.start(learn?.project?'studio':'lesson')}},
   music(){lessonMusic.toggle(true);running?.update()}};
 })();

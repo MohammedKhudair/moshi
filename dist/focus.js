@@ -51,15 +51,54 @@ function projectOptions(){
     return act('rule/'+index,img(picName(pic))+'<span>'+en(e)+'<small>'+a+'</small></span>'+icon('check',19),'rule','aria-pressed="'+chosen+'"');
   }).join('');
 }
-function renderProject(){
-  return `<div class="project">
-    <h2>اختر خمس قواعد لملصقك</h2>
-    <p id="ruleCount" role="status">${(data.poster||[]).length} من 5</p>
-    <div class="ruleGrid" id="ruleGrid">${projectOptions()}</div>
-  </div>`;
+const papers=['بنفسجي','أخضر','أزرق','وردي'];
+const stamps=[
+ ['نجمة','<path d="m20 3 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#ffdc4c" stroke="#eb9219"/>'],
+ ['قلب','<path d="M20 34C-13 14 13-3 20 11 27-3 53 14 20 34Z" fill="#ff7796" stroke="#db386a"/>'],
+ ['زهرة','<path d="M13 12a7 7 0 1 1 14 0 7 7 0 1 1 6 13 7 7 0 1 1-13 6 7 7 0 1 1-13-6 7 7 0 1 1 6-13Z" fill="#bc99ff" stroke="#7044c6"/><circle cx="20" cy="20" r="6" fill="#ffde54"/>']
+];
+const sticker=i=>'<svg viewBox="0 0 40 40" aria-hidden="true" stroke-width="2.5" stroke-linejoin="round">'+stamps[i][1]+'</svg>';
+function designTools(){
+  const palette=(action,items,selected,contents)=>items.map((name,i)=>
+    act(action+'/'+i,contents(i),'paintChoice','aria-label="'+name+'" title="'+name+'" aria-pressed="'+(i===selected)+'"')).join('');
+  return '<div class="designTools">'+
+    '<div role="group" aria-label="لون الملصق"><b>اللون</b>'+
+      palette('themePoster',papers,data.paper,i=>'<i class="paper'+i+'">'+icon('check',18)+'</i>')+'</div>'+
+    '<div role="group" aria-label="زينة الملصق"><b>الزينة</b>'+
+      palette('stampPoster',stamps.map(s=>s[0]),data.stamp,sticker)+'</div></div>';
+}
+function setPosterStyle(key,i){
+  const set=key==='paper'?papers:stamps;
+  if(!set[i])return;
+  data[key]=i;
+  const cmd=key==='paper'?'themePoster':'stampPoster';
+  app.querySelectorAll('[data-do^="'+cmd+'/"]').forEach((el,n)=>el.setAttribute('aria-pressed',String(i===n)));
+  $('proof').innerHTML=posterMarkup();
+  persist();
+}
+function studioPage(phase,content,buttons){
+  const studio=finales[unitNo];
+  app.innerHTML='<section class="activity studio"><div class="activityHead">'+
+    '<a class="iconBtn" href="'+unitLink(unitNo)+'" aria-label="خروج">'+icon('close')+'</a>'+
+    '<b><span aria-hidden="true">'+studio.symbol+'</span> '+studio.name+'</b>'+meter(phase,studio.phases)+
+    '<b dir="ltr">'+phase+' / '+studio.phases+'</b>'+focusTools(phase<studio.phases)+'</div>'+
+    '<div class="board"><div id="studyContent">'+content+'</div>'+
+    '<div class="actions" id="lessonActions">'+buttons+'</div></div></section>';
+  window.scrollTo(0,0);
+}
+function openStudio(){
+  data.poster=[...new Set(Array.isArray(data.poster)?data.poster:[])].filter(i=>Number.isInteger(i)&&schoolRules[i]).slice(0,5);
+  if(!Number.isInteger(data.paper)||!papers[data.paper])data.paper=0;
+  if(!Number.isInteger(data.stamp)||!stamps[data.stamp])data.stamp=0;
+  const full=data.poster.length===5;
+  studioPage(3,'<div class="project"><h2>اختر خمس قواعد لملصقك <span id="ruleCount" role="status">'+data.poster.length+' من 5</span></h2>'+
+    '<div class="workbench"><div class="ruleGrid" id="ruleGrid">'+projectOptions()+'</div>'+
+    '<div class="drawingTable">'+designTools()+'<div id="proof">'+posterMarkup()+'</div></div></div></div>',
+    act('prev','السابق','plain')+activityHelp.button(full)+
+    act('makePoster','اعرض ملصقي','primary','id="makePoster"'+(full?'':' disabled')));
 }
 function chooseRule(index,button){
-  const selectedRules=data.poster||[];
+  const selectedRules=data.poster;
   const checked=selectedRules.includes(index);
   if(!checked&&selectedRules.length===5){
     notice('ألغِ اختيار إحدى القواعد لتستبدلها.');
@@ -67,8 +106,10 @@ function chooseRule(index,button){
   }
   data.poster=checked?selectedRules.filter(i=>i!==index):[...selectedRules,index];
   if(!checked)speak(schoolRules[index][0],null,false,false);
+  else stop();
   button.setAttribute('aria-pressed',String(!checked));
   $('ruleCount').textContent=data.poster.length+' من 5';
+  $('proof').innerHTML=posterMarkup();
   $('makePoster').disabled=data.poster.length!==5;
   activityHelp.enabled(data.poster.length<5);
   persist();
@@ -78,14 +119,17 @@ function posterMarkup(){
     const [e,a,pic]=schoolRules[i];
     return '<li>'+img(picName(pic))+'<span>'+en(e)+'<small>'+a+'</small></span></li>';
   });
-  return '<article class="schoolPoster"><h2>'+en('Our school rules')+'</h2><ol>'+rows.join('')+'</ol></article>';
+  while(rows.length<5)rows.push('<li class="emptyRule" aria-hidden="true">'+(rows.length+1)+'</li>');
+  const seal=sticker(data.stamp);
+  return '<article class="schoolPoster paper'+data.paper+'"><h2>'+seal+en('Our school rules')+seal+'</h2><ol>'+rows.join('')+'</ol></article>';
 }
 function showPoster(){
   if(data.poster?.length!==5)return;
-  stop();
-  $('studyContent').innerHTML=posterMarkup();
-  $('lessonActions').innerHTML=act('editPoster','تعديل','plain')+act('print','طباعة','soft')+act('next','ابدأ التمارين','primary');
-  window.scrollTo(0,0);
+  lessonMusic.stop();
+  studioPage(4,bubbles()+'<div id="exhibit"><h2>'+img('moshi')+'أحسنت! ملصقك على جدار المدرسة</h2>'+
+    '<div class="schoolWall">'+posterMarkup()+'</div></div>',
+    act('editPoster','تعديل','plain')+act('print','طباعة','soft')+act('next','ابدأ التمارين','primary'));
+  celebrate();
 }
 function bubbles(){
   const colors=['#25ccff','#f575ad','#7c66ff','#21dbac','#ffc928'];
@@ -119,7 +163,7 @@ function finish(){
     <h1>${heading}</h1>
     ${review?'':stars(data.stars[li])}
     <p>${text}</p>
-    ${cinema.applies()?'<span class="medal">'+img('cup')+'مستكشف القصص</span>':''}
+    ${cinema.applies()?'<span class="medal">'+img('cup')+finales[unitNo].badge+'</span>':''}
     <div class="finishbuttons">
       <a class="primary" href="${unitLink(unitNo)}">دروسي</a>
       ${reviewCount()?'<a class="soft" href="#review/'+unitNo+'">أراجع أخطائي</a>':'<button class="soft" disabled title="لا توجد أخطاء للمراجعة">أراجع أخطائي</button>'}

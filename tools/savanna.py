@@ -1,12 +1,13 @@
 """Render a synchronized woodland score for Moshi Cinema. Requires NumPy and FFmpeg."""
-import json, subprocess
+import json, subprocess, sys
 from pathlib import Path
 import numpy as np
 
 rate=32000
 tau=2*np.pi
 rng=np.random.default_rng(122)
-scenes=json.loads(Path('dist/cinema/scenes.js').read_text().split('=',1)[1].strip().rstrip(';'))
+school='--school' in sys.argv
+scenes=json.loads(Path('dist/cinema/school-scenes.js' if school else 'dist/cinema/scenes.js').read_text().split('=',1)[1].strip().rstrip(';'))
 # Root, third, fifth, colour note. Theme returns in the last movement.
 D=(50,54,57,64)
 G=(43,47,50,57)
@@ -14,6 +15,8 @@ A=(45,49,52,59)
 B=(47,50,54,61)
 E=(40,43,47,54)
 score=[[D,G,A,D],[G,D,B,A,G,D,A,D],[B,E,B,E,(42,45,49,52),B,G,A],[E,B,G,A,D,G,A,D]]
+if school:
+ score=[[G,D,G,A,B,G,A,D],[D,G,B,A,G,A,B,D,G,D]]
 for n,scene in enumerate(scenes):
  length=scene['ms']/1000
  mix=np.zeros((round(rate*length),2))
@@ -46,6 +49,10 @@ for n,scene in enumerate(scenes):
  if n in (0,1,3):
   for j in range(3):bird(.04+.22*j,1480+240*(j%2),-.65)
   bird(length-1.24,1860,.6)
+ if school:
+  for j,line in enumerate(scene['lines']):
+   for k,key in enumerate([74,78,81] if j%2==0 else [79,83,86]):
+    note(line['times'][-1]/1000+.1+k*.135,key,.077,.85)
  if n==2:
   # Falling rope, soft impact and low growl.
   t=np.arange(rate)/rate
@@ -66,4 +73,4 @@ for n,scene in enumerate(scenes):
  mix*=np.minimum(1,(length-t)/.55)[:,None]
  mix*=.047/np.sqrt(np.mean(mix**2))
  assert np.max(abs(mix))<.97
- subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','112k',f'dist/cinema/forest{n+1}.mp3'],input=mix.astype('float32').tobytes(),check=True)
+ subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','112k',('dist/cinema/bell' if school else 'dist/cinema/forest')+str(n+1)+'.mp3'],input=mix.astype('float32').tobytes(),check=True)

@@ -25,7 +25,7 @@ function shuffle(a){let r=a.slice();for(let i=r.length-1;i>0;i--){let j=Math.flo
 const unitContent = {
   1: {
     name: 'أصدقاء المدرسة', english: 'New friends', lessons: schoolLessons,
-    covers: ['friends','roundabout','rules','bags','giraffe','packing','review','poster'].map(pic=>'lesson-'+pic)
+    covers: ['friends','roundabout','rules','bags','giraffe','packing','review','poster'].map(pic=>pic==='poster'?'school-studio':'lesson-'+pic)
   },
   2: {
     name: 'حول العالم', english: 'Around the world', lessons: worldLessons,
@@ -122,8 +122,9 @@ const stars=n=>'<div class="stars" aria-label="'+n+' من 3 نجوم">'+[1,2,3].
 function meter(n,max){return '<div class="meter" role="progressbar" aria-label="التقدّم" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="'+max+'"><span style="width:'+(n/max*100)+'%"></span></div>'}
 function card(i){
  const lesson=lessons[i];
+ const special=i===lessons.length-1&&finales[unitNo];
  return `<a href="${lessonLink(i)}" class="lessonCard">
- <div class="cover">${img(lessonArt(i))}${unitNo===2&&i===7?'<span class="filmTicket">'+icon('play',15)+'سينما موشي</span>':''}<span class="lessonNumber">${i+1}</span></div>
+ <div class="cover">${img(lessonArt(i))}${special?'<span class="filmTicket">'+icon('play',15)+special.name+'</span>':''}<span class="lessonNumber">${i+1}</span></div>
  <div class="cardText"><h3>${en(lesson.en)}</h3><p>${lesson.ar}</p>${stars(data.stars[i])}</div></a>`
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}
@@ -238,7 +239,7 @@ function mistakeLinks(missed){
 function achievements(){
  awards();
  const history=data.results||[];
- const badges=[unitNo===2&&data.stars[7]===3?'مستكشف القصص':'',done()>0?'بداية موفّقة':'',done()===lessons.length?'بطل '+units[unitNo-1].label:'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
+ const badges=[data.stars.at(-1)===3?finales[unitNo]?.badge:'',done()>0?'بداية موفّقة':'',done()===lessons.length?'بطل '+units[unitNo-1].label:'',history.some(r=>r.points===100)?'علامة كاملة':''].filter(Boolean);
  const certificate=done()===lessons.length?`<section class="board diploma">
    <div class="certTop">${icon('star',27)}${img('cup')}${icon('star',27)}</div>
    <h2>شهادة إنجاز</h2>
@@ -338,25 +339,26 @@ function showStep(){
  if(exam){const [i,j]=exam.questions[step];li=i;learn=null;quiz=current().quiz[j]}
  else if(review){let [i,j]=review[step].split(':').map(Number);li=i;learn=null;quiz=current().quiz[j]}
  else {learn=current().learn[step];quiz=current().quiz[step-current().learn.length]}
- if(learn&&cinema.applies()){
+ if(learn&&!learn.project&&cinema.applies()){
   lessonMusic.stop();
   cinema.show();
   return;
  }
  cinema.leave();
+ if(learn?.project){openStudio();return}
  const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار '+units[unitNo-1].label:review?'مراجعة أخطائي':learn?(li===7&&unitNo===2?'وقت القصّة':'تعلّم'):'تدرّب';
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
  <div class="activityHead"><a class="iconBtn" href="${exam?unitLink(unitNo,'tests'):review?awardLink():unitLink(unitNo)}" aria-label="خروج">${icon('close')}</a>
  <b>${part}</b>${meter(step,max)}<b dir="ltr">${step+1} / ${max}</b>${review?'':focusTools()}</div>
  <div class="board"><div class="miniTitle">${review?l.ar:'الدرس '+(li+1)} ${detail}</div>
- <div id="studyContent">${learn?.project?renderProject():learn?renderLearn():renderQuiz()}</div>
+ <div id="studyContent">${learn?renderLearn():renderQuiz()}</div>
  <div id="feedback" role="status"></div>
  <div class="actions" id="lessonActions">
- ${!learn||learn.project?activityHelp.button(learn?.project&&data.poster?.length===5):''}
+ ${!learn?activityHelp.button():''}
  ${!learn&&(quiz.words||quiz.setTime)?act('verify','تحقّق','primary small'):''}
  ${learn?'':act('skip','تجاوز','soft','hidden id="skipQuestion"')}${step&&!exam?act('prev','السابق','plain'):''}
- ${learn?.project?act('makePoster','اعرض ملصقي','primary','id="makePoster" '+(data.poster?.length===5?'':'disabled')):learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
+ ${learn?act('next',step===l.learn.length-1?'ابدأ التمارين':'التالي','primary'):act('next',step===max-1?'النتيجة':'التالي','primary','hidden id="advance"')}
  </div></div></section>`;
  window.scrollTo(0,0);
 }
@@ -536,8 +538,8 @@ function route(){
     dictionary.detail(lessonIndex);
     pageTitle=wordList[lessonIndex].e;
   }else if(validLesson){
-    startLesson(lessonIndex,location.hash==='#lesson/2/8/cinema');
-    if(!$('stage'))lessonMusic.start();
+    startLesson(lessonIndex,lessonIndex===lessons.length-1&&!!finales[unitNo]&&location.hash.split('/')[3]===finales[unitNo].route);
+    if(!$('stage'))lessonMusic.start(learn?.project?'studio':'lesson');
     pageTitle=current().ar;
   }else if(id==='collection'&&routeUnit?.available&&['favorites','mastered'].includes(section)){
     pageTitle=dictionary.catalog(section==='favorites'?1:2)+' · '+routeUnit.label;
@@ -578,7 +580,9 @@ app.addEventListener('click',event=>{
  case 'activityHelp':activityHelp.request();break;
  case 'rule':chooseRule(i,btn);break;
  case 'makePoster':showPoster();break;
- case 'editPoster':showStep();break;
+ case 'editPoster':lessonMusic.start('studio');showStep();break;
+ case 'themePoster':setPosterStyle('paper',i);break;
+ case 'stampPoster':setPosterStyle('stamp',i);break;
  case 'hear':case 'hearSlow':speak(clue,btn,cmd==='hearSlow');break;
  case 'showClue':if(!$('clueText').textContent){$('clueText').textContent=clue;reading?.reveal()}break;
  case 'picture':activityHelp.clear();selectPicture(i,btn);break;
@@ -590,7 +594,10 @@ app.addEventListener('click',event=>{
    if(learn||correct||errorsThisStep<3)return;
    progress(step+1);
  }else if(!learn&&!correct)return;
- if(learn?.project&&data.poster?.length!==5)return;
+ if(learn?.project){
+   if(data.poster?.length!==5||!$('exhibit'))return;
+   lessonMusic.start();
+ }
  if(learn)progress(step+1);
  if(exam){step++;if(step===exam.questions.length)finishTest();else showStep();break}
  if(++step>=(review?review.length:totalSteps()))finish();else showStep();break;

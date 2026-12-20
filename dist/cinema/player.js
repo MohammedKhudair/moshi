@@ -15,13 +15,13 @@ const cinema=(()=>{
  const rewind=glyph('M3 3v6h6M3 9a9 9 0 1 1 1 9');
  const pauseIcon=glyph('M8 5v14M16 5v14');
  const stamp=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
- let running=null,translated=false,silent=false;
+ let running=null,translated=true,silent=false;
  const applies=()=>unitNo===2&&li===7&&!review&&!exam;
  function close(){
   running?.destroy();
   running=null;
  }
- function reset(){close();translated=false;silent=false}
+ function reset(){close();translated=true;silent=false}
  function show(){
   const index=starts.findLastIndex(offset=>step>=offset);
   close();
@@ -54,7 +54,7 @@ const cinema=(()=>{
     </div>
     <div class="captions">
      <div id="sentence" lang="en" dir="ltr"></div>
-     <div id="filmAr" hidden></div>
+     <div id="filmAr"></div>
      <div class="captionOptions">
       <button id="showAr"></button>
       <span id="wordHint">اضغط على كلمة لتتعلّمها</span>

@@ -45,9 +45,12 @@ for(let i=0;i<4;i++){
  assert(lessonMusic.muted())
  $('musicToggle').click()
  assert(!lessonMusic.muted())
+ assert(!$('filmAr').hidden)
+ assert.equal($('showAr').textContent,'إخفاء الترجمة')
  $('showAr').click()
- assert(!$('filmAr').hidden);
+ assert($('filmAr').hidden)
  $('showAr').click()
+ assert(!$('filmAr').hidden)
  $('readAlone').click();assert(v.muted)
  $('readAlone').click();assert(!v.muted)
  v.onplaying()

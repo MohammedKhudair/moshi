@@ -26,8 +26,7 @@ const explanation=(()=>{
      '<span id="tutorTime"></span></div></div></div>'+
    '<div class="tutorRead"><div id="tutorCaption" dir="auto"></div><div id="tutorHint" dir="auto" role="status"></div></div>'+
    '<div id="tutorTask" role="group" aria-labelledby="tutorCaption" hidden></div>'+
-   '<div class="tutorBottom"><button id="tutorSkip" class="soft">تخطَّ الشرح وابدأ الدرس '+skip+'</button>'+
-    '<a dir="rtl" href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">الصوت العربي · elevenlabs.io</a></div>'+
+   '<div class="tutorBottom"><button id="tutorSkip" class="soft">تخطَّ الشرح وابدأ الدرس '+skip+'</button></div>'+
    '</div></section>';
  }
  function open(lesson){

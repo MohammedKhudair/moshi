@@ -35,9 +35,18 @@ go('#unit/2/lessons')
 assert.equal(app.querySelectorAll('.filmTicket').length,1);
 go('#lesson/2/8');
 assert($('stage'))
+function checkNavigation(){
+ const movie=app.querySelector('.movie');
+ const nav=movie.lastElementChild;
+ assert(nav.classList.contains('movieNav'));
+ assert(nav.contains($('filmPrev'))&&nav.contains($('filmNext')));
+ assert(!app.querySelector('.movieBody').contains(nav));
+ assert(app.querySelector('.movieProjection').contains($('movieTime')));
+}
 const checkPlay=()=>media.filter(a=>!a.paused).length
 let words=0
 for(let i=0;i<4;i++){
+ checkNavigation();
  let v=media.at(-1)
  assert.equal(checkPlay(),1)
  assert.equal(v.src,'cinema/act'+(i+1)+'.mp3')
@@ -94,10 +103,17 @@ const cmd=name=>app.querySelector('[data-do="'+name+'"]');
 assert(!$('filmAr').hidden)
 $('showAr').click()
 for(let i=0;i<2;i++){
-  const v=media.at(-1)
-  assert.equal(v.src,'cinema/school'+(i+1)+'.mp3')
+  checkNavigation();
+  assert.equal(media.at(-1).src,'cinema/school'+(i+1)+'.mp3')
   assert($('filmAr').hidden)
-  if(i===1)$('showAr').click()
+  if(i===1){
+   assert.equal($('filmNext').textContent,'صمّم ملصقك');
+   $('filmPrev').click();assert.equal(step,0);
+   $('filmNext').click();assert.equal(step,1);
+   checkNavigation();
+   $('showAr').click()
+  }
+  const v=media.at(-1)
   v.onplaying()
   for(const line of schoolScenes[i].lines){
     assert.equal(line.times.length,line.en.split(' ').length*2)

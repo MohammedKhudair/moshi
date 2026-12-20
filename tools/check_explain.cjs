@@ -94,6 +94,8 @@ run(`
  assert.equal(v.playbackRate,.84);
  assert(!v.paused);
  assert.equal($('tutorWords').lang,'ar');
+ assert(!app.querySelector('.tutorBottom a'));
+ assert(document.querySelector('footer a[href="https://elevenlabs.io/"]'));
  assert.equal(app.querySelectorAll('[data-scene]').length,4);
  assert.equal($('tutorTask').hidden,true);
 `);

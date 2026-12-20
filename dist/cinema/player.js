@@ -44,14 +44,16 @@ const cinema=(()=>{
     <div class="movieTitle"><h1>${en(spec.title)}</h1>
      <span>${sceneLabel} · ${scene.title}</span>
     </div>
-    <div class="movieScreen">
-     <div id="stage"></div>
-     <div class="transport" dir="ltr">
-      <button id="playScene" aria-label="تشغيل المشهد">${icon('play',20)}</button>
-      <button id="replayScene" aria-label="إعادة المشهد" title="إعادة المشهد">${rewind}</button>
-      <input type="range" id="movieTime" min="0" max="${scene.ms}" step="1" value="0" aria-label="توقيت المشهد">
-      <b id="movieClock"></b>
-      <button id="readAlone" dir="rtl"></button>
+    <div class="movieProjection">
+     <div class="movieScreen">
+      <div id="stage"></div>
+      <div class="transport" dir="ltr">
+       <button id="playScene" aria-label="تشغيل المشهد">${icon('play',20)}</button>
+       <button id="replayScene" aria-label="إعادة المشهد" title="إعادة المشهد">${rewind}</button>
+       <input type="range" id="movieTime" min="0" max="${scene.ms}" step="1" value="0" aria-label="توقيت المشهد">
+       <b id="movieClock"></b>
+       <button id="readAlone" dir="rtl"></button>
+      </div>
      </div>
     </div>
     <div class="captions">
@@ -63,11 +65,11 @@ const cinema=(()=>{
      </div>
      <p id="filmMoral" hidden>${spec.moral||''}</p>
     </div>
-    <div class="movieNav">
+   </div>
+   <div class="movieNav" role="group" aria-label="التنقّل بين المشاهد">
      <button class="plain" id="filmPrev" ${index?'':'disabled'}>${glyph('M9 5l7 7-7 7')} السابق</button>
      <span class="reels" aria-label="${sceneLabel}">${Array.from({length:phases},(_,i)=>'<i class="'+(i===index?'here':i<index?'seen':'')+'"></i>').join('')}</span>
      <button class="primary" id="filmNext">${last?(projectAt?'صمّم ملصقك':'ابدأ التمارين'):'التالي '+glyph('M15 5l-7 7 7 7')}</button>
-    </div>
    </div>
   </section>`;
   const draw=spec.stage.mount($('stage'),index);

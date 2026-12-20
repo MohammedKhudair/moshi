@@ -1,4 +1,4 @@
-"""Build four original US voice tracks and word cues. Run from repo root with a
+"""Build the story tracks or pass --school for the studio. Run from repo root with a
 model directory argument (Kokoro 82M ONNX, vocab, voice bins, English wav2vec2
 CTC align.onnx), piper-tts, numpy, onnxruntime, and ffmpeg. No runtime API."""
 from pathlib import Path
@@ -35,6 +35,20 @@ parts=[
  ('lion','“Thank you!”','«شكرًا لك!»'),
  ('story','said the lion.','قال الأسد.'),
  ('lion','“You’re smaller than me, but you’re a good friend.”','«أنت أصغر منّي، لكنّك صديق جيّد».')])]
+school='--school' in sys.argv
+if school:
+ parts=[
+  ('اكتشف المدرسة',[
+   ('story','Welcome to our school!','أهلًا بك في مدرستنا!'),
+   ('story','We walk to class.','نمشي إلى الصفّ.'),
+   ('story','We help our friends.','نساعد أصدقاءنا.'),
+   ('story','Make a poster about rules in your school.','اصنع ملصقًا عن قواعد مدرستك.')]),
+  ('تعلّم القواعد',[
+   ('story','Do not drop litter.','لا ترمِ النفايات.'),
+   ('story','Do not be late.','لا تتأخّر.'),
+   ('story','Do wear your uniform.','ارتدِ زيّك المدرسي.'),
+   ('story','Do help pupils.','ساعد التلاميذ.'),
+   ('story','Do not push.','لا تدفع الآخرين.')])]
 opt=ort.SessionOptions()
 opt.intra_op_num_threads=2
 def model(file):
@@ -52,6 +66,9 @@ def synth(role,text):
  for b,c in [('ʲ',''),('oʊ','O'),('aɪ','I'),('aʊ','W'),('eɪ','A'),('ɔɪ','Y'),('tʃ','ʧ'),('dʒ','ʤ'),('ɚ','əɹ'),('ɜːɹ','ɜɹ'),('ɜː','ɜɹ'),('ɐ','ə'),('ɾ','T'),('ʔ','t'),('ː',''),('ɪə','iə')]:
   a=a.replace(b,c)
  ids=[v[c] for c in re.sub(r'(\S)\u0329',r'ᵊ\1',a) if c in v]
+ if school and text in ('We walk to class.','Make a poster about rules in your school.','Do help pupils.'):
+  role='clear'
+  styles[role]=voice('heart')
  audio=tts.run(None,{'input_ids':np.array([[0,*ids,0]],np.int64),'style':(voice('af_bella') if 'one day.' in text else styles[role])[[len(ids)]],'speed':np.array([.78 if 'one day.' in text else .87 if role=='mouse' else .80],np.float32)})[0].flatten()
  active=np.where(abs(audio)>.006)[0]
  audio=audio[max(0,active[0]-2400):active[-1]+4200]
@@ -106,15 +123,15 @@ for i,(name,lines) in enumerate(parts):
   ms=round(len(track)/24)
   times=[ms+t for t in align(x,text)]
   cues.append(dict(role=role,en=text,ar=ar,start=ms,times=times))
-  track=np.concatenate([track,x,np.zeros(14000 if len(text)>15 else 8000,np.float32)])
+  track=np.concatenate([track,x,np.zeros(39000 if school else 14000 if len(text)>15 else 8000,np.float32)])
  track=np.pad(track,(0,19500))
  scenes.append(dict(title=name,lines=cues,ms=round(len(track)/24)))
- subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar','24000','-ac','1','-i','pipe:0','-b:a','96k',str(out/f'act{i+1}.mp3')],input=track.astype('float32').tobytes(),check=True)
-(out/'scenes.js').write_text('const lionScenes = '+json.dumps(scenes,ensure_ascii=False,indent=2)+';\n')
+ subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar','24000','-ac','1','-i','pipe:0','-b:a','96k',str(out/(('school' if school else 'act')+str(i+1)+'.mp3'))],input=track.astype('float32').tobytes(),check=True)
+(out/('school-scenes.js' if school else 'scenes.js')).write_text(('const schoolScenes = ' if school else 'const lionScenes = ')+ json.dumps(scenes,ensure_ascii=False,indent=2)+';\n')
 # Standalone pronunciation for tap-to-learn. Reuse the dictionary when possible.
 speech=json.loads(Path('dist/speech.js').read_text().splitlines()[0].split('=',1)[1].strip().rstrip(';'))
 for word in sorted(set(re.findall('[a-z’]+',' '.join(t.lower() for _,lines in parts for _,t,_ in lines)))):
- if word in speech: continue
+ if word in speech or (school and (out/(word+".mp3")).exists()): continue
  # A carrier phrase prevents unstable short utterances. Cut at the aligned onset.
  text='Listen carefully. '+('I' if word=='i' else word)+'.'
  x=synth('story',text)

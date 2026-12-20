@@ -1,0 +1,124 @@
+/* The lesson stage is independent of the normal study card and its saved step. */
+#tutor{
+ --paper:#fff;--indigo:#5235bd;--line:#d6d3f5;--wash:#eeebff;--ink2:#494579;
+ min-height:100vh;min-height:100dvh;color:var(--ink);display:flex;flex-direction:column;
+ background:radial-gradient(ellipse at left top,#d2f6ff,transparent 60%),
+ radial-gradient(ellipse at right bottom,#e6deff,transparent 60%),#f8f9ff;
+}
+.dark #tutor{
+ --paper:#242b4d;--indigo:#d2c4ff;--line:#494e78;--wash:#37375f;--ink2:#dfdcff;
+ background:radial-gradient(ellipse at top left,#163f56,transparent 60%),
+ radial-gradient(ellipse at bottom right,#302959,transparent 60%),#14182f;
+}
+.tutorTop,.tutorParts,.tutorParts button,.tutorBar,.tutorBar button,.tutorAnswers,.tutorBottom{
+ display:flex;align-items:center;justify-content:center
+}
+.tutorTop{
+ width:min(96%,1150px);margin:0 auto;gap:14px;
+ padding:max(12px,env(safe-area-inset-top)) 6px 8px
+}
+.tutorTop h1{font-size:clamp(1rem,2.25vw,1.55rem);color:var(--ink);margin-inline-end:auto}
+.tutorBody{
+ width:min(95%,960px);width:min(95%,1020px,max(600px,(100dvh - 316px)*2.14));margin:auto;text-align:center;
+ padding:6px 0 max(14px,env(safe-area-inset-bottom))
+}
+.tutorParts{gap:5px;margin:0 auto 13px;width:min(100%,700px)}
+.tutorParts button{
+ flex:1;min-height:41px;gap:7px;border-radius:16px;color:var(--ink2);font-weight:750;
+ font-size:clamp(.85rem,1.6vw,1rem);line-height:1.5;white-space:nowrap
+}
+.tutorParts b{
+ display:grid;place-items:center;width:25px;height:25px;background:var(--paper);
+ border:1px solid var(--line);border-radius:50%;color:var(--indigo)
+}
+.tutorParts button[aria-current=step]{
+ color:var(--indigo);background:var(--paper);box-shadow:0 2px 0 var(--line)
+}
+.tutorParts [aria-current=step] b{background:#6841e6;color:white;border:0}
+.tutorFilm{border-radius:3.7% 3.7% 21px 21px / 7% 7% 21px 21px;background:#1e2340;box-shadow:0 6px 0 #27205819,0 15px 32px #21145414}
+.tutorBoard{position:relative;container-type:inline-size}
+.tutorScene{width:100%;height:auto;display:block;aspect-ratio:960 / 446}
+#tutorWords{
+ position:absolute;left:32%;width:63%;height:27%;bottom:10.5%;display:flex;
+ justify-content:center;align-items:center;white-space:pre;color:white;font-weight:900;
+ font-size:5.7vw;font-size:5.7cqw;line-height:1.28;letter-spacing:.005em;
+}
+#tutorWords[lang=ar]{font-size:4.6cqw}
+#tutorWords.phrase{font-size:3.65vw;font-size:3.65cqw;letter-spacing:0}
+#tutorWords em,#tutorWords strong{color:#ffe378;font-style:normal;font-weight:950}
+#tutorWords strong{color:#92ffeb}
+.tutorGold,.tutorChip{display:inline-block;padding:0 .18em;border-radius:.24em;color:#162841;background:#ffe373}
+#tutorWords.phrase .tutorGold{padding:0;box-shadow:0 0 0 .09em #ffe373}
+.tutorChip{margin:0 .04em;background:#9dffed;box-shadow:0 .075em 0 #31ac9b}
+.tutorBar{gap:12px;padding:6px 15px 8px;color:#fff}
+.tutorBar button{width:39px;height:39px;border-radius:50%;flex:none}
+#tutorPlay{color:#262348;background:#ffe277}
+#tutorPlay:disabled{opacity:.45}
+#tutorSeek{
+ min-width:0;flex:1;margin:0;height:34px;cursor:pointer;accent-color:#ffe277;
+ direction:ltr;background:none;border:0;padding:0
+}
+#tutorTime{font-weight:800;font-size:.94rem;font-variant-numeric:tabular-nums}
+.tutorRead{margin:16px auto 0;font-size:clamp(1.2rem,2.55vw,1.7rem);font-weight:750;line-height:1.75;text-wrap:balance}
+#tutorCaption span{border-radius:.32em;padding:.03em .07em}
+#tutorCaption[lang=en]{font-size:1.13em;font-weight:900;line-height:1.55}
+#tutorCaption span.lit{background:#ffdf71;color:#292346;box-shadow:0 0 0 2px #ffdf71}
+#tutorHint{font-size:clamp(1rem,2vw,1.21rem);min-height:1.8em;color:var(--ink2);font-weight:650}
+#tutorTask{margin:0 auto 18px;font-weight:900;font-size:clamp(1.2rem,2.8vw,1.55rem)}
+#tutorTask b{color:var(--purple)}
+.tutorAnswers{gap:10px;margin-top:12px}
+.tutorAnswers button{
+ flex:1;max-width:164px;min-height:48px;background:var(--paper);border-radius:17px;
+ color:var(--ink);font-weight:900;font-size:1.17rem;border:2px solid var(--line);box-shadow:0 4px var(--line)
+}
+.tutorAnswers .mistake{background:#fff2dc;border-color:#ffbe79;color:#984211;box-shadow:0 4px #ffbe79}
+.tutorBottom{position:relative;gap:12px;flex-wrap:wrap;margin-top:9px}
+#tutorSkip{font-weight:800;gap:8px;min-height:45px;padding:8px 20px}
+#tutorSkip.soft{background:var(--paper);color:var(--indigo);border:1px solid var(--line);box-shadow:0 3px var(--line)}
+.tutorBottom a{position:absolute;left:0;font-size:.72rem;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){
+ .tutorParts button:hover{background:var(--paper)}
+ .tutorAnswers button:hover,#tutorSkip.soft:hover{border-color:var(--purple)}
+ .tutorBar button:hover{background:#ffffff26}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tutorChip,.tutorGold{animation:chalkIn .2s ease-out}
+ @keyframes chalkIn{from{transform:translateY(-.2em) scale(.84)}to{transform:none}}
+}
+@media(max-width:775px),(max-height:685px){
+ .tutorBottom{flex-direction:column}
+ .tutorBottom a{position:static}
+}
+@media(max-width:600px){
+ .tutorTop{gap:8px;flex-wrap:wrap}
+ .tutorTop .focusTools{gap:6px}
+ .tutorParts{gap:3px}
+ .tutorParts button{flex-direction:column;gap:3px;padding:6px 2px;font-size:clamp(.72rem,3.3vw,.91rem);border-radius:13px}
+ .tutorParts b{width:22px;height:22px}
+ .tutorRead{min-height:105px;display:flex;flex-direction:column;justify-content:center;margin-top:12px}
+ .tutorBar{gap:5px;padding:5px 9px 7px}
+ #tutorTime{font-size:.77rem}
+ #tutorCaption[lang=en]{font-size:1.04em}
+ .tutorAnswers button{font-size:1.05rem}
+ .tutorFilm{border-radius:4% 4% 17px 17px / 7% 7% 17px 17px}
+ .tutorBody{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+}
+@media(max-width:400px){
+ .tutorTop .iconBtn{width:34px;height:34px}
+ .tutorTop h1{font-size:.87rem}
+ .tutorTop .musicToggle{font-size:.75rem;padding-inline:7px;min-height:35px}
+}
+@media(max-height:620px) and (min-width:630px){
+ .tutorBody{width:min(98%,970px);display:grid;direction:ltr;grid-template-columns:59% 1fr;column-gap:12px;align-items:center}
+ .tutorBody>div{direction:rtl;min-width:0}
+ .tutorFilm{grid-row:1/5;grid-column:1}
+ .tutorParts,.tutorRead,#tutorTask,.tutorBottom{grid-column:2}
+ .tutorParts{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:2px}
+ .tutorParts button{min-height:31px;font-size:.78rem}
+ .tutorRead{font-size:1.05rem;margin:5px auto}
+ .tutorBottom{margin:2px 0;gap:7px}
+ .tutorTop{padding-block:5px}
+ .tutorAnswers{gap:5px;margin-top:5px}
+ .tutorAnswers button{min-height:40px;font-size:.98rem}
+ #tutorTask{font-size:1rem;margin-bottom:12px}
+}

@@ -5,6 +5,7 @@ const lessonMusic=(()=>{
     game:['dash','orbit','summit','safari','comet','bounce'],
     dictionary:['pages'],
     studio:['pages'],
+    explain:['pages'],
     exam:['trail','stars','lagoon','clues']
   };
   const last={};
@@ -25,9 +26,16 @@ const lessonMusic=(()=>{
   function adjust(){
     if(!session?.bus)return;
     const gain=session.bus.gain;
-    const level=muted||document.hidden?0:quiet ? .025 : ['dictionary','studio'].includes(session.mode) ? .22 : .34 * 10**(3/20);
+    const level=muted||document.hidden||session.held ? 0 :
+      session.mode==='explain' ? .067 : quiet ? .025 :
+      ['dictionary','studio'].includes(session.mode) ? .22 : .34 * 10**(3/20);
     // Bring the music down immediately for consonants, and back gently between phrases.
     gain.setTargetAtTime(level,toneCtx.currentTime,level===0 ? .01 : quiet ? .012 : .28);
+  }
+  function hold(value){
+    if(!session||session.held===value)return;
+    session.held=value;
+    adjust();
   }
   function duck(value){
     if(value===quiet)return;
@@ -82,7 +90,7 @@ const lessonMusic=(()=>{
     stopMusic();
     const choices=playlists[mode].filter(track=>playlists[mode].length===1||track!==last[mode]);
     last[mode]=choices[Math.floor(Math.random()*choices.length)];
-    session={track:last[mode],mode};
+    session={track:last[mode],mode,held:mode==='explain'};
     play(session);
   }
   function toggle(cinemaMode=false){
@@ -105,5 +113,5 @@ const lessonMusic=(()=>{
   addEventListener('pageshow',event=>{
     if(event.persisted&&restoreMode&&!session)start(restoreMode);
   });
-  return {start,stop:stopMusic,button,toggle,duck,muted:()=>muted};
+  return {start,stop:stopMusic,button,toggle,duck,hold,muted:()=>muted};
 })();

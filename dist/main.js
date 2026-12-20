@@ -330,10 +330,13 @@ const current=()=>lessons[li];
 const totalSteps=()=>current().learn.length+current().quiz.length;
 const quizId=()=>review?review[step]:li+':'+(step-current().learn.length);
 function startLesson(index,replayStory=false){
- profile.resume=unitNo;li=index;data.last=li;step=replayStory||data.pos[li]===totalSteps()?0:data.pos[li];persist();showStep();
+ profile.resume=unitNo;li=index;data.last=li;step=replayStory||data.pos[li]===totalSteps()?0:data.pos[li];persist();
+ if(unitNo===1&&li===4){explanation.open();return}
+ showStep();
 }
 let errorsThisStep=0;
 function showStep(){
+ explanation.close();
  errorsThisStep=0;
  stop();now=180;correct=false;wrong=false;orderedReset();
  if(exam){const [i,j]=exam.questions[step];li=i;learn=null;quiz=current().quiz[j]}
@@ -509,6 +512,7 @@ function flip(btn,j){
  }
 }
 function route(){
+  explanation.close();
   cinema.reset();
   dictionary.remember();
   lessonMusic.stop();
@@ -539,7 +543,7 @@ function route(){
     pageTitle=wordList[lessonIndex].e;
   }else if(validLesson){
     startLesson(lessonIndex,lessonIndex===lessons.length-1&&!!finales[unitNo]&&location.hash.split('/')[3]===finales[unitNo].route);
-    if(!$('stage'))lessonMusic.start(learn?.project?'studio':'lesson');
+    if(!$('stage')&&!$('tutor'))lessonMusic.start(learn?.project?'studio':'lesson');
     pageTitle=current().ar;
   }else if(id==='collection'&&routeUnit?.available&&['favorites','mastered'].includes(section)){
     pageTitle=dictionary.catalog(section==='favorites'?1:2)+' · '+routeUnit.label;

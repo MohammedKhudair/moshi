@@ -26,6 +26,12 @@ colors = [n for n in cat[0] if n.get('id') in ('fur', 'gold', 'white')]
 colors.extend(n for n in lion[0] if n.get('id') == 'mane')
 parts = dict(colors=pack(colors), head=pack(cat[1:]), giraffe=pack(pair[4][0]),
              bee=pack(pair[4][1]), lion=pack(lion[7]), mouse=pack(mouse[7]))
+for pupil in ('Lina', 'Karim', 'Yousif', 'Nadia'):
+    portrait = art('lesson-' + pupil)
+    if pupil == 'Lina':
+        colors.extend(n for n in portrait[0] if n.get('id') in ('red','blue','teal','navy','skin'))
+        parts['colors'] = pack(colors)
+    parts[pupil] = pack(portrait[4])
 out = '// Generated from the lesson illustrations by tools/teacher_art.py\n'
 out += 'const teacherArt=' + json.dumps(parts, indent=2) + ';\n'
 (base / 'explain' / 'characters.js').write_text(out)

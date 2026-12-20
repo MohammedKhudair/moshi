@@ -27,7 +27,7 @@ const lessonMusic=(()=>{
     if(!session?.bus)return;
     const gain=session.bus.gain;
     const level=muted||document.hidden||session.held ? 0 :
-      session.mode==='explain' ? .067 : quiet ? .025 :
+      session.mode==='explain' ? .067 * 10**(6/20) : quiet ? .025 :
       ['dictionary','studio'].includes(session.mode) ? .22 : .34 * 10**(3/20);
     // Bring the music down immediately for consonants, and back gently between phrases.
     gain.setTargetAtTime(level,toneCtx.currentTime,level===0 ? .01 : quiet ? .012 : .28);

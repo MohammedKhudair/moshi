@@ -59,12 +59,59 @@ const teacherBoard=(()=>{
     layer('bracket',path('M386 68V48H844V68M669 215V196H842V215','none',honey,4)+
      path('M691 235H824M702 225L690 235L702 245M811 225L825 235L811 245','none',mint,4)));
  }
- function svg(){
+ // A speaking portrait, a birthday cake and a running shoe share the chalk space.
+ function classArt(){
+  const label=(x,y,size,text,color=cream)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="Nunito,sans-serif" font-size="'+size+'" direction="ltr" text-anchor="middle" font-weight="900">'+text+'</text>';
+  const speech=(text)=>path('M-66 -39H60Q88 -39 88 -14V14Q88 39 60 39H-37L-83 61L-71 38Q-90 35 -90 15V-16Q-90 -39 -66 -39',cream,'#116064',4)+label(0,14,41,text,blue);
+  const face=layer('faceL',teacherArt.Lina)+layer('faceK',teacherArt.Karim);
+  const portrait=circle(513,163,109,'#8be6d7',cream,6)+
+   '<clipPath id="portraitCut">'+circle(513,163,106,'white')+'</clipPath>'+
+   '<g clip-path="url(#portraitCut)">'+layer('pupil',face)+'</g>';
+  const names=layer('tagL',label(0,9,28,'Lina',blue))+layer('tagK',label(0,9,28,'Karim',blue));
+  const classPhoto=box(381,69,477,201,20,cream)+box(389,77,461,164,14,'#8de3eb')+
+   '<clipPath id="photoCut">'+box(389,77,461,164,14,'white')+'</clipPath>'+
+   '<g clip-path="url(#photoCut)">'+circle(450,123,30,'#ffe98a')+
+   path('M391 184Q493 108 670 179Q733 200 855 127V243H389Z','#95e88a')+
+   ['Yousif','Karim','Nadia','Lina'].map((name,i)=>layer('child'+i,teacherArt[name])).join('')+'</g>'+
+   at(422,73,box(-47,-13,94,26,3,honey),-19)+at(821,72,box(-47,-13,94,26,3,'#ff908a'),18)+
+   star(376,125,1.1)+star(864,221,.9);
+  const cake=oval(0,57,91,13,'#82dedd')+box(-73,-7,146,63,12,'#ff9695','#963f53',4)+
+   box(-71,26,142,12,4,'#ffecb1')+
+   path('M-74 6Q-82 -25 -54 -25H54Q80 -25 74 5Q64 22 51 7Q35 -5 28 10Q13 22 1 6Q-16 -8 -27 10Q-41 21 -51 8Q-58 -2 -74 6Z','#fff4db','#963f53',4)+
+   layer('number8',label(0,-29,77,'8',honey))+layer('number9',label(0,-29,77,'9',honey))+
+   star(-50,-54,1,'#ffbfa2')+star(49,-72,.8);
+  const heart=path('M0 69C-21 51 -96 3 -68 -42Q-40 -80 0 -38Q41 -80 68 -42C98 3 23 51 0 69Z','#ff4759','#fff7d9',6)+
+   path('M-53 -25Q-46 -42 -29 -37','none','#ffabb7',9);
+  const shoe=path('M-99 2H-71M-92 26H-79M-122 46H-82','none','#8cf8ea',6)+
+   path('M-65 36L-63 -18Q-64 -29 -53 -28Q-27 -1 -16 -38Q-11 -49 0 -40L42 -8Q85 -4 85 34Z','#ff715c',blue,5)+
+   path('M-62 0L-25 7L-8 29H-63Z','#ffbd55')+
+   box(-69,24,158,21,8,cream,blue,5)+path('M2 -30L-10 -16M18 -20L5 -6M34 -10L22 4','none',cream,7)+
+   star(-38,-52,.86)+star(59,-35,1.15);
+  return layer('photo',classPhoto)+layer('profile',portrait+at(513,255,box(-67,-19,134,40,17,honey)+names))+
+   layer('object',layer('hi',speech('Hi!'))+layer('hello',speech('Hello!'))+
+    layer('cake',cake)+layer('heart',heart)+layer('shoe',shoe)+layer('quiz',speech('?')));
+ }
+ function moveClass({who,item},set,show,wave){
+  show('photo',!who);show('profile',!!who);show('object',!!who);
+  if(!who){
+   for(let i=0;i<4;i++)set('child'+i,pos(450+i*114,146+i*7+wave(i+3)*4,(i%2?-5:6)+wave(3)*2,.94));
+   return;
+  }
+  for(const id of ['L','K']){
+   show('face'+id,who===id);show('tag'+id,who===id);
+  }
+  set('pupil',pos(513,145+wave(3)*3,3*wave(2),1.42));
+  for(const id of ['hi','hello','cake','heart','shoe','quiz'])show(id,item===id);
+  show('number8',who==='L');show('number9',who==='K');
+  const running=item==='shoe';
+  set('object',pos(745+(running?wave(5)*12:0),169+wave(running?8:3)*6,running?-18+wave(8)*9:wave(2)*4,item==='heart'?1+wave(7)*.05:1));
+ }
+ function svg(isClass){
   return '<svg class="tutorScene" viewBox="0 0 960 446" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+
-   classroom()+animals()+stationery()+layer('shine',star(496,73,.75)+star(633,110,1.1)+star(655,82,.62,'#8bf9ff'))+
+   classroom()+(isClass?classArt():animals()+stationery()+layer('shine',star(496,73,.75)+star(633,110,1.1)+star(655,82,.62,'#8bf9ff')))+
    teacher()+'</svg>';
  }
- function animate(t,part,amplitude,guide,reduced){
+ function animate(t,part,amplitude,guide,reduced,portrait){
   const set=(name,x)=>$('chalk-'+name).setAttribute('transform',x);
   const show=(name,on)=>$('chalk-'+name).setAttribute('display',on?'inline':'none');
   const wave=(hz)=>reduced?0:Math.sin(t*hz);
@@ -75,6 +122,7 @@ const teacherBoard=(()=>{
   set('head',pos(0,wave(3.6)*3,wave(2.4)*1.6));
   set('arm','rotate('+((reduced?0:guide?-8:12)+3*wave(3))+' 68 -5)');
   set('paw',pos(0,-Math.max(0,wave(3))*3));
+  if(portrait){moveClass(portrait,set,show,wave);return}
   show('animals',part!==3);show('height',part<2);show('size',part===2);show('tools',part===3);
   show('guide',guide);show('shine',guide&&part!==3);
   if(part<2){

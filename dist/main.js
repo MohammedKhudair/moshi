@@ -331,7 +331,8 @@ const totalSteps=()=>current().learn.length+current().quiz.length;
 const quizId=()=>review?review[step]:li+':'+(step-current().learn.length);
 function startLesson(index,replayStory=false){
  profile.resume=unitNo;li=index;data.last=li;step=replayStory||data.pos[li]===totalSteps()?0:data.pos[li];persist();
- if(unitNo===1&&li===4){explanation.open();return}
+ const intro=tutorLessons[unitNo+'/'+(li+1)];
+ if(intro){explanation.open(intro);return}
  showStep();
 }
 let errorsThisStep=0;

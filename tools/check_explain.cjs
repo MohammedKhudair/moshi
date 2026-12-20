@@ -68,11 +68,11 @@ run(`
 `);
 setImmediate(()=>{
  assert.equal(loads.at(-1),'music/pages.mp3');
- assert.equal(audioEvents.at(-1),.067);
+ assert.equal(audioEvents.at(-1),.067 * 10**(6/20));
  run("$('tutorPlay').click()");
  assert.equal(audioEvents.at(-1),0);
  run("$('tutorPlay').click()");
- assert.equal(audioEvents.at(-1),.067);
+ assert.equal(audioEvents.at(-1),.067 * 10**(6/20));
  run(`
   $('musicToggle').click();
   assert(lessonMusic.muted());
@@ -143,6 +143,77 @@ setImmediate(()=>{
   assert($('tutorHint').textContent.includes('تعذّر'));
   $('tutorSkip').click();
   assert($('studyContent'));
+  go('#lesson/1/1');
+  const f=media.at(-1);
+  const setTime=t=>{f.currentTime=t;f.ontimeupdate()};
+  assert.equal(f.src,'explain/friends.mp3');
+  const oldProgress=JSON.stringify(data);
+  for(const spec of Object.values(tutorLessons)){
+   assert(spec.questions.length<=3);
+   assert(spec.questions.every((q,i)=>q.choices.includes(q.answer)&&q.at>(spec.questions[i-1]?.at||0)&&q.at<spec.track.duration));
+  }
+  const introSpec=tutorLessons['1/1'];
+  assert.equal(introSpec.questions.length,2);
+  assert.equal(app.querySelectorAll('[data-scene]').length,4);
+  assert.equal($('chalk-photo').getAttribute('display'),'inline');
+  let solvedCount=0,words=0;
+  function solve(i){
+   const q=introSpec.questions[i];
+   setTime(q.at+.18);
+   assert.equal(f.currentTime,q.at);
+   assert(f.paused&&!$('tutorTask').hidden);
+   assert.equal($('tutorWords').textContent,q.phrase);
+   assert.equal($('chalk-quiz').getAttribute('display'),'inline');
+   assert.equal(app.querySelector('.tutorCount').textContent,(i+1)+' من 2');
+   const answers=Array.from(app.querySelectorAll('#tutorTask button'));
+   assert.equal(answers.length,3);
+   for(const b of answers.filter(b=>b.dataset.word!==q.answer)){
+    b.click();
+    assert(f.paused);
+    assert(b.classList.contains('mistake'));
+    assert($('tutorHint').textContent);
+   }
+   $('tutorSeek').value=79;
+   $('tutorSeek').oninput();
+   assert.equal(f.currentTime,q.at);
+   assert(f.paused);
+   answers.find(b=>b.dataset.word===q.answer).click();
+   assert(!f.paused);
+   assert($('tutorTask').hidden);
+   assert.equal($('tutorWords').textContent,q.phrase.replace('____',q.answer));
+   assert.equal($('tutorWords').querySelector('.tutorGold').textContent,q.answer);
+   assert.equal($('chalk-'+(i===0?'cake':'shoe')).getAttribute('display'),'inline');
+   solvedCount++;
+  }
+  for(const row of friendsTrack.lines){
+   if(row.words[0][1]>introSpec.questions[solvedCount]?.at)solve(solvedCount);
+   for(const [text,start,end] of row.words){
+    assert(start<end);
+    assert(!text.startsWith('['));
+    setTime((start+end)/2);
+    const lit=app.querySelectorAll('#tutorCaption .lit');
+    assert.equal(lit.length,1);
+    assert.equal(lit[0].textContent,text);
+    if(introSpec.meanings[row.key]){
+     assert.equal($('tutorWords').querySelector('.tutorGold').textContent,text);
+     assert.equal($('tutorHint').textContent,introSpec.meanings[row.key]);
+    }
+    words++;
+   }
+  }
+  assert.equal(solvedCount,2);
+  f.paused=true;f.onended();
+  assert.equal($('tutorHint').textContent,introSpec.goodbye);
+  assert.equal(JSON.stringify(data),oldProgress);
+  $('tutorReplay').click();
+  assert.equal(f.currentTime,friendsTrack.parts[3]);
+  setTime(78);
+  assert(f.paused);
+  assert.equal(f.currentTime,friendsTrack.gates[0]);
+  $('tutorSkip').click();
+  assert($('studyContent')&&!$('tutor'));
+  assert.equal(li,0);
+  console.log('PASS',words,'words, two independent checkpoints, English highlights, resume and replay.');
   console.log('PASS',n,'words, four scenes, pause, music, replay, quiz, progress, exit and fallback.');
  `);
 });

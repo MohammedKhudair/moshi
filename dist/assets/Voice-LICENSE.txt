@@ -25,3 +25,7 @@ Requires Piper 1.5 or higher.
 
 Generated speech from Piper en_GB-alba-medium, at https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alba/medium .
 Flags from Flagpedia (flagcdn.com).
+
+Unit 3 (audio/963.mp3 through audio/1309.mp3 and cinema/invite1–2.mp3)
+Kokoro-82M, af_heart, US English. Generated locally.
+https://huggingface.co/hexgrad/Kokoro-82M (Apache-2.0)

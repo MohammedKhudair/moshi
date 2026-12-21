@@ -88,6 +88,7 @@ const activityHelp=(()=>{
       if(hint)hint({pulse,option,setClock});
       else pulse($('gameboard').querySelectorAll('.choice')[target]);
     }else if(learn?.project){
+      if(unitNo===3){invitation.help(pulse);return}
       const index=schoolRules.findIndex((_,i)=>!(data.poster||[]).includes(i));
       const rule=app.querySelector('[data-do="rule/'+index+'"]');
       if(rule){chooseRule(index,rule);pulse(rule)}

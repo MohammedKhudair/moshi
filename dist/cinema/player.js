@@ -69,7 +69,7 @@ const cinema=(()=>{
    <div class="movieNav" role="group" aria-label="التنقّل بين المشاهد">
      <button class="plain" id="filmPrev" ${index?'':'disabled'}>${glyph('M9 5l7 7-7 7')} السابق</button>
      <span class="reels" aria-label="${sceneLabel}">${Array.from({length:phases},(_,i)=>'<i class="'+(i===index?'here':i<index?'seen':'')+'"></i>').join('')}</span>
-     <button class="primary" id="filmNext">${last?(projectAt?'صمّم ملصقك':'ابدأ التمارين'):'التالي '+glyph('M15 5l-7 7 7 7')}</button>
+     <button class="primary" id="filmNext">${last?(projectAt?(spec.callToAction||'صمّم ملصقك'):'ابدأ التمارين'):'التالي '+glyph('M15 5l-7 7 7 7')}</button>
    </div>
   </section>`;
   const draw=spec.stage.mount($('stage'),index);

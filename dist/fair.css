@@ -1,0 +1,24 @@
+.inviteDesk{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+.inviteDesk fieldset{border:1px solid var(--border);border-radius:18px;padding:8px;margin:0 0 10px;min-width:0}
+.inviteDesk legend{padding:0 9px;color:var(--ink);font-weight:800}
+.inviteDesk legend img{width:46px;vertical-align:middle}
+.inviteDesk button.soft{padding:8px 12px;font-size:1rem;min-height:44px;margin:3px}
+.inviteDesk button[aria-pressed=true]{background:#613edb;color:white;box-shadow:0 3px #4624b2}
+#inviteProof{position:sticky;top:96px}
+.studio .invitation{--rim:#ff8494;--tint:#fff0ef;background:linear-gradient(160deg,var(--tint),#fffdf3);border:7px solid var(--rim);outline:2px dashed var(--rim);outline-offset:-15px;color:#232356;padding:25px;max-width:465px;width:100%;margin:auto;text-align:center;border-radius:25px;box-shadow:0 7px #28235820;font-family:Nunito,sans-serif}
+.studio .paper1{--rim:#52baed;--tint:#dcf4ff}
+.studio .paper2{--rim:#41cb9f;--tint:#dcfff2}
+.studio .invitation img{width:100%;height:clamp(95px,19vh,180px);object-fit:cover;border-radius:14px}
+.studio .invitation h3{font-size:clamp(1.4rem,3vw,2rem);margin:8px auto 0;color:#512d99}
+.studio .invitation p{color:#343761;font-weight:700;margin:0 auto 14px}
+.studio .invitation div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:12px;margin:7px 0;padding:10px;font-size:clamp(.95rem,1.8vw,1.2rem);text-align:right}
+.studio .invitation strong{color:#6b52ac}
+@media(max-width:790px){.inviteDesk{grid-template-columns:1fr}#inviteProof{position:static}.inviteDesk button.soft{font-size:.9rem;padding-inline:9px}}
+@media print{.studio .invitation{print-color-adjust:exact;-webkit-print-color-adjust:exact;max-width:150mm;box-shadow:none}.studio .invitation img{height:60mm}}
+.drinkTray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px;width:100%;gap:10px;margin:12px auto}
+.drinkTray .choice{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;position:relative;padding:8px 2px;font-size:clamp(.9rem,2vw,1.1rem);width:100%;min-width:0}
+.drinkTray img{width:100%;height:clamp(46px,8vh,85px);object-fit:contain}
+.drinkTray button[aria-pressed=true]{border-color:#09a982;background:#dbfff3;color:#09483f}
+.drinkTray button[aria-pressed=true]::after{content:'✓';position:absolute;right:3px;top:3px;background:#087360;color:white;border-radius:50%;width:22px;height:22px;line-height:22px}
+#drinkCount{color:var(--purple);font-weight:800}
+@media(max-width:550px){.drinkTray{grid-template-columns:repeat(2,minmax(0,1fr))}.drinkTray .choice{flex-direction:row;gap:0}.drinkTray img{width:46%;height:44px}}

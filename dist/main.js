@@ -23,6 +23,7 @@ const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.svg" alt="">';
 const act=(id,label,cls='soft',extra='')=>'<button type="button" class="'+cls+'" data-do="'+id+'" '+extra+'>'+label+'</button>';
 function shuffle(a){let r=a.slice();for(let i=r.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
 const unitContent = {
+  3: openDay,
   1: {
     name: 'أصدقاء المدرسة', english: 'New friends', lessons: schoolLessons,
     covers: ['friends','roundabout','rules','bags','giraffe','packing','review','poster'].map(pic=>pic==='poster'?'school-studio':'lesson-'+pic)
@@ -247,7 +248,7 @@ function achievements(){
    <div class="certScene">${img('banner'+unitNo)}</div>
    <div class="certMessage"><strong>أنا فخور بك!</strong>
    <p>أكملت دروس الوحدة الثمانية وجمعت ${total()} نجمة.</p>
-   <p>${unitNo===1?'تعلّمت كيف تصف أصدقاءك وتتحدّث عن مدرستك بالإنجليزية.':'تعلّمت كيف تقدّم نفسك وتتحدّث عن بلدك بالإنجليزية.'}</p>
+   <p>${unitNo===3?'تعلّمت طلب الطعام وترتيب الشهور وصمّمت دعوةً بالإنجليزية.':unitNo===1?'تعلّمت كيف تصف أصدقاءك وتتحدّث عن مدرستك بالإنجليزية.':'تعلّمت كيف تقدّم نفسك وتتحدّث عن بلدك بالإنجليزية.'}</p>
    <p>كلّ كلمة جديدة تعلّمتها تستحقّ أن تفرح بها!</p></div>
    <div class="certSign">${img('moshi')}<span>صديقك<b>موشي</b></span></div>
    ${act('print','اطبع شهادتي','primary')}
@@ -349,7 +350,7 @@ function showStep(){
   return;
  }
  cinema.leave();
- if(learn?.project){openStudio();return}
+ if(learn?.project){if(unitNo===3)invitation.edit();else openStudio();return}
  const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار '+units[unitNo-1].label:review?'مراجعة أخطائي':learn?(li===7&&unitNo===2?'وقت القصّة':'تعلّم'):'تدرّب';
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
@@ -368,7 +369,7 @@ function showStep(){
 }
 function orderedReset(){order=[];selected=null;matched=[];picked=[];ready=true}
 const audioButtons=()=>'<div class="audioGroup">'+act('read',icon('sound',23)+'استمع','listen')+act('slow',icon('ear',22)+'ببطء','listen slow')+'</div>';
-function renderLearn(){return '<div class="study">'+visual(learn.art)+'<h2>'+en(learn.e)+'</h2><p class="meaning">'+learn.a+'</p>'+audioButtons()+(learn.note?'<p class="hint">'+learn.note+'</p>':'')+'</div>'}
+function renderLearn(){if(learn.chooseDrinks)return drinkTray();return '<div class="study">'+visual(learn.art)+'<h2>'+en(learn.e)+'</h2><p class="meaning">'+learn.a+'</p>'+audioButtons()+(learn.note?'<p class="hint">'+learn.note+'</p>':'')+'</div>'}
 function renderQuiz(){
  let html='<h2>'+quiz.prompt+'</h2>';
  if(quiz.pairs){
@@ -446,6 +447,7 @@ function runGame(id){
  let option=unitGames().find(g=>g[0]===id);if(!option){gamesPage();return}
  game=id;gameScore=0;round=0;spinning=false;ready=true;
  if(unitNo===1)prepareSchoolGame();
+ if(unitNo===3)challenges=shuffle(openDay[{stall:'drinks',market:'foods',calendar:'months'}[id]]||[]);
  app.innerHTML='<div class="activity"><div class="activityHead"><a class="iconBtn" href="'+unitLink(unitNo,'games')+'" aria-label="خروج">'+icon('close')+'</a><b>'+option[2]+'</b><span id="points"></span>'+focusTools()+'</div><div class="board"><div class="gameboard" id="gameboard"></div></div></div>';
  lessonMusic.start('game');
  newRound()
@@ -466,7 +468,7 @@ function newRound(){
  $('points').textContent='المحاولات 0';
  targetBoard.innerHTML='<h2>اعثر على الكلمة ومعناها</h2><div class="deck">'+deck.map((item,i)=>act('flip/'+i,'؟','tile','aria-label="بطاقة '+(i+1)+'"')).join('')+'</div>'+activityHelp.button();
  }else{
- const inner=unitNo===1?schoolRound():game==='wheel'?wheel()+'<div id="gamePick">'+act('spin','أدر العجلة','primary small')+'</div>':clockGame();
+ const inner=unitNo===3?fairRound():unitNo===1?schoolRound():game==='wheel'?wheel()+'<div id="gamePick">'+act('spin','أدر العجلة','primary small')+'</div>':clockGame();
  targetBoard.innerHTML='<h2>الجولة '+round+' من 5</h2>'+inner+'<div id="feedback" role="status"></div>'+activityHelp.button(game==='wheel')+act('another',round===5?'النتيجة':'الجولة التالية','primary small','hidden id="advance"');
  }
 }
@@ -488,13 +490,13 @@ function spin(){
 function gameFeedback(ok,button){
  if(correct)return;activityHelp.clear();correct=ok;
  const f=$('feedback');f.className=ok?'ok':'try';button?.classList.add(ok?'right':'wrong');
- if(!ok){tone(false);wrong=true;f.textContent=unitNo===1?'حاول مرّة أخرى. '+gameHint:game==='clock'?'حاول من جديد. اضبط الساعة على '+printTime(target):'حاول مرة أخرى، واستمع إلى العدد.';if(game==='wheel'){fadeEffects();speak(hundreds[target],null,false,false)}return}
+ if(!ok){tone(false);wrong=true;f.textContent=unitNo!==2?'حاول مرّة أخرى. '+gameHint:game==='clock'?'حاول من جديد. اضبط الساعة على '+printTime(target):'حاول مرة أخرى، واستمع إلى العدد.';if(game==='wheel'){fadeEffects();speak(hundreds[target],null,false,false)}return}
  $('activityHelp').hidden=true;
  if(!wrong)gameScore++;
  $('points').innerHTML='النتيجة '+en(gameScore+' / 5');
  f.innerHTML=icon('check',22)+'إجابة صحيحة!';
  if(game==='wheel')speak(hundreds[target],null,false,false);else tone(true);
- if(unitNo===1&&game!=='pack')f.innerHTML+=' '+en(clue);
+ if(unitNo!==2&&game!=='pack')f.innerHTML+=' '+en(game==='calendar'?clue+' → '+order[target]:clue);
  document.querySelectorAll('.choice,.adjust button,[data-do="timeCheck"]').forEach(x=>x.disabled=true);
  $('advance').hidden=false;$('advance').scrollIntoView({block:'nearest'})
 }
@@ -583,6 +585,8 @@ app.addEventListener('click',event=>{
  case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
  case 'music':if($('stage'))cinema.music();else lessonMusic.toggle();break;
  case 'activityHelp':activityHelp.request();break;
+ case 'drink':chooseDrink(i,btn);break;
+ case 'previewInvite':invitation.preview();break;
  case 'rule':chooseRule(i,btn);break;
  case 'makePoster':showPoster();break;
  case 'editPoster':lessonMusic.start('studio');showStep();break;
@@ -600,7 +604,7 @@ app.addEventListener('click',event=>{
    progress(step+1);
  }else if(!learn&&!correct)return;
  if(learn?.project){
-   if(data.poster?.length!==5||!$('exhibit'))return;
+   if(!$('exhibit')||(unitNo===1&&data.poster?.length!==5))return;
    lessonMusic.start();
  }
  if(learn)progress(step+1);

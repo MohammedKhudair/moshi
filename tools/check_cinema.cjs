@@ -174,3 +174,69 @@ go('#tests/1');assert(!$('stage'))
 go('#tests/2');assert(!$('stage'))
 console.log(words,'words, voice, 6 scenes, translation, music, glossary, poster, end, resume, exit PASS')
 `)
+run(`
+go('#unit/3/lessons');
+assert.equal(app.querySelectorAll('.filmTicket').length,1);
+go('#unit/3/words');assert.equal(wordList.length,88);
+const assetsOk=()=>app.querySelectorAll('img').forEach(el=>assert(fs.existsSync('dist/'+el.getAttribute('src')),el.getAttribute('src')));
+assetsOk();
+for(let n=0;n<8;n++){
+ go('#lesson/3/'+(n+1));
+ assert(!$('tutor'));
+ if(n===1){for(let i=0;i<6;i++)cmd("drink/"+i).click();assert.equal(app.querySelectorAll(".drinkTray [aria-pressed=true]").length,5);cmd("drink/0").click();cmd("drink/5").click()}
+ for(const c of current().learn){
+  if(c.project)continue;
+  assert(speech[c.e]!=null,c.e);
+  assert(fs.existsSync('dist/assets/'+c.art+'.svg'),c.art)
+ }
+ if(n===7){
+  for(const [j,scene] of inviteScenes.entries()){
+   checkNavigation();
+   const audio=media.at(-1);
+   assert.equal(audio.src,'cinema/invite'+(j+1)+'.mp3');
+   assert($('fairFlags'));assert(!$('filmAr').hidden);
+   for(const line of scene.lines){
+    audio.currentTime=(line.times[0]+line.times[1])/2000;
+    $('movieTime').value=audio.currentTime*1000;$('movieTime').oninput();
+    assert.equal($('filmAr').textContent,line.ar);
+    for(const b of $('sentence').children)b.click();
+   }
+   $('filmNext').click()
+  }
+  assert($('inviteDone').disabled);
+  for(let j=0;j<4;j++)cmd('activityHelp').click();
+  assert(!$('inviteDone').disabled);
+  cmd('previewInvite').click();assert($('exhibit'));
+  cmd('editPoster').click();cmd('previewInvite').click();
+  cmd('print').click();cmd('next').click();assert(quiz);
+ }
+ for(const [j,c] of lessons[n].quiz.entries()){
+   step=lessons[n].learn.length+j;showStep();assetsOk();
+   if(c.e)assert(speech[c.e.replace('___',c.correct)]!=null,c.e);
+   if(c.correct){
+    assert(speech[answerVoice(c)]!=null,answerVoice(c));
+    assert.equal(new Set(order).size,order.length);
+    cmd('activityHelp').click();cmd('answer/'+order.indexOf(c.correct)).click();assert(correct)
+   }else if(c.words){
+    for(const w of c.words)cmd('activityHelp').click();
+    cmd('verify').click();assert(correct,c.e);
+   }else{
+    for(const p of c.pairs)cmd('activityHelp').click();
+    assert(correct)
+   }
+ }
+}
+for(const [id] of openDay.games){
+ go('#games/3/'+id);assetsOk();
+ if(id==='memory'){cmd('activityHelp').click();continue}
+ for(let j=1;j<=5;j++){
+  assetsOk();assert(speech[clue]!=null,clue);
+  cmd('activityHelp').click();cmd('picture/'+target).click();assert(correct);
+  cmd('another').click()
+ }
+ assert.equal(gameScore,5)
+}
+go('#tests/3');assert.equal(exam.questions.length,12)
+go('#awards/3');assert(app.querySelector('.diploma'));assetsOk()
+console.log('Open Day: lessons, practice, help, invitation, games, test, certificate PASS');
+`)

@@ -64,7 +64,7 @@ const schoolStage=(()=>{
    group(id+'eyes',at(-29,6,eye)+at(29,6,eye))+
    group(id+'blink',path('M-38 5Q-29 15-20 5M20 5Q29 15 38 5','none',navy,4))+
    oval(-44,25,13,6,'#fc8373')+oval(44,25,13,6,'#fc8373')+
-   path('M-16 28Q0 35 16 28Q1 62-16 28','#562337','#662339')+oval(0,39,7,3,'#ff8b91');
+   group(id+'mouth',path('M-16 28Q0 35 16 28Q1 62-16 28','#562337','#662339')+oval(0,39,7,3,'#ff8b91'));
   const leg=box(-13,-4,26,78,12,girl?white:navy,navy)+box(-16,55,40,21,10,coral,navy)+box(-16,70,40,7,3,white,navy,2);
   const arm=box(-11,-5,22,72,11,skin,edge)+box(-15,-12,30,42,10,'#4c99ee',navy)+circle(0,70,13,skin,edge);
   return group(id,
@@ -97,12 +97,16 @@ const schoolStage=(()=>{
    group('sparkles',many(6,i=>at(94*Math.cos(i*1.05),113*Math.sin(i*1.05),gleam,20*i,.62+i%2*.31)))+
    garden()+'</svg>';
  }
- function mount(screen,index){
+ function mount(screen,index,fair=false){
   screen.innerHTML=build();
   const nodes={};
   for(const el of screen.querySelectorAll('g[id]'))nodes[el.id.slice(5)]=el;
   const move=(id,...args)=>nodes[id].setAttribute('transform',pos(...args));
   const show=(id,on)=>nodes[id].setAttribute('opacity',on?1:0);
+  if(fair){
+   const svg=screen.querySelector('svg');
+   svg.insertAdjacentHTML('beforeend',fairDecor(index));
+  }
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   return function draw(ms,role,i,line){
    const t=ms/1000,u=calm?0:t,{sin,abs}=Math;
@@ -110,6 +114,32 @@ const schoolStage=(()=>{
     const h=Math.max(0,Math.min(1,(t-a)/(b-a)));
     return h*h*(3-2*h);
    };
+   if(fair){
+    const speaker=i%2?'sam':'sara';
+    const ease=calm?1:ramp(line.start/1000,line.start/1000+.45);
+    for(const [id,x,sign] of [['sam',188,-1],['sara',812,1]]){
+     const talking=speaker===id&&role;
+     const wave=talking?105+sin(u*6)*14:19;
+     const blink=!calm&&(u+sign*.63)%3.4>3.24;
+     move(id==='sam'?'shadows':'shadeB',x,444);
+     move(id,x,444);move(id+'head',0,-205+sin(u*4)*2,sign*4);
+     move(id+'left',-40,-139,sign>0?wave:15);
+     move(id+'right',40,-139,sign<0?-wave:-15);
+     move(id+'leftLeg',-19,-77);move(id+'rightLeg',17,-77);
+     show(id+'eyes',!blink);show(id+'blink',blink);
+     const mouth=talking&&!calm?.74+.3*sin(u*25):.4;
+     nodes[id+'mouth'].setAttribute('transform','translate(0 '+(30*(1-mouth))+') scale(1 '+mouth+')');
+    }
+    for(const key of ['paper','book','heart','poster','bin','clock'])show(key,false);
+    move('clouds',u*3,0);
+    move('sparkles',500,272,8*sin(u*3),1.5);
+    show('sparkles',i===4);
+    const panel=screen.querySelector('#fairPanel');
+    panel.setAttribute('transform',pos(500,268+(1-ease)*20,1.8*sin(u*2),.92+.08*ease));
+    panel.querySelectorAll('[data-frame]').forEach((v,j)=>v.setAttribute('opacity',j===i?1:0));
+    screen.querySelector('#fairFlags').setAttribute('transform',pos(0,4*sin(u*3)));
+    return;
+   }
    const phase=index===0?i:4+i;
    const progress=ramp(line.start/1000,line.times.at(-1)/1000+.5);
    const approach=!index?ramp(3.44,6.65):ramp(3.45,6.36);

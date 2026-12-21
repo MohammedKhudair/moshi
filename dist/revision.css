@@ -1,0 +1,98 @@
+/* Unit 4 • reading the school timetable, shopping chart and race results */
+.revTable{width:100%;max-width:620px;border-spacing:4px;text-align:center;line-height:1.25}
+.revTable caption{font-weight:900;font-size:1.1rem;margin-bottom:4px}
+.revTable :is(th,td){padding:6px 3px;font-size:clamp(.84rem,2.5vw,1.12rem);vertical-align:middle}
+.revTable th img{width:46px;height:28px;object-fit:contain;margin-inline-end:5px}
+.revTable td span[aria-label=yes]{color:var(--green);font-size:1.16em;font-weight:900}
+.revTable .recess{background:var(--soft);color:var(--purple);font-size:.94rem}
+.revTable tr .watch,.revPodium .watch{background:#c5f7de;color:#085f51}
+.revTable tr .currentCell{background:#ffe683;color:#593916;box-shadow:inset 0 0 0 2px #ffb335}
+.revSay{font-weight:900;font-size:inherit;line-height:inherit;min-height:34px;text-decoration:underline dotted;text-underline-offset:4px}
+.revSay:hover,.revSay.speaking{color:#6943d9}
+.dark .revSay:hover,.dark .revSay.speaking{color:inherit;background:#bfa1ff40;border-radius:7px}
+.revPodium{display:flex;gap:clamp(3px,1vw,10px);max-width:665px;margin:14px auto}
+.revPodium>div{display:grid;flex:1;justify-items:center;min-width:0;background:var(--soft);border-radius:16px;padding:12px 2px;color:var(--ink);font-size:clamp(.89rem,3.3vw,1.35rem);font-weight:900}
+.revPodium img{width:100%;height:auto}
+.revPaper{max-width:770px;margin:auto}
+.revPaper article{margin:14px auto;padding:1em 1.2em;border-radius:18px;border:2px solid var(--border);background:var(--panel,white);box-shadow:0 5px var(--border);text-align:left;font-size:clamp(1.02rem,1.85vw,1.32rem);line-height:1.95;font-weight:730}
+.revPaper article strong{display:block;text-align:center;font-size:1.25em;color:var(--purple)}
+.revMistake{padding:0 .28em;border-radius:.4em;background:#ffe38a;color:#693b06;font-size:inherit;font-weight:900;line-height:1.68}
+.revMistake:disabled{background:#bbf3db;color:#05614b}
+.revMistake mark{color:inherit;background:none;text-decoration:underline}
+#correctionCount{font-weight:800;color:var(--purple)}
+@media(max-width:600px){
+ .revTable{border-spacing:2px}
+ .revTable :is(th,td){padding:5px 1px;font-size:clamp(.71rem,3.24vw,1rem)}
+ .revTable th img{display:none}
+ .revTable .revSay{min-height:32px}
+ .revPaper article{padding:.7em}
+}
+/* Jungle adventure */
+.trek{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+ background:radial-gradient(ellipse at right top,#85e8cf70,transparent 70%),linear-gradient(150deg,#fff9df,#e9f8ff)}
+.dark .trek{background:radial-gradient(ellipse at right top,#1a414c,transparent 74%),#14172e}
+.lessonMode .trek .activityHead{display:flex;flex-wrap:nowrap;justify-content:space-between;margin:0;gap:8px}
+.trek .activityHead b{flex:1;white-space:normal;font-size:clamp(.83rem,2vw,1.25rem)}
+.trekLayout{display:flex;flex:1;align-items:center;justify-content:center;gap:clamp(14px,4vw,60px);
+ padding:16px max(3vw,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left))}
+.trailFrame{width:min(49vw,550px,calc(83vh - 102px));width:min(49vw,550px,calc(83dvh - 102px));min-width:280px;
+ border:5px solid #924f2b;border-radius:25px;background:#28454c;box-shadow:0 6px #713827,0 15px 30px #14374330,inset 0 0 0 5px #ffc262;padding:9px}
+#jungleBoard{position:relative}
+#jungleBoard>svg{width:100%;display:block}
+.trailToken{position:absolute;transform:translate(-50%,-50%);width:16%;height:auto;border:3px solid white;
+ border-radius:50%;background:#fff9c2;box-shadow:0 0 0 3px #8141ea,0 4px 9px #19395685;transition:left .2s,top .2s}
+.trailToken.jumpToken{transition:none}
+.trailToken.longJump{transition-duration:.8s}
+.trekSide{width:min(40vw,475px);display:grid;gap:16px;text-align:center;min-width:0}
+.trailCount,.trekPanel{border-radius:22px;background:var(--panel,#fff);border:2px solid var(--border);box-shadow:0 5px var(--border)}
+.trailCount{display:flex;align-items:center;gap:9px;padding:6px 16px}
+.trailCount img{width:57px;height:34px;margin-inline:-10px}
+.trailCount strong{direction:ltr;font-size:1.14rem}
+.trailCount .meter{flex:1}
+.trekPanel{padding:clamp(12px,2vw,24px);display:grid;justify-items:center;gap:14px;font-weight:800}
+.trekPanel p{font-size:1.08rem;font-weight:760;text-wrap:balance}
+.rollFace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.trekDie{width:70px}
+.spinningDie{animation:throwDie .5s ease-out}
+@keyframes throwDie{40%{transform:translateY(-13px) rotate(195deg)}100%{transform:rotate(360deg)}}
+.tilePrompt,.trekHints,.trekLinks{display:flex;align-items:center;justify-content:center;gap:12px}
+.tilePrompt img{width:40%;max-width:148px;height:85px;object-fit:contain;border-radius:13px}
+.tilePrompt .listen{display:flex;margin:3px auto 0;min-height:38px;padding:4px 12px;font-size:.9rem}
+.trekOptions{display:flex;width:100%;gap:8px;flex-wrap:wrap}
+.lessonMode .trekOptions .choice{flex:1 0 auto;min-width:27%;padding:6px 10px;min-height:46px;font-size:clamp(1rem,1.6vw,1.25rem);border-radius:13px}
+#trailFeedback{font-size:1rem;color:var(--text)}
+#trailFeedback:empty{display:none}
+.trekLinks{padding:3px 0 6px;flex-wrap:wrap}
+.trekLinks button,.trekHints button{font-size:.98rem;min-height:44px;padding:6px 14px}
+.trekPrize img{width:90px}
+.trekPrize h2{font-size:1.4rem}
+@media(max-width:720px) and (orientation:portrait),(max-width:610px){
+ .trekLayout{flex-direction:column;gap:14px;padding-top:10px}
+ .trailFrame{width:min(90vw,calc(83dvh - 300px));min-width:min(74vw,269px);padding:7px;border-width:4px;border-radius:18px}
+ .trekSide{width:min(100%,475px);gap:9px}
+ .trailCount{padding:2px 12px}
+ .trailCount strong{font-size:.94rem}
+ .trailCount img{height:28px}
+ .trekPanel{padding:9px 10px 13px;gap:8px}
+ .trekPanel p{font-size:.94rem}
+ .trekPanel .primary{padding:6px 18px;min-height:42px;font-size:1rem}
+ .rollFace{flex-direction:row;gap:8px}
+ .trekDie{width:45px}
+ .tilePrompt img{height:62px}
+ .tilePrompt .listen{min-height:32px}
+ .trekOptions{gap:6px}
+ .lessonMode .trekOptions .choice{padding:5px 8px;font-size:.95rem;min-height:40px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .lessonMode .trek .activityHead{position:static;padding-block:5px}
+ .trekLayout{padding-block:8px 14px;gap:12px}
+ .trekSide{width:min(49vw,425px);gap:7px}
+ .trekPanel{gap:8px;padding:8px}
+ .trekDie{width:52px}
+ .tilePrompt img{height:60px}
+ .trailCount{padding-block:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .trailToken{transition:none}
+ .spinningDie{animation:none}
+}

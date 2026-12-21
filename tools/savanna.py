@@ -7,7 +7,10 @@ rate=32000
 tau=2*np.pi
 rng=np.random.default_rng(122)
 school='--school' in sys.argv
+jungle='--jungle' in sys.argv
 scenes=json.loads(Path('dist/cinema/school-scenes.js' if school else 'dist/cinema/scenes.js').read_text().split('=',1)[1].strip().rstrip(';'))
+if jungle:
+ scenes=json.loads(Path('dist/revision-audio.js').read_text().split('const trekScenes=',1)[1].strip().rstrip(';'))
 # Root, third, fifth, colour note. Theme returns in the last movement.
 D=(50,54,57,64)
 G=(43,47,50,57)
@@ -17,6 +20,8 @@ E=(40,43,47,54)
 score=[[D,G,A,D],[G,D,B,A,G,D,A,D],[B,E,B,E,(42,45,49,52),B,G,A],[E,B,G,A,D,G,A,D]]
 if school:
  score=[[G,D,G,A,B,G,A,D],[D,G,B,A,G,A,B,D,G,D]]
+if jungle:
+ score=[[D,A,B,G,D,A],[G,A,D,B,G,A,D]]
 for n,scene in enumerate(scenes):
  length=scene['ms']/1000
  mix=np.zeros((round(rate*length),2))
@@ -53,6 +58,17 @@ for n,scene in enumerate(scenes):
   for j,line in enumerate(scene['lines']):
    for k,key in enumerate([74,78,81] if j%2==0 else [79,83,86]):
     note(line['times'][-1]/1000+.1+k*.135,key,.077,.85)
+ if jungle:
+  # Hollow wood taps for the die and climbing, descending whistle on the tail.
+  for j in range(len(score[n])*2):
+   note(j*bar/2+.17,65+j%2*7,.018,.28,False,-.45)
+  if n==0:
+   for k,ms in enumerate(scene['lines'][4]['times'][::2]):note(ms/1000,69+k*2,.08,.5)
+  else:
+   for k,key in enumerate([62,66,69,74]):note(3.52+.35*k,key,.081,.59)
+   t=np.arange(round(1.24*rate))/rate
+   add(6.83,.035*np.sin(tau*(920*t-231*t**2))*np.sin(np.pi*t/1.24)**2,.43)
+   for k,key in enumerate([74,78,81,86]):note(12.32+.17*k,key,.075,1)
  if n==2:
   # Falling rope, soft impact and low growl.
   t=np.arange(rate)/rate
@@ -73,4 +89,4 @@ for n,scene in enumerate(scenes):
  mix*=np.minimum(1,(length-t)/.55)[:,None]
  mix*=.047/np.sqrt(np.mean(mix**2))
  assert np.max(abs(mix))<.97
- subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','112k',('dist/cinema/bell' if school else 'dist/cinema/forest')+str(n+1)+'.mp3'],input=mix.astype('float32').tobytes(),check=True)
+ subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(rate),'-ac','2','-i','pipe:0','-b:a','112k',('dist/cinema/canopy' if jungle else 'dist/cinema/bell' if school else 'dist/cinema/forest')+str(n+1)+'.mp3'],input=mix.astype('float32').tobytes(),check=True)

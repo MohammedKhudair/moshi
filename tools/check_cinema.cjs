@@ -241,3 +241,108 @@ go('#tests/3');assert.equal(exam.questions.length,12)
 go('#awards/3');assert(app.querySelector('.diploma'));assetsOk()
 console.log('Open Day: lessons, practice, help, invitation, games, test, certificate PASS');
 `)
+run(`
+go('#unit/4/lessons');assetsOk();
+assert.equal(lessons.length,4);
+assert.equal(app.querySelectorAll('.filmTicket').length,1);
+go('#unit/4/words');assetsOk();assert.equal(wordList.length,79);
+for(let i=0;i<wordList.length;i++){
+ go('#learn/4/'+(i+1));assetsOk();assert(app.querySelector('.lexStart'));
+}
+assert.equal(lessons.reduce((n,l)=>n+l.quiz.length,0),43);
+for(let n=0;n<4;n++){
+ go('#lesson/4/'+(n+1));assert(!$('tutor'));
+ if(n===3){
+  for(const [j,scene] of trekScenes.entries()){
+   checkNavigation();
+   const audio=media.at(-1);
+   assert.equal(audio.playbackRate,.85);assert(audio.preservesPitch);
+   assert.equal(audio.src,'cinema/trek'+(j+1)+'.mp3');
+   assert(fs.existsSync('dist/cinema/canopy'+(j+1)+'.mp3'));
+   assert(!$('filmAr').hidden);
+   for(const line of scene.lines){
+    for(let k=0;k<line.times.length;k+=2){
+     $('movieTime').value=(line.times[k]+line.times[k+1])/2;
+     $('movieTime').oninput();
+     assert.equal($('filmAr').textContent,line.ar);
+     assert.equal($('sentence').querySelector('.lit').textContent,line.en.split(' ')[k/2]);
+     $('sentence').children[k/2].click();
+     assert.equal(media.at(-1).playbackRate,.85);
+     assert($('wordHint').textContent);
+    }
+   }
+   $('filmNext').click();
+  }
+  assert($('jungleBoard'));cmd('prev').click();assert($('stage'));$('filmNext').click();
+  cmd('next').click();assert(quiz);assert(!$('jungleBoard'));
+ }else{
+  for(const [i,c] of current().learn.entries()){
+   step=i;showStep();assetsOk();
+   if(c.corrections){
+    const buttons=app.querySelectorAll('.revMistake');
+    assert.equal(buttons.length,9);
+    for(const button of buttons){button.click();assert.equal(button.textContent,button.dataset.word);assert(speech[button.textContent]!=null,button.textContent)}
+    assert($('correctionCount').textContent.includes('أحسنت'));continue;
+   }
+   assert(speech[c.e]!=null,c.e);cmd('read').click();
+   for(const btn of app.querySelectorAll('.revSay')){
+    assert(speech[btn.textContent]!=null,btn.textContent);btn.click();
+   }
+  }
+ }
+ for(const [j,c] of lessons[n].quiz.entries()){
+   step=lessons[n].learn.length+j;showStep();assetsOk();
+   if(c.e)assert(speech[c.e.replace('___',c.correct)]!=null,c.e);
+   if(c.correct){
+    assert(speech[answerVoice(c)]!=null,answerVoice(c));
+    assert.equal(new Set(order).size,order.length);
+    cmd('activityHelp').click();cmd('answer/'+order.indexOf(c.correct)).click();assert(correct)
+   }else if(c.words){
+    for(const w of c.words)cmd('activityHelp').click();
+    cmd('verify').click();assert(correct,c.e);
+   }else{
+    for(const p of c.pairs)cmd('activityHelp').click();
+    assert(correct)
+   }
+ }
+}
+for(const [id] of revision.games){
+ go('#games/4/'+id);assetsOk();
+ if(id==='memory'){cmd('activityHelp').click();continue}
+ if(id==='jungle'){
+  for(const im of app.querySelectorAll('image'))assert(fs.existsSync('dist/'+im.getAttribute('href')),im.getAttribute('href'));
+  continue;
+ }
+ for(let j=1;j<=5;j++){
+  assetsOk();assert(speech[clue]!=null,clue);
+  cmd('activityHelp').click();cmd('picture/'+target).click();assert(correct);
+  cmd('another').click()
+ }
+ assert.equal(gameScore,5)
+}
+go('#tests/4');assert.equal(exam.questions.length,12);
+for(let i=0;i<4;i++)assert.equal(exam.questions.filter(([n])=>n===i).length,3);
+go('#awards/4');assert(app.querySelector('.diploma'));assetsOk();
+console.log('Revision: four lessons, 43 exercises, 9 corrections, timing, help, games, test, certificate PASS');
+`)
+run(`
+(async()=>{
+ go('#games/4/jungle');
+ const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};
+ const random=Math.random;
+ for(const [die,to] of [[3,12],[5,6],[6,12],[2,25],[5,30]]){
+  Math.random=()=>(die-.5)/6;
+  $('rollDie').click();Math.random=random;
+  await flush();assetsOk();
+  $('trailHelp').click();
+  const right=app.querySelector('.trekOptions .hintPulse');
+  assert(right);assert(speech[right.textContent]!=null,right.textContent);
+  $('trailListen').click();assert.equal(player.playbackRate,.85);
+  right.click();assert(right.disabled);
+  $('trailContinue').click();await flush();
+  assert.equal($('trailPosition').textContent,to+' / 30');
+ }
+ assert($('againTrail'));$('againTrail').click();assert.equal($('trailPosition').textContent,'1 / 30');
+ go('#lesson/4/4/jungle');assert($('stage'));
+ console.log('Revision: roll, listen, hints, ladders, snake, finish and replay PASS');
+})()`).catch(e=>{console.error(e);process.exitCode=1})

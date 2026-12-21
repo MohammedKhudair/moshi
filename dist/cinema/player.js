@@ -233,6 +233,6 @@ const cinema=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)running?.suspend()});
  addEventListener('pagehide',()=>running?.suspend());
- return {applies,show,reset,leave(){if(running){close();lessonMusic.start(learn?.project?'studio':'lesson')}},
+ return {applies,show,reset,leave(){if(running){close();if(unitNo===4&&learn?.project)return;lessonMusic.start(learn?.project?'studio':'lesson')}},
   music(){lessonMusic.toggle(true);running?.update()}};
 })();

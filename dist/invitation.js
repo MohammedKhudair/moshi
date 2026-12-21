@@ -14,7 +14,7 @@ function fairDecor(index){
 finales[3]={
  name:'استوديو موشي',symbol:'💌',route:'studio',badge:'مصمّم الدعوات',title:'Our Open Day',
  scenes:inviteScenes,stage:{mount:(screen,i)=>schoolStage.mount(screen,i,true)},
- starts:[0,5],projectAt:10,phases:4,voice:'invite',score:'bell',callToAction:'صمّم دعوتك',
+ rate:.70,starts:[0,5],projectAt:10,phases:4,voice:'invite',score:'bell',callToAction:'صمّم دعوتك',
  words:{what:'ماذا',do:'فعل مساعد للسؤال',like:'أحبّ',about:'في',open:'مفتوح',days:'أيام',playing:'لعب',games:'ألعاب',doing:'المشاركة في',races:'سباقات',food:'طعام',stalls:'أكشاك',seeing:'مشاهدة',pupils:'التلاميذ',work:'أعمال',lets:'هيّا بنا',make:'نصنع',an:'أداة نكرة',invitation:'دعوة',come:'تعال',our:'خاصّتنا',school:'مدرسة',write:'اكتب',name:'اسم',of:'لـ',your:'الخاص بك',choose:'اختر',time:'وقت',invite:'ادعُ',family:'عائلة',friends:'أصدقاء',now:'الآن',design:'صمّم'}
 };
 const invitation=(()=>{

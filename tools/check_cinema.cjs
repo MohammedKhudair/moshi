@@ -193,6 +193,7 @@ for(let n=0;n<8;n++){
   for(const [j,scene] of inviteScenes.entries()){
    checkNavigation();
    const audio=media.at(-1);
+   assert.equal(audio.playbackRate,.70);assert.equal($('movieClock').textContent,j?'0:00 / 0:17':'0:00 / 0:18');
    assert.equal(audio.src,'cinema/invite'+(j+1)+'.mp3');
    assert($('fairFlags'));assert(!$('filmAr').hidden);
    for(const line of scene.lines){

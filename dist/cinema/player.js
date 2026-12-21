@@ -31,7 +31,9 @@ const cinema=(()=>{
   const voice=new Audio();
   voice.src='cinema/'+spec.voice+(index+1)+'.mp3';
   voice.preload='auto';
-  voice.defaultPlaybackRate=voice.playbackRate=.88;
+  const rate=spec.rate??.88;
+  voice.preservesPitch=true;
+  voice.defaultPlaybackRate=voice.playbackRate=rate;
   voice.muted=silent;
   let line,word,animation,playing=false,finished=false,disposed=false,lookup,clock=0;
   const sceneLabel=(projectAt?'الخطوة ':'المشهد ')+(index+1)+' من '+phases;
@@ -102,7 +104,7 @@ const cinema=(()=>{
    draw(clock,active?line.role:'',scene.lines.indexOf(line),line);
    time.value=clock;
    time.style.setProperty('--elapsed',100*clock/scene.ms+'%');
-   const label=stamp(clock/880)+' / '+stamp(scene.ms/880);
+   const label=stamp(clock/(1000*rate))+' / '+stamp(scene.ms/(1000*rate));
    if($('movieClock').textContent!==label){
     $('movieClock').textContent=label;time.setAttribute('aria-valuetext',label);
    }
@@ -173,7 +175,7 @@ const cinema=(()=>{
    btn.classList.add('chosenWord');
    lookup=new Audio();
    lookup.src=speech[key]===undefined?'cinema/'+key+'.mp3':'audio/'+speech[key]+'.mp3';
-   lookup.playbackRate=.88;
+   lookup.preservesPitch=true;lookup.playbackRate=rate;
    lookup.play().catch(()=>{});
   };
   function change(direction){

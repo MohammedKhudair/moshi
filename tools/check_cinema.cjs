@@ -326,6 +326,106 @@ go('#awards/4');assert(app.querySelector('.diploma'));assetsOk();
 console.log('Revision: four lessons, 43 exercises, 9 corrections, timing, help, games, test, certificate PASS');
 `)
 run(`
+go('#unit/5/lessons');assetsOk();assert.equal(lessons.length,8);
+assert.equal(app.querySelectorAll('.filmTicket').length,1);
+assert.equal(lessons.reduce((n,l)=>n+l.quiz.length,0),88);
+go('#unit/5/words');assetsOk();assert.equal(wordList.length,100);
+for(let i=0;i<wordList.length;i++){
+ go('#learn/5/'+(i+1));assetsOk();assert(app.querySelector('.lexStart'));
+ assert(!app.textContent.includes('undefined'));
+}
+function completeTripQuestion(c){
+ assetsOk();
+ if(c.e)assert(speech[c.e.replace('___',c.correct)]!=null,c.e);
+ if(c.correct){
+  assert(speech[answerVoice(c)]!=null,answerVoice(c));
+  assert.equal(new Set(order).size,order.length);
+  if(c.translation){
+   cmd('translate').click();assert.equal($('arabicPrompt').textContent,c.translation);
+  }
+  cmd('activityHelp').click();cmd('answer/'+order.indexOf(c.correct)).click();assert(correct);
+ }else if(c.words){
+  for(const w of c.words)cmd('activityHelp').click();
+  cmd('verify').click();assert(correct,c.e);
+ }else{
+  for(const p of c.pairs)cmd('activityHelp').click();
+  assert(correct);
+ }
+}
+for(let n=0;n<8;n++){
+ go('#lesson/5/'+(n+1));assert(!$('tutor'));assert.equal(li,n);
+ if(n===7){
+  for(const [j,scene] of ramiScenes.entries()){
+   checkNavigation();
+   const audio=media.at(-1);
+   assert.equal(audio.playbackRate,.85);assert(audio.preservesPitch);
+   assert.equal(audio.src,'cinema/rami'+(j+1)+'.mp3');
+   assert(fs.existsSync('dist/cinema/journey'+(j+1)+'.mp3'));
+   assert(!$('filmAr').hidden);
+   for(const line of scene.lines){
+    for(let k=0;k<line.times.length;k+=2){
+     $('movieTime').value=(line.times[k]+line.times[k+1])/2;
+     $('movieTime').oninput();
+     assert.equal($('filmAr').textContent,line.ar);
+     assert.equal($('sentence').querySelector('.lit').textContent,line.en.split(' ')[k/2]);
+     $('sentence').children[k/2].click();
+     assert.equal(media.at(-1).playbackRate,.85);
+     assert($('wordHint').textContent);assert(!$('wordHint').textContent.includes('undefined'));
+    }
+   }
+   $('filmNext').click();
+  }
+  assert(quiz);assert(!$('stage'));cmd('prev').click();assert($('stage'));$('filmNext').click();
+ }else{
+  for(const c of current().learn){
+   assert.equal(learn,c);assetsOk();
+   assert(!app.textContent.includes('undefined'));
+   if(c.riverFix){
+    const fixes=app.querySelectorAll('.revMistake');assert.equal(fixes.length,4);
+    for(const fix of fixes){fix.click();assert(speech[fix.textContent]!=null,fix.textContent)}
+    assert($('riverCount').textContent.includes('أحسنت'));
+   }else{
+    assert(speech[c.e]!=null,c.e);cmd('read').click();
+    if(c.art==='poll'){
+     cmd('poll/1').click();assert($('tripSum').textContent.includes('30'));
+     cmd('poll/0').click();assert($('tripSum').textContent.includes('15'));
+    }
+    if(c.art==='prices:0')assert(app.querySelector('.tripTotal').textContent.includes('5,000'));
+    if(c.art==='basket'){
+     cmd('cartAdd/5').click();cmd('cartAdd/5').click();assert($('tripBill').textContent.includes('أحسنت'));
+     cmd('cartAdd/0').click();assert($('tripBill').textContent.includes('لا يكفي'));
+     cmd('cartMinus/5').click();assert($('tripBill').textContent.includes('3,000'));
+    }
+   }
+   cmd('next').click();
+  }
+ }
+ for(const c of lessons[n].quiz){
+  assert.equal(quiz,c);
+  completeTripQuestion(c);cmd('next').click();
+ }
+ assert.equal(data.stars[n],3);
+}
+assert.equal(total(),24);
+for(const [id] of trip.games){
+ go('#games/5/'+id);assetsOk();
+ if(id==='memory'){cmd('activityHelp').click();continue}
+ for(let j=1;j<=5;j++){
+  assetsOk();assert(speech[clue]!=null,clue);
+  cmd('hear').click();cmd('activityHelp').click();
+  assert(cmd('picture/'+target).classList.contains('hintPulse'));
+  cmd('picture/'+target).click();assert(correct);cmd('another').click();
+ }
+ assert.equal(gameScore,5)
+}
+go('#tests/5');assert.equal(exam.questions.length,12);
+for(let i=0;i<12;i++){completeTripQuestion(quiz);cmd('next').click()}
+assert(app.querySelector('.testResult'));
+go('#awards/5');assert(app.querySelector('.diploma'));assetsOk();
+go('#lesson/5/8/cinema');assert($('stage'));go('#unit/5/lessons');
+console.log('School trip: 8 lessons, 88 exercises, chart, shop, corrections, narration, 4 games, test and diploma PASS');
+`)
+run(`
 (async()=>{
  go('#games/4/jungle');
  const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve()};

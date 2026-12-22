@@ -167,6 +167,7 @@ const cinema=(()=>{
    if(!btn)return;
    pause();clearWord();word?.classList.remove('lit');word=null;
    const key=clean(btn.textContent);
+   const spoken=spec.spoken?.[key]||key;
    const meaning=spec.words?.[key]||({
     caught:index===2?'عَلِق':'أمسك',going:'going to · سوف',thank:'thank you · شكرًا لك',
     last:'at last · أخيرًا',at:'at last · أخيرًا',one:'one day · ذات يوم'
@@ -174,7 +175,7 @@ const cinema=(()=>{
    hint.innerHTML=meaning.includes(' · ')?en(meaning.split(' · ')[0])+' · '+meaning.split(' · ')[1]:en(btn.textContent.replace(/[“”!?.,]/g,''))+' · '+meaning;
    btn.classList.add('chosenWord');
    lookup=new Audio();
-   lookup.src=speech[key]===undefined?'cinema/'+key+'.mp3':'audio/'+speech[key]+'.mp3';
+   lookup.src=speech[spoken]===undefined?'cinema/'+key+'.mp3':'audio/'+speech[spoken]+'.mp3';
    lookup.preservesPitch=true;lookup.playbackRate=rate;
    lookup.play().catch(()=>{});
   };

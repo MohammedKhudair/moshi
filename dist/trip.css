@@ -1,0 +1,53 @@
+/* Interactive pages of the school trip workbook */
+.tripPlan,.tripPoll,.tripShop{margin:12px auto;max-width:560px;color:var(--ink);font-weight:800}
+.tripPlan,.tripPoll{padding:clamp(9px,2vw,16px);background:var(--panel,#fff);box-shadow:0 4px var(--border);border:2px solid var(--border);border-radius:22px}
+.tripPlan{font-size:clamp(.95rem,3vw,1.19rem);max-width:460px}
+.tripPlan strong{display:block;color:var(--purple);font-size:1.23em;margin-bottom:6px}
+.tripPlan>div{display:flex;align-items:center;text-align:left;padding:.21em .5em;border-radius:9px}
+.tripPlan>div:nth-child(even){background:var(--soft)}
+.tripPlan b{min-width:4em;color:var(--purple)}
+.tripPlan>div.watch{background:#ffe68b;color:#623700}
+.tripPlan .watch b{color:inherit}
+.tripPoll{display:grid;gap:4px;font-size:clamp(.86rem,2vw,1.1rem)}
+.pollKey{display:flex;justify-content:center;gap:1.6em}
+.pollKey span:before{content:'';display:inline-block;width:.82em;height:.82em;margin-right:.38em;border-radius:4px}
+.pollRow{display:grid;grid-template-columns:36% 1fr;width:100%;padding:5px 10px;align-items:center;border-radius:12px;border:2px solid transparent;font-size:inherit}
+.pollRow:nth-child(even){background:var(--soft)}
+.pollRow[aria-pressed=true],button.pollRow:hover{border-color:var(--purple)}
+.pollRow b{display:flex;align-items:center;gap:5px;line-height:1.35}
+.pollRow img{width:36%;border-radius:6px}
+.pollBar{display:block;text-align:right;min-width:2.1em;padding:0 .55em;margin:2px 0;border-radius:0 7px 7px 0;line-height:1.35;font-weight:900;color:white}
+.pollKey span:first-child:before,.pollBar:first-child{background:#007e77}
+.pollKey span:last-child:before,.pollBar:last-child{background:#6f48ce}
+.tripPoll output{font-size:1.1em;color:var(--purple);min-height:1.65em}
+.tripGoods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tripItem{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:clamp(.84rem,2vw,1.06rem);
+ background:var(--panel,white);border:2px solid var(--border);border-radius:15px;padding:5px 0;line-height:1.25}
+.tripItem img{width:83%;height:clamp(30px,6vh,58px);object-fit:contain;margin:2px auto;display:block;border-radius:8px}
+.tripItem strong{color:var(--green);font-size:.91em}
+.tripItem.paid{border-color:var(--green);background:var(--soft)}
+.tripQty{position:absolute;inset:2px 2px auto auto;line-height:1.45;color:white;background:#00705e;border-radius:9px;font-size:.9em;padding:0 6px;pointer-events:none}
+.tripItem:has(.tripAdd){padding:0}
+.tripAdd{display:grid;justify-items:center;font:inherit;text-align:center;padding:5px;width:100%;border-radius:12px}
+.tripMinus{position:absolute;inset:0 auto auto 0;background:#6841e6;color:white;border-radius:12px 4px;width:34px;height:34px;font-size:1.3rem;font-weight:800;line-height:1}
+.tripBill,.tripTotal{background:var(--soft);color:var(--purple);padding:8px;border-radius:14px}
+.tripBill{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:5px;font-size:clamp(.82rem,2.4vw,1.05rem);margin-bottom:7px}
+.tripBill b{color:var(--ink);flex-basis:100%}
+.tripTotal{margin-top:7px}
+.tripTiny{height:45px;width:66px;object-fit:contain}
+:is(.gameboard,.promptArt) .tripItem img{height:clamp(25px,4.2vh,45px)}
+:is(.gameboard,.promptArt) .tripItem{font-size:clamp(.79rem,2vw,1rem);line-height:1.15}
+#riverCount{color:var(--purple);font-weight:900}
+@media(max-width:490px){
+ .pollRow{padding:4px;grid-template-columns:40% 1fr}
+ .pollRow b{flex-direction:column;gap:2px}
+ .pollRow img{width:54px;height:30px}
+ .tripGoods{gap:4px}
+ .tripBill span{display:flex;flex-direction:column}
+ .tripItem img{max-width:90%}
+ .tripItem .tripAdd img{margin-top:12px}
+}
+.dark .tripShop{--green:#87ebce}
+.dark .tripItem.paid{background:#16413f}
+.dark .pollKey span:first-child:before,.dark .pollBar:first-child{background:#1cbfa4;color:#082620}
+.dark .pollKey span:last-child:before,.dark .pollBar:last-child{background:#bfacff;color:#241449}

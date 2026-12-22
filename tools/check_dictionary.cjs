@@ -4,11 +4,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const context=vm.createContext({});
-for(const file of ['content','school','examples','speech','timing','meanings','fair-audio','open-day','revision-audio','revision']){
+for(const file of ['content','school','examples','speech','timing','meanings','fair-audio','open-day','revision-audio','revision','trip-audio','trip']){
   vm.runInContext(fs.readFileSync('dist/'+file+'.js','utf8'),context,{filename:file+'.js'});
 }
 const {units,wordBank,wordExamples,speech,wordTimes}=vm.runInContext(
-  '({units:[schoolLessons,worldLessons,openDay.lessons,revision.lessons],wordBank,wordExamples,speech,wordTimes})',context);
+  '({units:[schoolLessons,worldLessons,openDay.lessons,revision.lessons,trip.lessons],wordBank,wordExamples,speech,wordTimes})',context);
 function audio(text){
   const id=speech[text];
   assert(Number.isInteger(id),text);

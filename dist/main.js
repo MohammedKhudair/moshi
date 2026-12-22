@@ -23,6 +23,7 @@ const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.svg" alt="">';
 const act=(id,label,cls='soft',extra='')=>'<button type="button" class="'+cls+'" data-do="'+id+'" '+extra+'>'+label+'</button>';
 function shuffle(a){let r=a.slice();for(let i=r.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
 const unitContent = {
+  5: trip,
   4: revision,
   3: openDay,
   1: {
@@ -249,7 +250,7 @@ function achievements(){
    <div class="certScene">${img('banner'+unitNo)}</div>
    <div class="certMessage"><strong>أنا فخور بك!</strong>
    <p>أكملت دروس الوحدة ${lessons.length===4?'الأربعة':'الثمانية'} وجمعت ${total()} نجمة.</p>
-   <p>${unitNo===4?'راجعت دروس المدرسة والعراق واليوم المفتوح، وتعلّمت كلمات اللعبة بالإنجليزية.':unitNo===3?'تعلّمت طلب الطعام وترتيب الشهور وصمّمت دعوةً بالإنجليزية.':unitNo===1?'تعلّمت كيف تصف أصدقاءك وتتحدّث عن مدرستك بالإنجليزية.':'تعلّمت كيف تقدّم نفسك وتتحدّث عن بلدك بالإنجليزية.'}</p>
+   <p>${unitNo===5?'تعلّمت كيف تخطّط لرحلة، وتقارن بين الأشياء، وتروي مغامرة رامي بالإنجليزية.':unitNo===4?'راجعت دروس المدرسة والعراق واليوم المفتوح، وتعلّمت كلمات اللعبة بالإنجليزية.':unitNo===3?'تعلّمت طلب الطعام وترتيب الشهور وصمّمت دعوةً بالإنجليزية.':unitNo===1?'تعلّمت كيف تصف أصدقاءك وتتحدّث عن مدرستك بالإنجليزية.':'تعلّمت كيف تقدّم نفسك وتتحدّث عن بلدك بالإنجليزية.'}</p>
    <p>كلّ كلمة جديدة تعلّمتها تستحقّ أن تفرح بها!</p></div>
    <div class="certSign">${img('moshi')}<span>صديقك<b>موشي</b></span></div>
    ${act('print','اطبع شهادتي','primary')}
@@ -317,6 +318,7 @@ function picName(name){
 function visual(name){
  if(!name)return '';
  const [kind,v,row]=String(name).split(':');
+ if(['poll','plan','prices','basket'].includes(kind))return tripActivities.render(kind,+v,!!learn);
  if(['timetable','purchases','podium'].includes(kind))return reviewGraphic(kind,+v,+row,!!learn);
  if(kind==='clock')return clock(+v);
  if(kind==='interactive')return '<div id="clockbox">'+clockControls()+'</div>';
@@ -354,7 +356,7 @@ function showStep(){
  cinema.leave();
  if(learn?.project&&unitNo===4){jungleGame.open(true);return}
  if(learn?.project){if(unitNo===3)invitation.edit();else openStudio();return}
- const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار '+units[unitNo-1].label:review?'مراجعة أخطائي':learn?(li===7&&unitNo===2?'وقت القصّة':'تعلّم'):'تدرّب';
+ const max=exam?exam.questions.length:review?review.length:totalSteps(),l=current(),part=exam?'اختبار '+units[unitNo-1].label:review?'مراجعة أخطائي':learn?(li===lessons.length-1&&finales[unitNo]?'وقت القصّة':'تعلّم'):'تدرّب';
  const detail=review?'':en(l.en);
  app.innerHTML=`<section class="activity">
  <div class="activityHead"><a class="iconBtn" href="${exam?unitLink(unitNo,'tests'):review?awardLink():unitLink(unitNo)}" aria-label="خروج">${icon('close')}</a>
@@ -372,7 +374,7 @@ function showStep(){
 }
 function orderedReset(){order=[];selected=null;matched=[];picked=[];ready=true}
 const audioButtons=()=>'<div class="audioGroup">'+act('read',icon('sound',23)+'استمع','listen')+act('slow',icon('ear',22)+'ببطء','listen slow')+'</div>';
-function renderLearn(){if(learn.corrections)return capitals.render();if(learn.chooseDrinks)return drinkTray();return '<div class="study">'+visual(learn.art)+'<h2>'+en(learn.e)+'</h2><p class="meaning">'+learn.a+'</p>'+audioButtons()+(learn.note?'<p class="hint">'+learn.note+'</p>':'')+'</div>'}
+function renderLearn(){if(learn.riverFix)return tripActivities.fixRivers();if(learn.corrections)return capitals.render();if(learn.chooseDrinks)return drinkTray();return '<div class="study">'+visual(learn.art)+'<h2>'+en(learn.e)+'</h2><p class="meaning">'+learn.a+'</p>'+audioButtons()+(learn.note?'<p class="hint">'+learn.note+'</p>':'')+'</div>'}
 function renderQuiz(){
  let html='<h2>'+quiz.prompt+'</h2>';
  if(quiz.pairs){
@@ -449,6 +451,7 @@ let target,gameScore,openCards=[],deck=[],tries,deckMatch;
 function runGame(id){
  let option=unitGames().find(g=>g[0]===id);if(!option){gamesPage();return}
  game=id;gameScore=0;round=0;spinning=false;ready=true;
+ if(unitNo===5)challenges=tripActivities.prepare(id);
  if(unitNo===4&&id==='jungle'){jungleGame.open(false);return}
  if(unitNo===4)challenges=shuffle(id==='moves'?[0,1,2,3,4]:revision.lessons[2].quiz.slice(0,5));
  if(unitNo===1)prepareSchoolGame();
@@ -473,7 +476,7 @@ function newRound(){
  $('points').textContent='المحاولات 0';
  targetBoard.innerHTML='<h2>اعثر على الكلمة ومعناها</h2><div class="deck">'+deck.map((item,i)=>act('flip/'+i,'؟','tile','aria-label="بطاقة '+(i+1)+'"')).join('')+'</div>'+activityHelp.button();
  }else{
- const inner=unitNo===4?revisionRound():unitNo===3?fairRound():unitNo===1?schoolRound():game==='wheel'?wheel()+'<div id="gamePick">'+act('spin','أدر العجلة','primary small')+'</div>':clockGame();
+ const inner=unitNo===5?tripActivities.roundView():unitNo===4?revisionRound():unitNo===3?fairRound():unitNo===1?schoolRound():game==='wheel'?wheel()+'<div id="gamePick">'+act('spin','أدر العجلة','primary small')+'</div>':clockGame();
  targetBoard.innerHTML='<h2>الجولة '+round+' من 5</h2>'+inner+'<div id="feedback" role="status"></div>'+activityHelp.button(game==='wheel')+act('another',round===5?'النتيجة':'الجولة التالية','primary small','hidden id="advance"');
  }
 }
@@ -501,7 +504,10 @@ function gameFeedback(ok,button){
  $('points').innerHTML='النتيجة '+en(gameScore+' / 5');
  f.innerHTML=icon('check',22)+'إجابة صحيحة!';
  if(game==='wheel')speak(hundreds[target],null,false,false);else tone(true);
- if(unitNo===4&&game==='shopping'){
+ if(unitNo===5){
+  const detail=game==='bargain'?order[target].toLocaleString('en-US')+' IQD':game==='compare'?order[target]:'';
+  f.innerHTML+=' '+en(clue+(detail?' · '+detail:''));speak(clue,null,false,false);
+ }else if(unitNo===4&&game==='shopping'){
   f.innerHTML+=' '+en(order[target]);
   speak(order[target],button,false,false);
  }else if(unitNo!==2&&game!=='pack')f.innerHTML+=' '+en(game==='calendar'?clue+' → '+order[target]:clue);
@@ -593,6 +599,7 @@ app.addEventListener('click',event=>{
  case 'screen':isFullscreen()?leaveFullscreen():enterFullscreen(false);break;
  case 'music':if($('stage'))cinema.music();else lessonMusic.toggle();break;
  case 'activityHelp':activityHelp.request();break;
+ case 'poll':case 'cartAdd':case 'cartMinus':case 'riverWord':tripActivities.action(cmd,i,btn);break;
  case 'reviewSound':speak(btn.textContent,btn);break;
  case 'capital':capitals.fix(btn);break;
  case 'drink':chooseDrink(i,btn);break;

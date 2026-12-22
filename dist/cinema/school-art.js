@@ -187,5 +187,5 @@ const schoolStage=(()=>{
    move('sparkles',phase===3?500:phase===6?(progress<.52?ax:bx):bx,phase===3?258:306,7*sin(u*4),phase===3?1.24:1+.08*sin(u*5));
   };
  }
- return {mount};
+ return {mount,pupil};
 })();

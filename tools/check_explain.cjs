@@ -4,7 +4,7 @@ const {parseHTML}=require('linkedom');
 const html=fs.readFileSync('dist/index.html','utf8');
 const sourceNames=[...html.matchAll(/script defer src="(.*?)"/g)].map(match=>match[1].split('?')[0]);
 const disk={};
-const mocking={console,assert,fs,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:fn=>fn(),clearTimeout(){},requestAnimationFrame:fn=>fn()};
+const mocking={console,assert,fs,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:fn=>fn(),clearTimeout(){},requestAnimationFrame:fn=>fn()};
 let context;
 function create(){
  const {document,window}=parseHTML(html);
@@ -35,7 +35,7 @@ mocking.URL={
  revokeObjectURL(key){localAudio.delete(key);URL.revokeObjectURL(key)}
 };
 mocking.Audio=class {
- constructor(){this.time=0;this.paused=true;mocking.media.push(this)}
+ constructor(file){this.file=file;this.time=0;this.paused=true;mocking.media.push(this)}
  set src(value){
   this.file=value;
   if(this.blockBlob&&value.startsWith('blob:'))this.onerror?.();
@@ -62,12 +62,12 @@ const ctx=mocking.window.AudioContext=class{
   return {gain:{setTargetAtTime(v){audioEvents.push(v)}},connect(){},disconnect(){audioEvents.push('cut')}}
  }
  decodeAudioData(bytes){assert(bytes.length>300000);return Promise.resolve(bytes)}
- createBufferSource(){return {connect(){},disconnect(){},start(){assert(this.loop);audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
+ createBufferSource(){return {connect(){},disconnect(){},start(){if(!this.loop){mocking.voice=this;return}audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
 }
 mocking.AbortController=AbortController;
 mocking.fetch=async file=>{
  loads.push(file)
- return {ok:true,arrayBuffer:async()=>fs.readFileSync('dist/'+file)}
+ return {ok:true,text:async()=>fs.readFileSync('dist/'+file,'utf8'),arrayBuffer:async()=>fs.readFileSync('dist/'+file)}
 }
 mocking.Audio.prototype.play=function(){
  assert(localAudio.has(this.src)||fs.existsSync('dist/'+this.src));
@@ -184,7 +184,7 @@ run(`
   const setTime=t=>{f.currentTime=t;f.ontimeupdate()};
  `);
  await flush();
- assert.equal(loads.at(-1),'explain/friends.mp3');
+ assert(loads.includes('explain/friends.mp3'));
  run(`
   assert(localAudio.has(f.src));
   const oldProgress=JSON.stringify(data);
@@ -243,19 +243,104 @@ run(`
   }
   assert.equal(solvedCount,2);
   f.currentTime=friendsTrack.duration;f.paused=true;f.ended=true;f.onended();
-  assert.equal($('tutorHint').textContent,introSpec.goodbye);
+  assert($('talesShell'));
   assert.equal(JSON.stringify(data),oldProgress);
-  $('tutorReplay').click();
-  assert.equal(f.currentTime,friendsTrack.parts[3]);
-  setTime(78);
-  assert(f.paused);
-  assert.equal(f.currentTime,friendsTrack.gates[0]);
-  $('tutorSkip').click();
-  assert($('studyContent')&&!$('tutor'));
+ `);
+ await flush();
+ run(`
+  assert($('talesShell').shadowRoot.querySelector('.tale'));
+  $('talesShell').shadowRoot.querySelector('.next').click();
+  $('talesShell').shadowRoot.querySelector('.next').click();
+  $('talesShell').shadowRoot.querySelector('.next').click();
+  $('talesShell').shadowRoot.querySelector('.rush').click();
+  assert(!$('talesShell')&&!$('tutor'));
+  assert.equal(step,current().learn.length);
   assert.equal(li,0);
   console.log('PASS',words,'words, two independent checkpoints, English highlights, resume and replay.');
   console.log('PASS',n,'words, four scenes, pause, music, replay, quiz, progress, exit and fallback.');
  `);
+
+ // Complete a story without advancing an exercise or changing the score.
+ run(`
+  go('#lesson/1/1');
+  const beforeTale=JSON.stringify(data);
+  $('tutorSkip').click();
+  const findTale=q=>$('talesShell').shadowRoot.querySelector(q);
+  const clickTale=q=>findTale(q).click();
+  const spec=friendsTale;
+  assert.equal(spec.memory.length,current().quiz.length);
+  const bank=(name)=>JSON.parse(fs.readFileSync('dist/tales/audio/'+name+'.json','utf8'));
+  for(const tail of ['','-slow']){
+   const words=bank('study'+tail), speech=bank('speech'+tail);
+   spec.rows.forEach(([,actor,text,ar],i)=>{
+    const sentence=text.split(' '), track=speech['line'+i];
+    assert.equal(track[2].length,sentence.length);
+    assert(ar&&track[2].every(t=>t>=0&&t<track[1]));
+    sentence.forEach(w=>assert(words[spec.key(w)]&&spec.glossary[spec.key(w)],w));
+   });
+   for(const [word,translation,line,sounds] of spec.deck){
+    assert(translation&&words[word]&&spec.rows[line],word);
+    if(!sounds)continue;
+    for(const s of sounds.split(' '))assert(words['s_'+s],s);
+    for(const c of word)assert(words['letter'+c],c);
+   }
+  }
+ `);
+ for(let i=0;i<37;i++){
+  await flush();
+  run(`assert.equal(findTale('.arabic').textContent,spec.rows[${i}][3]);assert(findTale('.trouble').hidden)`);
+  assert(mocking.voice.onended);mocking.voice.onended();
+ }
+ run(`
+  assert(!findTale('.bridge').hidden);
+  assert.equal(JSON.stringify(data),beforeTale);
+  clickTale('.review');
+  assert.equal(findTale('.phrase button').textContent,'One');
+  clickTale('.phrase button');assert(!findTale('.mini').hidden);
+  clickTale('.slower');
+ `);
+ await flush();
+ mocking.voice.onended();
+ run(`
+  assert(findTale('.counter .filled'));
+  clickTale('.more');assert.equal(findTale('.counter [aria-current=page]').textContent,'2');
+  clickTale('.areas button:nth-child(2)');
+  clickTale('.toSounds');
+  assert.equal(findTale('.phonicHeading b').textContent,'red');
+  assert(findTale('.phonicHeading .whole'));
+  for(const mode of ['.chunk','.spell']){
+   clickTale(mode);clickTale('.hunt');
+   const advice=findTale('.note');assert(advice.classList.contains('attention'));
+   advice.classList.remove('attention');clickTale('.hunt');assert(!advice.classList.contains('attention'));
+   clickTale('.breakdown button:nth-child(2)');clickTale('.hunt');assert(!advice.classList.contains('attention'));
+   clickTale('.breakdown button');clickTale('.hunt');assert(advice.classList.contains('attention'));
+  }
+  clickTale('.combine');
+ `);
+ await flush();
+ for(let i=0;i<3;i++)mocking.voice.onended();
+ run(`assert(findTale('.whole.playing'))`);
+ mocking.voice.onended();
+ run(`
+  assert(!findTale('.whole.playing'));
+  clickTale('.areas button:nth-child(4)');
+  clickTale('.hear');clickTale('.picks button');clickTale('.picks button:nth-child(2)');
+  assert(findTale('.picks .right'));
+  clickTale('.direct');
+  assert(!$('talesShell'));
+  assert.equal(step,current().learn.length);
+  const testQuestion=quiz;
+  feedback(false);
+  app.querySelector('[data-do=taleMemory]').click();
+ `);
+ await flush();
+ run(`
+  assert.equal(findTale('.arabic').textContent,spec.rows[spec.memory[0]][3]);
+  clickTale('.backQuiz');
+  assert.equal(quiz,testQuestion);assert(!correct);
+  go('#lesson/1/2');assert(!$('talesShell'));
+ `);
+ console.log('PASS 37 story lines, two audio speeds, four practice areas, page circles, hints, blending, exercise memory.');
 
  // Reproduce a slow fetch and an MP3 decoder reporting zero during successive seeks.
  for(const [route,trackName] of [['#lesson/1/5','comparison'],['#lesson/1/1','friendsTrack']]){

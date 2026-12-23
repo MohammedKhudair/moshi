@@ -337,6 +337,7 @@ const quizId=()=>review?review[step]:li+':'+(step-current().learn.length);
 function startLesson(index,replayStory=false){
  profile.resume=unitNo;li=index;data.last=li;step=replayStory||data.pos[li]===totalSteps()?0:data.pos[li];persist();
  const intro=tutorLessons[unitNo+'/'+(li+1)];
+ if(moshiTales.applies())moshiTales.prepare();
  if(intro){explanation.open(intro);return}
  showStep();
 }
@@ -411,6 +412,7 @@ function feedback(win,extra=''){
  if(exam&&!wrong)exam.missed.push(id);
  wrong=true;if(!data.review.includes(id))data.review.push(id);persist();
  f.className='try';f.textContent='حاول مرّة أخرى. '+(extra||quiz.hint||'ابحث عن الكلمتين المتطابقتين.');
+ if(moshiTales.applies())f.insertAdjacentHTML('beforeend',' '+act('taleMemory',icon('sound',18)+' تذكّر الحكاية','soft small'));
  }else{
  $('skipQuestion').hidden=true;
  if($('activityHelp')){
@@ -529,6 +531,7 @@ function flip(btn,j){
  }
 }
 function route(){
+  moshiTales.close();
   explanation.close();
   cinema.reset();
   dictionary.remember();
@@ -627,7 +630,12 @@ app.addEventListener('click',event=>{
  if(learn)progress(step+1);
  if(exam){step++;if(step===exam.questions.length)finishTest();else showStep();break}
  if(++step>=(review?review.length:totalSteps()))finish();else showStep();break;
- case 'prev':if(step>0){--step;showStep()}break;
+ case 'taleMemory':
+   if(moshiTales.applies())moshiTales.open('memory',friendsTale.memory[step-current().learn.length]);
+   break;
+ case 'prev':
+   if(moshiTales.applies()&&step===current().learn.length){moshiTales.open('bridge');break}
+   if(step>0){--step;showStep()}break;
  case 'seeCertificate':app.querySelector('.diploma').scrollIntoView({block:'start'});break;
  case 'translate':{
    const el=$('arabicPrompt');

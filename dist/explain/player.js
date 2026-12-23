@@ -37,6 +37,8 @@ const explanation=(()=>{
   stop();
   learn=quiz=null;
   app.innerHTML=layout(lesson);
+  const tales=moshiTales.applies();
+  if(tales)$('tutorSkip').innerHTML='تخطَّ الشرح وابدأ الحكاية '+skip;
   // Older mobile engines without container units still need to fit the available row.
   let sizeObserver;
   if(typeof ResizeObserver!=='undefined'&&!window.CSS?.supports('width','1cqh')){
@@ -265,6 +267,7 @@ const explanation=(()=>{
   $('tutorReplay').onclick=()=>jump(parts[previousPart],true);
   $('tutorSkip').onclick=()=>{
    close();
+   if(tales){moshiTales.open();return}
    showStep();
    lessonMusic.start();
    window.scrollTo(0,0);
@@ -290,6 +293,7 @@ const explanation=(()=>{
    if(!asking)finish();
   };
   function finish(){
+   if(tales){close();moshiTales.open();return}
    position=duration;
    ended=true;
    suspend();

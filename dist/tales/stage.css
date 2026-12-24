@@ -57,15 +57,15 @@
 #moshi-lodge .focus-scene{width:100%;border-radius:clamp(16px,2.1cqw,24px);overflow:hidden;background:#51469e;box-shadow:0 3px 0 var(--line)}
 #moshi-lodge .vista{display:block;width:100%;height:auto;direction:ltr}
 #moshi-lodge :is(.vista,.tile,.picks) text{font:1000 34px var(--en);fill:#291756;text-anchor:middle}
-#moshi-lodge .phrase,#moshi-lodge .breakdown{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font:900 calc(var(--zoom)*clamp(19px,3cqw,31px))/1.2 var(--en);padding-top:15px}
+#moshi-lodge .phrase{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font:900 calc(var(--zoom)*clamp(19px,3cqw,31px))/1.2 var(--en);padding-top:15px}
 #moshi-lodge .phrase button{padding:0 .22em;min-width:1.25em;gap:0;background:var(--quiet);border-radius:11px;min-height:1.52em;white-space:nowrap;direction:ltr}
 #moshi-lodge .phrase button b{font:inherit;color:var(--deep)}
-#moshi-lodge .phrase button:is(:hover,[aria-expanded=true],.playing),#moshi-lodge .breakdown button.playing{background:#ffe27e;color:#431b39;box-shadow:0 3px #ecac52}
+#moshi-lodge .phrase button:is(:hover,[aria-expanded=true],.playing){background:#ffe27e;color:#431b39;box-shadow:0 3px #ecac52}
 #moshi-lodge .phrase button:is(:hover,[aria-expanded=true],.playing) b{color:#a42b58}
 #moshi-lodge .phrase.single button{font-size:1.26em;padding:0 .5em}
-#moshi-lodge .listen,#moshi-lodge .phonic-modes{display:flex;justify-content:center;gap:8px;align-items:center;margin:10px auto}
-#moshi-lodge .listen button,#moshi-lodge .hear,#moshi-lodge .phonic-modes button{padding:0 clamp(9px,1.7cqw,20px);font-size:.9em;background:var(--quiet);color:var(--deep);box-shadow:0 3px var(--line)}
-#moshi-lodge .listen :is(.normal,.combine),#moshi-lodge .hear{color:white;background:#057d83;box-shadow:0 3px #005565}
+#moshi-lodge .listen{display:flex;justify-content:center;gap:8px;align-items:center;margin:10px auto}
+#moshi-lodge .listen button,#moshi-lodge .hear{padding:0 clamp(9px,1.7cqw,20px);font-size:.9em;background:var(--quiet);color:var(--deep);box-shadow:0 3px var(--line)}
+#moshi-lodge .listen .normal,#moshi-lodge .hear{color:white;background:#057d83;box-shadow:0 3px #005565}
 #moshi-lodge .listen button.playing,#moshi-lodge .hear.playing{background:#613ac7;color:white;box-shadow:0 3px #432296}
 #moshi-lodge .listen .translate[aria-pressed=true],#moshi-lodge .toSounds{background:var(--golden);color:var(--mauve)}
 #moshi-lodge .listen .translate[aria-pressed=true]:before{content:"✓";font-weight:800}
@@ -81,23 +81,10 @@
 #moshi-lodge .tile svg{width:100%;height:100%;display:block}
 #moshi-lodge .mini .repeat{width:44px;background:#077d83;color:#fff;flex-shrink:0}
 #moshi-lodge .mini .repeat.playing{background:#6b36d4}
-#moshi-lodge .breakdown button{padding:2px .4em;min-width:44px;min-height:50px;font:900 1.13em var(--en);border-radius:14px;background:var(--quiet);box-shadow:0 4px var(--line);color:var(--deep)}
-#moshi-lodge .breakdown button:nth-child(even){background:var(--golden);color:var(--mauve)}
-#moshi-lodge .phonic-modes{gap:1px;font-size:.94em}
-#moshi-lodge .phonic-modes button{box-shadow:none;background:transparent;color:var(--mauve)}
-#moshi-lodge .phonic-modes [aria-pressed=true]{color:var(--plum);background:var(--golden);box-shadow:inset 0 0 0 2px var(--line)}
-#moshi-lodge .listen .hunt{background:var(--golden);color:var(--mauve)}
-#moshi-lodge .listen .hunt[aria-pressed=true]{background:#ffdc70;color:#482537}
-#moshi-lodge .breakdown button.hit{background:#c8f8dd;color:#055a4d;box-shadow:0 4px #30b48f}
-#moshi-lodge .breakdown button.clue{box-shadow:0 0 0 3px #ed9623,0 4px #eeb04e}
 #moshi-lodge .picks button.tried:disabled{opacity:.32}
 #moshi-lodge .picks button.glimmer{border-color:#ffc641;box-shadow:0 0 0 3px #ffd981}
 #moshi-lodge .lodge .picks button:focus-visible{outline-offset:1px}
-@container(max-width:420px){
- #moshi-lodge .phonics .listen{gap:4px}
- #moshi-lodge .phonics .listen button{padding-inline:6px;font-size:13px}
- #moshi-lodge .phonics .combine svg{display:none}
-}
+
 #moshi-lodge .find h3{font:800 1.24em/1.6 var(--ar);color:var(--plum);margin:12px 0}
 #moshi-lodge .hear{font-size:1em;min-height:52px;padding:0 1.2em}
 #moshi-lodge .picks{display:flex;justify-content:center;gap:1.6%;padding:4% 0 2%}
@@ -128,7 +115,6 @@
  #moshi-lodge .listen button{padding:0 9px;gap:4px}
  #moshi-lodge .picks button{border-radius:13px;border-width:2px}
  #moshi-lodge .breakdown{gap:4px}
- #moshi-lodge .breakdown button{padding:0 4px;min-width:clamp(34px,10.5cqw,44px)}
 }
 @container (max-width:380px){
  #moshi-lodge .cap{display:flex;justify-content:space-between;padding-inline:7px}
@@ -163,7 +149,7 @@
 #moshi-lodge .phonicHeading button{background:var(--quiet);color:var(--deep);width:46px;height:46px;border-radius:50%;box-shadow:0 3px var(--line)}
 #moshi-lodge .phonicHeading .playing{background:#ffe270;color:#8b3145;box-shadow:0 3px #ed9e45}
 #moshi-lodge .note{padding:4px;border-radius:10px}
-#moshi-lodge .note.attention{animation:ms-attention 1.65s ease-out 1}
+#moshi-lodge .note.attention,#moshi-lodge .coach span.attention{animation:ms-attention 1.65s ease-out 1}
 @keyframes ms-attention{0%,100%{background:transparent}12%,64%{color:#55292a;background:#ffe172;box-shadow:0 0 0 4px #ffcc3840}}
 #moshi-lodge .counter{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.2cqw,12px);position:relative}
 #moshi-lodge .counter:before{content:"";position:absolute;width:94%;height:4px;background:var(--line)}
@@ -177,8 +163,8 @@
  #moshi-lodge .page{padding:9px}
  #moshi-lodge .advice{min-height:48px}
  #moshi-lodge .areas button{min-height:44px;padding-block:6px}
- #moshi-lodge .listen,#moshi-lodge .phonic-modes{margin-block:6px}
- #moshi-lodge .phrase,#moshi-lodge .breakdown{font-size:clamp(18px,2.9cqw,25px)}
+ #moshi-lodge .listen{margin-block:6px}
+ #moshi-lodge .phrase{font-size:clamp(18px,2.9cqw,25px)}
 }
 @container(max-width:601px){
  #moshi-lodge .portal{mask-image:linear-gradient(#000 84%,transparent)}
@@ -197,7 +183,7 @@
 }
 #moshi-lodge .mini{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){
- #moshi-lodge .note.attention{background:#ffe172;color:#55292a}
+ #moshi-lodge .note.attention,#moshi-lodge .coach span.attention{background:#ffe172;color:#55292a}
 }
 
 /* Garden colours blend into the current theme. Only the painted background is translucent. */
@@ -358,7 +344,7 @@
 #moshi-lodge .shelf{position:absolute;top:8%;width:min(19%,27dvh);height:auto}
 #moshi-lodge .shelfLeft{left:-1%}
 #moshi-lodge .shelfRight{right:-1%;transform:scaleX(-1)}
-#moshi-lodge .phrase,#moshi-lodge .breakdown{font-weight:850;gap:6px}
+#moshi-lodge .phrase{font-weight:850;gap:6px}
 #moshi-lodge .phrase button{background:#eae6ff;color:#392558;box-shadow:inset 0 -2px #7651ce1a}
 #moshi-lodge.dark .phrase button{color:#f7f2ff;background:#483963}
 #moshi-lodge .phrase button:is(:hover,[aria-expanded=true],.playing){color:#422350;background:#ffe57d;box-shadow:0 3px #e4a341}
@@ -410,4 +396,67 @@
  #moshi-lodge .listen button{font-size:14px}
  #moshi-lodge .pager{gap:9px 12px}
  #moshi-lodge .pager .more,#moshi-lodge .pager .prior{font-size:16px}
+}
+
+/* The same scene, word and visual cues stay in place during the listening game. */
+#moshi-lodge .soundPage{
+ --tile:#fff;--lip:#cfc0f1;--rim:#eee6ff;--cue:#ffebbd;--accent:#bc2644;
+ --space:clamp(11px,2cqw,22px);--block:clamp(56px,min(12cqw,9.5dvh),88px)}
+#moshi-lodge.dark .soundPage{--tile:#4c3c67;--lip:#21132e;--rim:#695382;--cue:#49334e;--accent:#ff93a4}
+#moshi-lodge .soundPage .focus-scene{width:min(100%,max(280px,calc(220dvh - 1280px)));margin:auto}
+#moshi-lodge .phonics{display:flex;flex-direction:column;align-items:center}
+#moshi-lodge .soundPage .phonicHeading{position:relative;gap:12px;padding:5px 18px 5px 7px;background:var(--cream);border-radius:40px;box-shadow:0 4px 0 #9c5a331e,0 5px 14px #341f3920;margin:-26px auto 4px}
+#moshi-lodge .phonicHeading b{color:var(--accent);font:1000 clamp(28px,4dvh,40px)/1 var(--en)}
+#moshi-lodge .phonicHeading span{font-size:clamp(15px,2.4cqw,20px);border-left:2px solid var(--line);padding-left:11px}
+#moshi-lodge .coach{display:flex;align-items:center;justify-content:center;gap:11px;max-width:100%;margin:8px 0 12px;min-height:52px}
+#moshi-lodge .coach img{width:clamp(40px,6.5cqw,55px);transform:rotate(5deg)}
+#moshi-lodge .coach.playing img{animation:ms-talk .42s ease infinite alternate}
+@keyframes ms-talk{to{transform:rotate(-4deg) scale(1.08)}}
+#moshi-lodge .coach span{font:600 clamp(15px,2.25cqw,20px)/1.6 var(--ar);color:var(--mauve);background:var(--cue);position:relative;border-radius:16px;padding:8px 13px;text-wrap:balance}
+#moshi-lodge .coach span:before{content:"";position:absolute;right:-6px;top:calc(50% - 7px);width:14px;height:14px;transform:rotate(45deg);background:inherit;border-radius:3px}
+#moshi-lodge .assist{width:44px;height:44px;flex:none;background:#ffdf86;color:#814816;box-shadow:0 3px #de9d3b}
+#moshi-lodge .phonics .breakdown{display:flex;gap:var(--space);direction:ltr;touch-action:none;max-width:100%;user-select:none;-webkit-user-select:none}
+#moshi-lodge .phonics .breakdown button{
+ touch-action:none;position:relative;min-width:0;width:var(--block);aspect-ratio:1.08;border-radius:24%;
+ background:var(--tile);color:var(--deep);border:3px solid var(--rim);box-shadow:0 6px var(--lip),inset 0 -5px #724ccb09;
+ font:1000 calc(var(--block)*.62)/1 var(--en);padding-bottom:.08em;transition:transform .18s,background .15s,opacity .15s}
+#moshi-lodge .breakdown button:is([data-sound="ee"],[data-sound="all"],[data-sound="i_e"]){font-size:calc(var(--block)*.39);width:calc(var(--block)*1.24)}
+#moshi-lodge .phonics .breakdown button:is(.playing,.clue),#moshi-lodge .phonics .joined button{background:#ffe581;color:#64311d;border-color:#ffca47;box-shadow:0 6px #e19827,0 0 18px #ffce5180;transform:translateY(-4px)}
+#moshi-lodge .phonics .breakdown.joined button{transform:translateX(calc(var(--shift)*var(--space)))}
+#moshi-lodge .breakdown button.faint{opacity:.35}
+#moshi-lodge .phonics .breakdown button.hit{background:#b5f3cf;border-color:#51c796;color:#115d4e;box-shadow:0 6px #269c7e}
+#moshi-lodge .breakdown .hit:after{content:"★";position:absolute;top:-14px;right:-8px;color:#ffc72b;font-size:28px;-webkit-text-stroke:1px #ce8223}
+#moshi-lodge .trace,#moshi-lodge .soundStars{display:flex;align-items:center;justify-content:center;height:clamp(43px,6dvh,57px);padding-top:6px;gap:10px;direction:ltr}
+#moshi-lodge .trace svg{width:clamp(145px,26dvh,220px);fill:none;stroke:var(--mauve);opacity:.5;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#moshi-lodge .soundStars i{color:var(--line);font:24px var(--en)}
+#moshi-lodge .soundStars i.earned{color:#ffca36;-webkit-text-stroke:1px #dc891e;animation:ms-earned .45s}
+@keyframes ms-earned{50%{transform:translateY(-4px) scale(1.25)}}
+#moshi-lodge .phonics .soundAction{color:white;gap:12px;background:linear-gradient(#9061fa,#6432d6);box-shadow:0 5px #4925a1,0 7px 14px #6b36bd26,inset 0 2px #ffffff3d;font-size:clamp(17px,2.6cqw,22px);width:min(82%,258px);min-height:clamp(46px,6dvh,57px);border-radius:18px}
+#moshi-lodge .soundAction svg{color:#fff4b7}
+#moshi-lodge .soundAction:disabled{opacity:1}
+#moshi-lodge .soundAction.nudge{animation:ms-earned .68s 2}
+#moshi-lodge .soundMode{font:600 clamp(15px,2cqw,18px)/1.5 var(--ar);color:var(--deep);margin:8px auto 3px;padding:0 14px}
+#moshi-lodge .soundMode b{font:900 20px var(--en)}
+#moshi-lodge .soundPage:has([data-phase=done]) .more{animation:ms-earned .45s}
+@container(max-width:600px){
+ #moshi-lodge .soundPage{--block:clamp(52px,16cqw,74px);--space:clamp(9px,2.9cqw,15px)}
+ #moshi-lodge .coach{gap:8px;margin:4px auto 10px;min-height:60px}
+ #moshi-lodge .coach span{padding:6px 9px}
+ #moshi-lodge .coach img{width:37px}
+ #moshi-lodge .soundPage .phonicHeading{margin-top:-18px;gap:7px}
+ #moshi-lodge .soundPage .phonicHeading span{padding-left:8px}
+ #moshi-lodge .soundPage .pager{padding-top:6px}
+}
+@media(max-height:740px){
+ #moshi-lodge .soundPage .focus-scene{width:min(100%,40dvh)}
+ #moshi-lodge .soundPage .coach{margin:3px auto 8px}
+ #moshi-lodge .soundPage .phonicHeading{margin-top:-14px;padding-block:2px}
+ #moshi-lodge .soundPage .trace,#moshi-lodge .soundPage .soundStars{height:40px}
+ #moshi-lodge .soundPage .soundMode{margin-block:6px 0}
+}
+@media(max-height:525px) and (min-width:610px){
+ #moshi-lodge .soundPage{display:grid;grid-template-columns:3fr 2fr;align-items:center}
+ #moshi-lodge .soundPage .focus-scene{grid-column:2;grid-row:1;width:100%}
+ #moshi-lodge .soundPage .phonics{grid-column:1;grid-row:1;margin-top:12px}
+ #moshi-lodge .soundPage .pager{grid-column:1/-1}
 }

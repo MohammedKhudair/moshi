@@ -8,7 +8,7 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=2','stage.css?v=2','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=3','stage.css?v=3','garden.svg','children.svg','audio/story.json'];
  function prepare(){
   if(!resources)resources=Promise.all(files.map(read)).catch(()=>{resources=null;return null});
   return resources;
@@ -69,9 +69,9 @@ const moshiTales=(()=>{
   full();document.addEventListener('fullscreenchange',full,{signal});
   document.addEventListener('webkitfullscreenchange',full,{signal});
   const en=$('.english'),ar=$('.arabic'),bubble=$('.meaning'),play=$('.play'),next=$('.next'),prev=$('.prev'),stops=all('.stop');
-  const page=$('.page'),mini=$('.mini'),phrase=$('.phrase'),parts=$('.breakdown'),tabs=all('.areas button');
+  const page=$('.page'),mini=$('.mini'),phrase=$('.phrase'),tabs=all('.areas button');
   const totals=[rows.length,deck.length,deck.filter(item=>item[3]).length,games.length];
-  let tab=0,spots=[0,0,0,0],shown=true,spelling=false,view=mode,hintOn=false;
+  let tab=0,spots=[0,0,0,0],shown=true,view=mode,hintOn=false;
   let openWord=null,meaningKey='',playedSound=false,guess=false,repeatList=[],shortList=null,seen=0;
   const completed=totals.map(()=>new Set());
   let index=cue,playing=false,selectedWord,lit=-1;
@@ -116,7 +116,7 @@ const moshiTales=(()=>{
    try{
     if(!context)throw Error('No context');
     if(context.state!=='running')await context.resume();
-    const bank=queue[0].span?'story':queue[0].key.startsWith('line')?'speech':'study';
+    const bank=queue[0].bank||(queue[0].span?'story':queue[0].key.startsWith('line')?'speech':'study');
     const [times,buffer]=await load(bank+(slow?'-slow':''));
     if(signal.aborted||ticket!==token)return;
     function part(i){
@@ -124,7 +124,7 @@ const moshiTales=(()=>{
      const item=queue[i], [at,length,marks]=item.span||times[item.key];
      const from=Math.min(offset,Math.max(0,length-.001));
      source=context.createBufferSource();source.buffer=buffer;
-     source.connect(context.destination);item.element?.classList.add('playing');
+     source.connect(context.destination);item.onstart?.();item.element?.classList.add('playing');
      const start=context.currentTime;
      function update(){
       if(ticket!==token||!source)return;
@@ -146,13 +146,14 @@ const moshiTales=(()=>{
    }catch{
     if(ticket!==token||signal.aborted)return;
     hush();playing=false;controls();ambience();
-    if(view==='room')$('.note').textContent='تعذّر تشغيل الصوت. اضغط للاستماع من جديد.';
+    if(view==='room'&&tab===2)sounds.failed();
+    else if(view==='room')$('.note').textContent='تعذّر تشغيل الصوت. اضغط للاستماع من جديد.';
     else $('.trouble').hidden=false;
    }
   }
   const say=(k,button,slow=false)=>speak([{key:k}],button,null,slow);
   function change(v){
-   hush();playing=false;view=v;dismiss();hideMini();
+   sounds.leave();hush();playing=false;view=v;dismiss();hideMini();
    root.dataset.view=v;
    $('.tale').inert=v==='bridge'||v==='room';
    $('.tale').classList.toggle('offstage',v==='bridge'||v==='room');
@@ -339,7 +340,7 @@ const moshiTales=(()=>{
   $('.review').onclick=()=>{change('room');openArea(tab);tabs[tab].focus({preventScroll:true})};
   $('.leave').onclick=bridge;
   document.addEventListener('visibilitychange',()=>{
-   if(document.hidden){seeking=false;pause()}else ambience();
+   if(document.hidden){seeking=false;sounds.suspend();pause()}else ambience();
   },{signal});
   root.addEventListener('click',e=>{if(!en.contains(e.target))dismiss()});
   root.addEventListener('keydown',e=>{
@@ -403,72 +404,7 @@ const moshiTales=(()=>{
   $('.normal').onclick=()=>listen(false);
   $('.slower').onclick=()=>listen(true);
   $('.translate').onclick=()=>{shown=!shown;applyArabic()};
-  function sequence(){
-   const item=deck[spots[2]];
-   return spelling?[...item[0]]:item[3].split(' ');
-  }
-  let target='',tries=0,hintTimer;
-  const hunts=new Map();
-  function challengeId(){return spots[2]+(spelling?'name':'sound')}
-  function promptHunt(animate){
-   const note=$('.note');
-   $('.hunt').setAttribute('aria-pressed','true');$('.hunt').textContent='أسمع ثانية';
-   note.textContent=spelling?'المس الحرف الذي تسمع اسمه.':'المس الجزء الذي تسمع صوته.';
-   if(animate){
-    note.classList.remove('attention');void note.offsetWidth;note.classList.add('attention');
-    clearTimeout(hintTimer);
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)hintTimer=setTimeout(()=>note.classList.remove('attention'),1650);
-   }
-  }
-  function clearHunt(){
-   target='';tries=0;$('.note').classList.remove('attention');$('.hunt').setAttribute('aria-pressed','false');
-   $('.hunt').textContent='أين الصوت؟';
-   all('.breakdown button').forEach(b=>b.classList.remove('hit','clue'));
-  }
-  function chunkKey(s){return (spelling?'letter':'s_')+s}
-  function pickChunk(s,b){
-   if(!target){say(chunkKey(s),b);return}
-   if(s===target){
-    const task=hunts.get(challengeId());task.index++;task.open=false;mark();
-    clearHunt();b.classList.add('hit');hintOn=false;advice();
-    $('.note').textContent='أحسنت! نسمعها الآن داخل الكلمة.';
-    speak([{key:chunkKey(s),element:b},{key:deck[spots[2]][0],element:$('.whole')}]);
-   }else{
-    ++tries;$('.note').textContent='استمع مرّة أخرى، ثم جرّب جزءًا آخر.';
-    if(tries>1)clue();
-    say(chunkKey(target),$('.hunt'));
-   }
-  }
-  function clue(){
-   [...parts.children].filter(b=>b.dataset.sound===target).forEach(b=>b.classList.add('clue'));
-   $('.note').textContent=spelling?'ابحث عن الحرف المضيء.':'انظر إلى الجزء المضيء. اضغط عليه لتسمعه.';
-  }
-  $('.hunt').onclick=()=>{
-   if(!target){
-    clearHunt();hintOn=false;advice();
-    const task=hunts.get(challengeId())||{index:0};
-    const values=[...new Set(sequence())];
-    target=values[task.index%values.length];
-    promptHunt(!task.open);task.open=true;hunts.set(challengeId(),task);
-   }
-   say(chunkKey(target),$('.hunt'));
-  };
-  function chunks(){
-   clearHunt();
-   $('.spell').setAttribute('aria-pressed',spelling);$('.chunk').setAttribute('aria-pressed',!spelling);
-   $('.phonicHeading b').textContent=deck[spots[2]][0];
-   parts.replaceChildren(...sequence().map(s=>{
-    const b=btn(s==='i_e'?'i…e':s);b.dataset.sound=s;b.onclick=()=>pickChunk(s,b);return b;
-   }));
-  }
-  $('.spell').onclick=()=>{if(spelling)return;spelling=true;openArea(2)};
-  $('.chunk').onclick=()=>{if(!spelling)return;spelling=false;openArea(2)};
-  $('.whole').onclick=()=>{say(deck[spots[2]][0],$('.whole'))};
-  $('.combine').onclick=()=>{
-   if(!target)advice();
-   const list=sequence().map((s,j)=>({key:(spelling?'letter':'s_')+s,element:parts.children[j]}));
-   list.push({key:deck[spots[2]][0],element:$('.whole')});speak(list,$('.combine'),mark);
-  };
+  const sounds=practiceSounds({$,btn,speak,mark});
   function listenGame(){
    const i=spots[3];playedSound=true;
    say(games[i][0],$('.hear'));
@@ -509,16 +445,16 @@ const moshiTales=(()=>{
   function advice(){
    const i=spots[tab],example=deck[i],t=$('.note');
    $('.hint').setAttribute('aria-pressed',hintOn);
-   if(hintOn)t.textContent=tab===0?rows[i][4]:tab===3?games[i][2]:tab===2&&spelling?'ابدأ من اليسار. اضغط كل حرف لتسمع اسمه ثم اجمع الحروف.':example[4];
+   if(hintOn)t.textContent=tab===0?rows[i][4]:tab===3?games[i][2]:example[4];
    else t.textContent=[
     'المس أيّ كلمة لتسمعها وترى معناها.',
     'استمع إلى الكلمة ثم قلها مع موشي.',
-    spelling?'المس كل حرف لتسمع اسمه.':'المس الأجزاء من اليسار ثم اجمعها مع موشي.',
+    '',
     shortList?'نراجع الكلمات التي احتجت فيها إلى مساعدة.':'خذ وقتك. تستطيع تكرار الصوت متى شئت.'
    ][tab];
   }
   $('.hint').onclick=()=>{
-   if(tab===2&&target){clue();say(chunkKey(target),$('.hunt'));return}
+
    hintOn=!hintOn;advice();
    if(tab===3&&hintOn&&!playedSound)listenGame();
   };
@@ -545,7 +481,8 @@ const moshiTales=(()=>{
   }
   function openArea(n){
    if(n!==3)shortList=null;
-   hush();hideMini();tab=n;hintOn=false;
+   sounds.leave();hush();hideMini();tab=n;
+   page.classList.toggle('soundPage',n===2);$('.advice').hidden=n===2;hintOn=false;
    const i=spots[n],isGame=n===3;
    tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===n));
    $('.focus-scene').hidden=isGame;$('.study').hidden=n>1;$('.find').hidden=!isGame;$('.phonics').hidden=n!==2;
@@ -553,13 +490,10 @@ const moshiTales=(()=>{
     const row=n===0?i:deck[i][2];
     scene(row,.92);
     $('.vista').setAttribute('aria-label',rows[row][3]);
-    if(n<2)drawStudy(i);else chunks();
+    if(n<2)drawStudy(i);else sounds.open(deck[i]);
    }else game(i);
-   advice();count();
-   if(n===2){
-    const task=hunts.get(challengeId());
-    if(task?.open){const values=[...new Set(sequence())];target=values[task.index%values.length];promptHunt(false)}
-   }
+   if(n!==2)advice();
+   count();
    host.scrollTop=0;
   }
   tabs.forEach((b,n)=>b.onclick=()=>{if(shortList&&n===3){shortList=null;spots[3]=0}openArea(n)});
@@ -585,7 +519,7 @@ const moshiTales=(()=>{
   };
   const reflow=()=>{position();pin();if(view==='room')count()};
   window.addEventListener('resize',reflow,{signal});
-  cleanup=()=>{clearTimeout(completionTimer);clearTimeout(hintTimer);hush();music.pause();effect.pause()};
+  cleanup=()=>{clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
   change(mode);
   if(mode==='bridge')bridge();
   else{

@@ -6,6 +6,10 @@ function practiceSounds({$,btn,speak,mark}){
  let memory={};
  try{const saved=JSON.parse(localStorage.getItem(memoryKey));if(saved&&typeof saved==='object')memory=saved}catch{}
  let word,groups,spelling=false,tiles=[],order=[],pos,tries,stage='off',idleTimer,drag;
+ // Keep spoken directions local to this visit. A new mode teaches a different skill.
+ const explained=new Set(),introduced=new Set();
+ const exercise=()=>word+(spelling?':names':':sounds');
+ let reminded=false,nextTimer;
  const key=s=>(spelling?'letter':'s_')+s;
  const target=()=>order[pos];
  const guide=(id,text)=>({key:id,element:$('.coach'),onstart(){prompt.textContent=text}});
@@ -25,13 +29,15 @@ function practiceSounds({$,btn,speak,mark}){
  }
  function idle(){
   clearIdle();
-  if(!['intro','ask'].includes(stage))return;
+  // Start counting after playback. Replays may postpone a reminder but never earn a second one.
+  if(!['intro','ask'].includes(stage)||reminded||tries)return;
   idleTimer=setTimeout(()=>{
-   if(document.hidden||box.hidden)return;
-   action.classList.add('nudge');
+   if(document.hidden||box.hidden||reminded||tries)return;
+   reminded=true;
    if(stage==='intro')play([guide('start','اضغط على زر «اسمع معي»')],null);
    else if(stage==='ask')play([question(),repeat()],null);
-  },6000);
+   action.classList.add('nudge');
+  },9000);
  }
  function play(items,done=idle){
   clearIdle();drag=null;letters.classList.remove('joined');
@@ -54,9 +60,10 @@ function practiceSounds({$,btn,speak,mark}){
   action.disabled=next==='win';
  }
  function prepare(){
+  clearTimeout(nextTimer);
   const units=spelling?[...word]:groups;
   order=[...new Set(units)];
-  pos=tries=0;drag=null;
+  pos=tries=0;drag=null;reminded=false;
   letters.classList.remove('joined');
   prompt.classList.remove('attention');
   $('.soundMode span').textContent=spelling?'أصوات الكلمة':'تهجئة الكلمة';
@@ -80,25 +87,40 @@ function practiceSounds({$,btn,speak,mark}){
   word=entry[0];groups=entry[3].split(' ');spelling=false;
   $('.phonicHeading b').textContent=word;
   $('.phonicHeading span').textContent=entry[1];
-  prepare();play([intro()]);
+  prepare();
+  const greeting=firstGreeting();
+  if(greeting)play([greeting]);else idle();
+ }
+ function firstGreeting(){
+  const item=intro(),show=item.onstart;
+  if(introduced.has(item.key))return null;
+  item.onstart=()=>{introduced.add(item.key);show()};
+  return item;
  }
  function demo(includeIntro=false){
   pos=0;clearTiles();setStage('demo');
   prompt.textContent=spelling?'اسمع اسم كلّ حرف':'اسمع كلّ صوت معي';
   const list=tiles.map(b=>({key:key(b.dataset.sound),element:b}));
-  play([...(includeIntro?[intro()]:[]),full(),...list,combined()],startGame);
+  const greeting=includeIntro&&firstGreeting();
+  play([...(greeting?[greeting]:[]),full(),...list,combined()],startGame);
  }
  function startGame(){
   pos=0;clearTiles();setStage('demo');
   order=order.map(s=>({s,score:(Number(memory[key(s)])||0)+Math.random()}))
    .sort((a,b)=>b.score-a.score).map(o=>o.s);
-  play([guide('go','حان دورك!')],ask);
+  if(explained.has(exercise()))ask();
+  else play([guide('go','حان دورك!')],ask);
  }
  function ask(){
-  tries=0;clearTiles();setStage('ask');
-  const hint=question(),show=hint.onstart;
-  prompt.classList.remove('attention');prompt.textContent='استمع جيّدًا';
-  hint.onstart=()=>{show();prompt.classList.add('attention')};
+  tries=0;reminded=false;clearTiles();setStage('ask');
+  const hint=question(),show=hint.onstart,id=exercise();
+  prompt.classList.remove('attention');
+  if(explained.has(id)){
+   show();prompt.classList.add('attention');
+   play([repeat()]);return;
+  }
+  prompt.textContent='استمع جيّدًا';
+  hint.onstart=()=>{explained.add(id);show();prompt.classList.add('attention')};
   // Hear the target again after the instruction so the child can keep it in mind.
   play([repeat(),hint,repeat()]);
  }
@@ -112,13 +134,14 @@ function practiceSounds({$,btn,speak,mark}){
    tiles.forEach(b=>b.classList.toggle('faint',b!==other&&b.dataset.sound!==target()));
    // A repeated letter has more than one valid tile. Avoid telling the child there are only two.
    if(tiles.filter(t=>!t.classList.contains('faint')).length===2)hint=guide('two','اختر واحدًا من الاثنين!');
-   else hint=question();
+   else hint=null;
   }
-  if(tries>=3){
+  if(tries===3){
    tiles.forEach(b=>b.classList.toggle('clue',b.dataset.sound===target()));
    hint=guide('gold','المس المربّع الذهبيّ!');
   }
-  play([hint,repeat()]);
+  if(tries>3)hint=null;
+  play(hint?[hint,repeat()]:[repeat()]);
  }
  function choose(s,b){
   if(stage==='win'||stage==='off')return;
@@ -131,8 +154,9 @@ function practiceSounds({$,btn,speak,mark}){
   if(!tries)remember(-1);
   clearTiles();b.classList.add('hit');pos++;setStage('win');
   const last=pos===order.length;
-  play([{key:key(s),element:b},guide('yes','أحسنت!'),...(last?[combined()]:[])],()=>{
-   if(!last){ask();return}
+  prompt.textContent='أحسنت!';
+  play([{key:key(s),element:b},...(last?[guide('yes','أحسنت!'),combined()]:[])],()=>{
+   if(!last){nextTimer=setTimeout(ask,400);return}
    setStage('done');tiles.forEach(t=>t.classList.add('hit'));
    prompt.textContent='رائع! جمعت كلّ النجوم!';mark();
   });
@@ -185,7 +209,7 @@ function practiceSounds({$,btn,speak,mark}){
   else if(stage==='done')startGame();
   else if(stage!=='win')demo();
  };
- function leave(){clearIdle();drag=null;stage='off';letters.classList.remove('joined')}
+ function leave(){clearTimeout(nextTimer);clearIdle();drag=null;stage='off';letters.classList.remove('joined')}
  function suspend(){
   clearIdle();drag=null;
   if(stage==='demo'||stage==='win')prepare();

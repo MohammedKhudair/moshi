@@ -99,8 +99,8 @@ const moshiTales=(()=>{
   async function load(name){
    if(!context)throw Error('Audio unavailable');
    if(!banks[name]){
-    const path='audio/'+name;
-    banks[name]=Promise.all([name==='story'?story:read(path+'.json').then(JSON.parse),fetch(base+path+'.mp3',{signal})
+    const path='audio/'+name,version=name==='phonics'?'?v=4':'';
+    banks[name]=Promise.all([name==='story'?story:read(path+'.json'+version).then(JSON.parse),fetch(base+path+'.mp3'+version,{signal})
      .then(r=>r.arrayBuffer()).then(bytes=>context.decodeAudioData(bytes))]).catch(error=>{delete banks[name];throw error});
    }
    return banks[name];

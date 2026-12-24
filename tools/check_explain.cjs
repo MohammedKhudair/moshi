@@ -4,7 +4,7 @@ const {parseHTML}=require('linkedom');
 const html=fs.readFileSync('dist/index.html','utf8');
 const sourceNames=[...html.matchAll(/script defer src="(.*?)"/g)].map(match=>match[1].split('?')[0]);
 const disk={};
-const mocking={console,assert,fs,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===6000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
+const mocking={console,assert,fs,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
 let context;
 function create(){
  const {document,window}=parseHTML(html);
@@ -391,9 +391,9 @@ run(`
  mocking.idleHint();await finishClip('start');
  for(let i=0;i<8;i++){
   const word=run("spec.deck["+i+"][0]");
-  if(i){run("clickTale('.more')");await finishClip('introSounds')}
+  if(i)run("clickTale('.more')");
   for(const spelling of [false,true]){
-   if(spelling){run("clickTale('.soundMode')");await finishClip('introNames')}
+   if(spelling){run("clickTale('.soundMode')");if(!i)await finishClip('introNames')}
    else run("clickTale('.soundAction')");
    const parts=Array.from(run("partsForTest()"));
    const key=s=>(spelling?'letter':'s_')+s;
@@ -402,25 +402,44 @@ run(`
    assert(run("findTale('.breakdown').classList.contains('joined')"));
    await finishClip(word);await finishClip('go');
    const left=new Set(parts);
+   let first=true;
    while(left.size){
     const k=currentClip(),part=parts.find(p=>key(p)===k);
     assert(left.delete(part),k);
     const hint=spelling?'askName':part.length>1?'askGroup':'askSound';
-    await finishClip(k);await finishClip(hint);await finishClip(k);
+    await finishClip(k);
+    if(first){await finishClip(hint);await finishClip(k);first=false}
+    assert.equal(typeof mocking.idleHint,'function');
+    assert(run("findTale('.coach span').textContent.includes('انقر')"));
     assert.equal(run('soundPhase()'),'ask');
+    if(!i&&left.size===1){
+     run("clickTale('.soundAction')");await finishClip(k);
+    }
     if(!i&&left.size===2){
      mocking.idleHint();await finishClip(hint);await finishClip(k);
+     assert.equal(mocking.idleHint,null);
+     run("clickTale('.soundAction')");await finishClip(k);
+     assert.equal(mocking.idleHint,null);
      run("pickPart("+parts.findIndex(p=>p!==part)+")");
      await finishClip('slow');await finishClip(k+'-slow');
      run("clickTale('.assist')");await finishClip('two');await finishClip(k+'-slow');
      run("clickTale('.assist')");await finishClip('gold');await finishClip(k+'-slow');
      assert.equal(run("findTale('.clue').dataset.sound"),part);
+     run("clickTale('.assist')");await finishClip(k+'-slow');
+     assert.equal(mocking.idleHint,null);
     }
     run('pickPart('+parts.lastIndexOf(part)+')');
-    await finishClip(k);await finishClip('yes');
+    await finishClip(k);if(!left.size)await finishClip('yes');
    }
    await finishClip(word);assert.equal(run('soundPhase()'),'done');
    assert.equal(run("findTale('.soundStars').children.length"),new Set(parts).size);
+   run("clickTale('.soundAction')");await flush();
+   const replay=currentClip();
+   assert(parts.some(p=>key(p)===replay));
+   await finishClip(replay);assert.equal(typeof mocking.idleHint,'function');
+   mocking.idleHint();
+   await finishClip(spelling?'askName':replay.length>3?'askGroup':'askSound');
+   await finishClip(replay);assert.equal(mocking.idleHint,null);
   }
  }
  run("clickTale('.prior');clickTale('.soundAction')");
@@ -429,7 +448,7 @@ run(`
  run("clickTale('.areas button:nth-child(4)')");
  staleSound();
  assert.equal(mocking.idleHint,null);
- console.log('PASS eight words, voiced hints, repeat sounds, spelling, three levels of help, stars and cancellation.');
+ console.log('PASS eight words, both modes, first instruction only, one idle reminder, replays, assistance and cancellation.');
  run(`
   clickTale('.hear');clickTale('.picks button');clickTale('.picks button:nth-child(2)');
   assert(findTale('.picks .right'));

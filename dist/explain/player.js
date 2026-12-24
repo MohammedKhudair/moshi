@@ -243,7 +243,7 @@ const explanation=(()=>{
     ended=false;
     previousLine=null;
     $('tutorSkip').className='soft';
-    $('tutorSkip').innerHTML='تخطَّ الشرح وابدأ الدرس '+skip;
+    $('tutorSkip').innerHTML=(tales?'تخطَّ الشرح وابدأ الحكاية ':'تخطَّ الشرح وابدأ الدرس ')+skip;
    }
    const continuePlaying=resume||wantsPlay;
    playRequest++;
@@ -293,12 +293,11 @@ const explanation=(()=>{
    if(!asking)finish();
   };
   function finish(){
-   if(tales){close();moshiTales.open();return}
    position=duration;
    ended=true;
    suspend();
    $('tutorSkip').className='primary';
-   $('tutorSkip').innerHTML='ابدأ الدرس '+skip;
+   $('tutorSkip').innerHTML=(tales?'ابدأ الحكاية ':'ابدأ الدرس ')+skip;
    hint.textContent=lesson.goodbye;
   }
   function unavailable(){

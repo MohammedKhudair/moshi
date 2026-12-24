@@ -8,7 +8,7 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html','stage.css','garden.svg','children.svg'];
+ const files=['stage.html?v=2','stage.css?v=2','garden.svg','children.svg','audio/story.json'];
  function prepare(){
   if(!resources)resources=Promise.all(files.map(read)).catch(()=>{resources=null;return null});
   return resources;
@@ -49,7 +49,8 @@ const moshiTales=(()=>{
    notice('تعذّر تحميل الحكاية. يمكنك متابعة الدرس.');
    return;
   }
-  const [markup,css,garden,children]=bundle;
+  const [markup,css,garden,children,storyMap]=bundle;
+  const story=JSON.parse(storyMap);
   shadow.innerHTML='<style>'+css+'</style>'+markup.replace('<!--garden-->',garden).replace('<!--children-->',children);
   const root=shadow.querySelector('#moshi-lodge');
   root.classList.toggle('dark',dark);
@@ -73,14 +74,22 @@ const moshiTales=(()=>{
   let tab=0,spots=[0,0,0,0],shown=true,spelling=false,view=mode,hintOn=false;
   let openWord=null,meaningKey='',playedSound=false,guess=false,repeatList=[],shortList=null,seen=0;
   const completed=totals.map(()=>new Set());
-  let index=cue,playing=false,paused=0,selectedWord,lit=-1;
+  let index=cue,playing=false,selectedWord,lit=-1;
   const music=new Audio(base+'audio/garden.mp3'),effect=new Audio(base+'audio/bloom.mp3');
   music.loop=true;effect.volume=.24;
+  // iOS may ignore the volume property on an HTML audio element.
+  let musicBus;
+  if(context?.createMediaElementSource){
+   musicBus=context.createGain();musicBus.gain.value=0;
+   context.createMediaElementSource(music).connect(musicBus);musicBus.connect(context.destination);
+  }
   function ambience(){
    const muted=lessonMusic.muted();
    $('.music').textContent=muted?'♫ تشغيل الموسيقى':'♫ كتم الموسيقى';
    if(muted||document.hidden||view==='memory'||view==='story'&&!playing){music.pause();effect.pause();return}
-   music.volume=playing?.085:view==='bridge'?.16:.06;
+   const level=playing?.17:view==='bridge'?.16:.06;
+   if(musicBus)musicBus.gain.value=level;
+   else music.volume=level;
    if(music.paused)music.play().catch(()=>{});
   }
   $('.music').onclick=()=>{lessonMusic.toggle(true);ambience()};
@@ -91,7 +100,7 @@ const moshiTales=(()=>{
    if(!context)throw Error('Audio unavailable');
    if(!banks[name]){
     const path='audio/'+name;
-    banks[name]=Promise.all([read(path+'.json').then(JSON.parse),fetch(base+path+'.mp3',{signal})
+    banks[name]=Promise.all([name==='story'?story:read(path+'.json').then(JSON.parse),fetch(base+path+'.mp3',{signal})
      .then(r=>r.arrayBuffer()).then(bytes=>context.decodeAudioData(bytes))]).catch(error=>{delete banks[name];throw error});
    }
    return banks[name];
@@ -107,13 +116,13 @@ const moshiTales=(()=>{
    try{
     if(!context)throw Error('No context');
     if(context.state!=='running')await context.resume();
-    const bank=queue[0].key.startsWith('line')?'speech':'study';
+    const bank=queue[0].span?'story':queue[0].key.startsWith('line')?'speech':'study';
     const [times,buffer]=await load(bank+(slow?'-slow':''));
     if(signal.aborted||ticket!==token)return;
     function part(i){
      if(ticket!==token||signal.aborted)return;
-     const item=queue[i], [at,length,marks]=times[item.key];
-     const from=Math.min(offset,Math.max(0,length-.03));
+     const item=queue[i], [at,length,marks]=item.span||times[item.key];
+     const from=Math.min(offset,Math.max(0,length-.001));
      source=context.createBufferSource();source.buffer=buffer;
      source.connect(context.destination);item.element?.classList.add('playing');
      const start=context.currentTime;
@@ -148,7 +157,7 @@ const moshiTales=(()=>{
    $('.tale').inert=v==='bridge'||v==='room';
    $('.tale').classList.toggle('offstage',v==='bridge'||v==='room');
    $('.bridge').hidden=v!=='bridge';$('.lodge').hidden=v!=='room';
-   $('.memory').hidden=!memory;$('.actions').hidden=memory;
+   $('.chapters').hidden=memory;$('.memory').hidden=!memory;$('.actions').hidden=memory;
    $('.trouble').hidden=true;bar.hidden=v==='room';
    host.scrollTop=0;ambience();
   }
@@ -164,7 +173,7 @@ const moshiTales=(()=>{
    bubble.style.setProperty('--point',(x-mid+half)+'px');
   }
   function showLine(i){
-   dismiss();index=i;lit=-1;paused=0;
+   dismiss();index=i;lit=-1;
    const [,,text,arabic]=rows[i];
    ar.textContent=arabic;
    en.replaceChildren(...text.split(' ').map(w=>{
@@ -179,65 +188,158 @@ const moshiTales=(()=>{
     return b;
    }));
    $('.land').setAttribute('aria-label',arabic);
-   scene(i,0);controls();
+   scene(i,0);
   }
-  const chapter=()=>starts.filter(s=>index>=s).length-1;
+  // Story time is relative to one chapter, including the short pauses between sentences.
+  // The same clock drives the artwork, the text, the scrubber and the active word.
+  const seek=$('.scrub'),auto=$('.auto');
+  const lines=rows.map((row,i)=>story['line'+i]);
+  const chapters=starts.map((first,c)=>{
+   const last=(starts[c+1]||rows.length)-1,at=lines[first][0];
+   return {first,last,at,duration:lines[last][0]+lines[last][1]-at};
+  });
   const doneScenes=new Set();
-  function controls(p=0){
-   const c=chapter(),end=starts[c+1]||rows.length;
-   const percent=100*(index-starts[c]+p)/(end-starts[c]);
+  const names=stops.map(b=>b.getAttribute('aria-label'));
+  let current=0,seconds=0,automatic=false,finished=false,seeking=false,resumeSeek=false;
+  let lastClock=-1,completionTimer;
+  const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+  function controls(){
    stops.forEach((b,j)=>{
-    b.classList.toggle('done',doneScenes.has(j));
-    b.setAttribute('aria-current',j===c?'step':'false');
-    if(j===c)b.style.setProperty('--p',percent+'%');
+    const done=doneScenes.has(j);
+    b.classList.toggle('done',done);
+    b.setAttribute('aria-label',names[j]+(done?'، مكتمل':''));
+    b.setAttribute('aria-current',j===current?'step':'false');
    });
-   $('.rail').style.setProperty('--advance',Math.min(100,50*c+percent/2)+'%');
-   prev.disabled=c===0;
-   next.querySelector('span').textContent=c===2?'نختار':'التالي';
-   play.setAttribute('aria-label',playing?'إيقاف مؤقت':'شغّل الحكاية');
+   prev.disabled=current===0;
+   next.querySelector('span').textContent=current===chapters.length-1?'أكمل':'التالي';
+   play.setAttribute('aria-label',playing?'إيقاف مؤقت':finished?'إعادة المقطع الحالي':'تشغيل المقطع');
    play.querySelector('path').setAttribute('d',playing?'M5 4h6v20H5zM17 4h6v20h-6z':'M6 4Q6 1 9 3L24 12Q27 14 24 16L9 25Q6 27 6 24Z');
   }
-  let fraction=0;
+  function syncChapter(time,voiced=false){
+   const {at,first,last,duration}=chapters[current];
+   seconds=clamp(time,0,duration);
+   const absolute=at+seconds;
+   let i=first;
+   while(i<last&&lines[i+1][0]<=absolute)i++;
+   const [start,length,marks]=lines[i],t=clamp(absolute-start,0,length);
+   if(index!==i||!en.children.length)showLine(i);
+   let word=-1;
+   if(t<length)while(word+1<marks.length&&marks[word+1]<=t)word++;
+   if(lit!==word){
+    en.children[lit]?.classList.remove('speaking');
+    en.children[word]?.classList.add('speaking');lit=word;
+   }
+   scene(i,t/length,voiced&&t<length);
+   const percent=(100*seconds/duration).toFixed(2)+'%';
+   seek.value=String(seconds);
+   seek.style.setProperty('--progress-x',percent);
+   stops[current].style.setProperty('--p',percent);
+   const whole=Math.floor(seconds);
+   if(whole!==lastClock){
+    lastClock=whole;
+    $('.elapsed').textContent=stamp(whole);
+    seek.setAttribute('aria-valuetext',stamp(whole)+' من '+stamp(duration));
+   }
+  }
   function pause(){
-   hush();playing=false;controls(fraction);ambience();
+   clearTimeout(completionTimer);
+   hush();playing=false;controls();ambience();
+  }
+  function advance(){
+   if(current===chapters.length-1)bridge();
+   else selectChapter(current+1);
+  }
+  function endChapter(){
+   playing=false;finished=true;
+   doneScenes.add(current);
+   syncChapter(chapters[current].duration);
+   controls();ambience();
+   if(automatic)completionTimer=setTimeout(()=>{
+    if(automatic&&view==='story'&&finished&&!signal.aborted)advance();
+   },850);
   }
   function start(){
-   // An automatic handoff from a long explanation may need a fresh tap on iOS.
    if(context?.state==='suspended'&&navigator.userActivation?.isActive===false){
     pause();return;
    }
-   dismiss();playing=true;controls(fraction);ambience();$('.trouble').hidden=true;
-   if(index===friendsTale.id('flower')&&!paused&&!lessonMusic.muted()){effect.currentTime=0;effect.play().catch(()=>{})}
+   clearTimeout(completionTimer);
+   dismiss();playing=true;finished=false;controls();ambience();$('.trouble').hidden=true;
+   const c=chapters[current],bloom=lines[friendsTale.id('flower')][0]-c.at;
    let lastPaint=-1;
-   speak([{key:'line'+index}],null,()=>{
-    if(memory){pause();en.children[lit]?.classList.remove('speaking');scene(index,1);return}
-    if(starts.includes(index+1)||index===rows.length-1)doneScenes.add(chapter());
-    if(index===rows.length-1){bridge();return}
-    paused=0;fraction=1;scene(index,1);controls(1);
-    timer=setTimeout(()=>jump(index+1),starts.includes(index+1)?930:440);
-   },false,paused,(t,p,n)=>{
-    paused=t;fraction=p;
-    if(n!==lit){en.children[lit]?.classList.remove('speaking');en.children[n]?.classList.add('speaking');lit=n}
-    if(t-lastPaint<.034)return;lastPaint=t;
-    scene(index,p,true);stops[chapter()].style.setProperty('--p',(100*(index-starts[chapter()]+p)/((starts[chapter()+1]||rows.length)-starts[chapter()]))+'%');
+   // Pass a bounded slice to Web Audio. A seek never crosses a chapter boundary.
+   speak([{key:'story',span:[c.at,c.duration,[]]}],null,endChapter,false,seconds,t=>{
+    if(t-lastPaint<.03)return;
+    lastPaint=t;
+    if(seconds<bloom&&t>=bloom&&!lessonMusic.muted()){
+     effect.currentTime=0;effect.play().catch(()=>{});
+    }
+    syncChapter(t,true);
    });
   }
-  function jump(i){
-   hush();fraction=0;showLine(i);start();
+  function selectChapter(c){
+   if(c<0||c>=chapters.length)return;
+   pause();dismiss();seeking=false;
+   current=c;finished=false;lastClock=-1;
+   const {duration}=chapters[c];
+   seek.max=String(duration);
+   $('.duration').textContent=stamp(duration);
+   syncChapter(0);start();
   }
-  function bridge(){change('bridge');$('.rush').focus({preventScroll:true})}
-  play.onclick=()=>playing?pause():start();
-  prev.onclick=()=>jump(starts[chapter()-1]);
-  next.onclick=()=>chapter()===2?bridge():jump(starts[chapter()+1]);
-  stops.forEach((b,i)=>b.onclick=()=>jump(starts[i]));
-  $('.rewind').onclick=()=>jump(index);
+  function beginSeek(){
+   if(seeking)return;
+   seeking=true;resumeSeek=playing;
+   pause();dismiss();
+  }
+  function finishSeek(){
+   if(!seeking)return;
+   seeking=false;
+   if(document.hidden||view!=='story')return;
+   if(seconds>=chapters[current].duration-.011)endChapter();
+   else if(resumeSeek)start();
+   else controls();
+  }
+  seek.oninput=()=>{
+   beginSeek();finished=false;
+   syncChapter(Number(seek.value));
+  };
+  // A keyboard step is one second, while touch dragging keeps sub-second precision.
+  seek.onkeydown=e=>{
+   const delta={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+   if(!delta||seeking)return;
+   e.preventDefault();beginSeek();finished=false;
+   syncChapter(seconds+delta);finishSeek();
+  };
+  seek.onchange=finishSeek;
+  seek.onblur=finishSeek;
+  seek.onpointercancel=finishSeek;
+  auto.onclick=()=>{
+   automatic=!automatic;auto.setAttribute('aria-checked',String(automatic));
+   if(!automatic)clearTimeout(completionTimer);
+   else if(finished)advance();
+  };
+  function bridge(){clearTimeout(completionTimer);change('bridge');$('.rush').focus({preventScroll:true})}
+  play.onclick=()=>playing?pause():finished?selectChapter(current):start();
+  prev.onclick=()=>selectChapter(current-1);
+  next.onclick=advance;
+  stops.forEach((b,i)=>b.onclick=()=>selectChapter(i));
+  $('.restart').onclick=()=>selectChapter(current);
+  function replayMemory(){
+   dismiss();showLine(cue);$('.trouble').hidden=true;
+   speak([{key:'line'+cue}],null,()=>{
+    en.children[lit]?.classList.remove('speaking');lit=-1;scene(cue,1);
+   },false,0,(_t,p,n)=>{
+    if(n!==lit){en.children[lit]?.classList.remove('speaking');en.children[n]?.classList.add('speaking');lit=n}
+    scene(cue,p,true);
+   });
+  }
+  $('.rewind').onclick=replayMemory;
   $('.backQuiz').onclick=leave;
-  $('.tell').onclick=()=>{change('story');doneScenes.clear();jump(0)};
+  $('.tell').onclick=()=>{change('story');doneScenes.clear();selectChapter(0)};
   $('.rush').onclick=$('.direct').onclick=exercises;
   $('.review').onclick=()=>{change('room');openArea(tab);tabs[tab].focus({preventScroll:true})};
   $('.leave').onclick=bridge;
   document.addEventListener('visibilitychange',()=>{
-   if(document.hidden)pause();else ambience();
+   if(document.hidden){seeking=false;pause()}else ambience();
   },{signal});
   root.addEventListener('click',e=>{if(!en.contains(e.target))dismiss()});
   root.addEventListener('keydown',e=>{
@@ -425,7 +527,10 @@ const moshiTales=(()=>{
    const i=retry?shortList.indexOf(spots[3]):spots[tab],length=retry?shortList.length:totals[tab],final=i===length-1;
    $('.prior').disabled=i===0;
    const counter=$('.counter');
-   const windowSize=page.clientWidth<427?3:5;
+   const total=$('.pageTotal');
+   total.textContent=String(length);
+   total.setAttribute('aria-label','المجموع '+length);
+   const windowSize=page.clientWidth<556?3:5;
    const start=clamp(i-Math.floor(windowSize/2),0,Math.max(0,length-windowSize));
    counter.replaceChildren(...Array.from({length:Math.min(length,windowSize)},(_,j)=>{
     const n=start+j,pos=retry?shortList[n]:n,b=btn(String(n+1));
@@ -480,12 +585,12 @@ const moshiTales=(()=>{
   };
   const reflow=()=>{position();pin();if(view==='room')count()};
   window.addEventListener('resize',reflow,{signal});
-  cleanup=()=>{clearTimeout(hintTimer);hush();music.pause();effect.pause()};
+  cleanup=()=>{clearTimeout(completionTimer);clearTimeout(hintTimer);hush();music.pause();effect.pause()};
   change(mode);
   if(mode==='bridge')bridge();
   else{
-   play.focus({preventScroll:true});
-   jump(cue);
+   if(memory){$('.backQuiz').focus({preventScroll:true});replayMemory()}
+   else{play.focus({preventScroll:true});selectChapter(0)}
   }
  }
  return {open,close,prepare,applies};

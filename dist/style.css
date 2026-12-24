@@ -1,3 +1,4 @@
+@font-face{font-family:Readex;src:url(assets/ReadexPro.ttf) format("truetype");font-weight:160 700;font-display:swap}
 @font-face{font-family:Alex;src:url(assets/Alexandria.ttf) format("truetype");font-weight:100 900;font-display:swap}
 @font-face{font-family:Nunito;src:url(assets/Nunito.ttf) format("truetype");font-weight:200 1000;font-display:swap}
 :root{--ink:#20214f;--text:#525677;--purple:#6841e6;--soft:#f0ecff;--bg:#fafaff;--border:#e6e5f2;--green:#087e65;--sans:Nunito,Alex,sans-serif;color:var(--ink);font-family:var(--sans);font-synthesis:none;background:var(--bg)}

@@ -38,7 +38,16 @@
 </defs>
  </svg>
 <div class="tale">
-<div class="valley">
+<nav class="chapters" aria-label="مقاطع الحكاية">
+ <button type="button" role="switch" class="auto" aria-label="التنقّل التلقائي بين المقاطع" aria-checked="false"><i aria-hidden="true"></i><span>تلقائي</span></button>
+ <div class="rail" role="group" aria-label="مشاهد الحكاية">
+  <button class="stop" type="button" aria-label="المشهد الأول، بذرة في المدرسة"><span>1</span><svg class="checked" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.7 5L20 6" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4" fill="none"/></svg></button>
+  <button class="stop" type="button" aria-label="المشهد الثاني، قطرة ماء"><span>2</span><svg class="checked" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.7 5L20 6" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4" fill="none"/></svg></button>
+  <button class="stop" type="button" aria-label="المشهد الثالث، زهرة الأصدقاء"><span>3</span><svg class="checked" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.7 5L20 6" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4" fill="none"/></svg></button>
+ </div>
+ <button type="button" class="restart" aria-label="إعادة المقطع الحالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>إعادة</button>
+</nav>
+<div class="screen"><div class="valley">
 <svg class="land" viewBox="0 0 1080 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="موشي وأصدقاؤه في الحديقة المدرسية">
 <!--children--><g id="ms-world"><g id="ms-background">
 <rect width="1080" height="540" fill="url(#ms-sky)"/>
@@ -156,7 +165,7 @@
 </g>
 </svg>
 <h2 class="book"><span>✦</span> حديقة الأصدقاء <span>✦</span></h2>
-</div>
+</div></div>
 <div class="read">
  <div class="english" dir="ltr" lang="en" aria-live="polite"></div>
  <div class="arabic"></div>
@@ -165,10 +174,9 @@
 </div>
 <div class="trouble" role="status" hidden>تعذّر تشغيل الصوت. جرّب التشغيل مرّة أخرى.</div><div class="memory" hidden><button class="rewind">أسمع اللقطة ثانية</button><button class="backQuiz">أعود للتمرين</button></div><div class="row actions" aria-label="التنقّل في الحكاية">
  <button type="button" class="move prev" aria-label="المشهد السابق"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>السابق</button>
- <div class="rail" aria-label="مشاهد الحكاية">
-  <button class="stop" type="button" aria-label="المشهد الأول، بذرة في المدرسة"><span>1</span></button>
-  <button class="stop" type="button" aria-label="المشهد الثاني، قطرة ماء"><span>2</span></button>
-  <button class="stop" type="button" aria-label="المشهد الثالث، زهرة الأصدقاء"><span>3</span></button>
+ <div class="timeline" dir="ltr">
+  <input type="range" class="scrub" aria-label="موضع التشغيل في المقطع الحالي" min="0" max="1" step="0.01" value="0">
+  <div class="clock" aria-hidden="true"><span class="elapsed">0:00</span><span class="duration"></span></div>
  </div>
  <button class="play" type="button" aria-label="شغّل الحكاية"><svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="M6 4Q6 1 9 3L24 12Q27 14 24 16L9 25Q6 27 6 24Z"/></svg></button>
  <button class="move next" type="button"><span>التالي</span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg></button>
@@ -278,10 +286,9 @@
  </div>
 </div>
 <section class="lodge" aria-label="غرفة تدريب موشي" hidden>
- <svg class="wall" viewBox="0 0 1080 780" preserveAspectRatio="none" aria-hidden="true">
+ <div class="roomArt" aria-hidden="true">
+ <svg class="rafters" viewBox="0 0 1080 211" preserveAspectRatio="xMidYMin meet">
  <defs>
-  <linearGradient id="ms-wall" x2="0" y2="1"><stop stop-color="#9c4c4c"/><stop offset=".23" stop-color="#e8965f"/><stop offset=".77" stop-color="#efac65"/><stop offset="1" stop-color="#8d3a40"/></linearGradient>
-  <pattern id="ms-panels" width="95" height="820" patternUnits="userSpaceOnUse"><path d="M1 0V820" stroke="#893431" stroke-width="4" opacity=".25"/><path d="M5 0V820" stroke="#ffdb8d" stroke-width="3" opacity=".4"/></pattern>
   <g id="ms-books">
    <rect x="0" y="0" width="158" height="23" rx="5" fill="url(#ms-wood)" stroke="#6f3333" stroke-width="6"/>
    <rect x="9" y="-95" width="27" height="92" rx="5" fill="#538bb1"/><rect x="36" y="-105" width="20" height="102" rx="4" fill="#ef6770"/><rect x="57" y="-78" width="28" height="75" rx="4" fill="#35b699"/>
@@ -301,17 +308,15 @@
    <rect x="51" y="157" width="80" height="14" rx="6" fill="#ffb066"/>
   </g>
  </defs>
- <rect width="1080" height="780" fill="url(#ms-wall)"/><rect width="1080" height="670" fill="url(#ms-panels)"/>
- <ellipse cx="546" cy="318" rx="554" ry="525" fill="url(#ms-glow)" opacity=".8"/>
  <path d="M0 112L261 0H0ZM1080 112L819 0H1080Z" fill="#914043"/>
  <path d="M0 122L276 0M1080 122L804 0" stroke="#652e3c" stroke-width="33"/><path d="M0 122L276 0M1080 122L804 0" stroke="#bf6549" stroke-width="22"/>
- <path d="M0 662H1080V780H0Z" fill="#9e5144"/><path d="M0 680H1080M0 731H1080M190 665L68 780M890 665L1012 780" stroke="#753740" fill="none" stroke-width="5"/>
- <ellipse cx="540" cy="746" rx="480" ry="91" fill="#8d476c" stroke="#ffb57d" stroke-width="12"/>
- <use href="#ms-bookcase"/><use href="#ms-bookcase" transform="translate(1080 0) scale(-1 1)"/>
  <path d="M160 0V107M920 0V107" stroke="#7b3531" stroke-width="5"/>
  <use href="#ms-lamp" transform="translate(160 129) scale(1.4)"/><use href="#ms-lamp" transform="translate(920 129) scale(1.4)"/>
  <use href="#ms-spark" x="113" y="91"/><use href="#ms-spark" x="971" y="96"/>
  </svg>
+ <svg class="shelf shelfLeft" viewBox="-15 40 208 1550" preserveAspectRatio="xMidYMin meet"><use href="#ms-bookcase" y="890"/><use href="#ms-bookcase" y="445"/><use href="#ms-bookcase"/></svg>
+ <svg class="shelf shelfRight" viewBox="-15 40 208 1550" preserveAspectRatio="xMidYMin meet"><use href="#ms-bookcase" y="890"/><use href="#ms-bookcase" y="445"/><use href="#ms-bookcase"/></svg>
+ </div>
  <header class="cap">
   <button class="leave" aria-label="العودة إلى الجسر"><svg viewBox="0 0 24 24"><use href="#ms-back"/></svg></button>
   <h2>غرفة تدريب موشي</h2>
@@ -359,8 +364,11 @@
     <div class="note" aria-live="polite"></div>
    </div>
    <div class="pager">
-    <button class="prior"><svg viewBox="0 0 24 24"><use href="#ms-back"/></svg>السابق</button>
-    <nav class="counter" aria-label="صفحات التدريب"></nav>
+    <button class="prior" aria-label="السابق"><svg viewBox="0 0 24 24"><use href="#ms-back"/></svg>السابق</button>
+    <div class="pages">
+     <nav class="counter" aria-label="صفحات التدريب"></nav>
+     <span class="pageTotal" dir="ltr"></span>
+    </div>
     <button class="more"><span>التالي</span><svg viewBox="0 0 24 24"><use href="#ms-go"/></svg></button>
    </div>
    <div class="mini" hidden>

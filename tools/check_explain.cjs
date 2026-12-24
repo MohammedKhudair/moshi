@@ -62,11 +62,13 @@ const ctx=mocking.window.AudioContext=class{
   return {gain:{setTargetAtTime(v){audioEvents.push(v)}},connect(){},disconnect(){audioEvents.push('cut')}}
  }
  decodeAudioData(bytes){assert(bytes.length>300000);return Promise.resolve(bytes)}
- createBufferSource(){return {connect(){},disconnect(){},start(){if(!this.loop){mocking.voice=this;return}audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
+ createBufferSource(){return {clock:this,connect(){},disconnect(){},start(when,offset,duration){if(!this.loop){
+  Object.assign(this,{offset,duration,startedAt:this.clock.currentTime});mocking.voice=this;return}audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
 }
 mocking.AbortController=AbortController;
 mocking.fetch=async file=>{
  loads.push(file)
+ file=file.split('?')[0]
  return {ok:true,text:async()=>fs.readFileSync('dist/'+file,'utf8'),arrayBuffer:async()=>fs.readFileSync('dist/'+file)}
 }
 mocking.Audio.prototype.play=function(){
@@ -243,6 +245,11 @@ run(`
   }
   assert.equal(solvedCount,2);
   f.currentTime=friendsTrack.duration;f.paused=true;f.ended=true;f.onended();
+  assert(!$('talesShell'));
+  assert($('tutorSkip').textContent.includes('ابدأ الحكاية'));
+  assert($('tutorSkip').classList.contains('primary'));
+  assert.equal(JSON.stringify(data),oldProgress);
+  $('tutorSkip').click();
   assert($('talesShell'));
   assert.equal(JSON.stringify(data),oldProgress);
  `);
@@ -286,15 +293,75 @@ run(`
    }
   }
  `);
- for(let i=0;i<37;i++){
-  await flush();
-  run(`assert.equal(findTale('.arabic').textContent,spec.rows[${i}][3]);assert(findTale('.trouble').hidden)`);
-  assert(mocking.voice.onended);mocking.voice.onended();
+
+ await flush();
+ run(`
+  const track=bank('story'),scrubber=findTale('.scrub');
+  const activeScene=()=>findTale('.stop[aria-current=step]');
+  assert.equal(findTale('.auto').getAttribute('aria-checked'),'false');
+  assert.equal(findTale('.actions').children.length,4);
+  assert(findTale('.actions .prev svg')&&findTale('.actions .next svg'));
+  assert(findTale('.chapters .restart'));
+  assert(findTale('.prev').disabled);
+  assert.equal(activeScene().textContent,'1');
+  const jumpChapter=t=>{scrubber.value=String(t);scrubber.oninput();scrubber.onchange()};
+ `);
+ const spans=run("track");
+ function checkChapter(first,end){
+  const v=mocking.voice;
+  assert.equal(v.offset,spans['line'+first][0]);
+  const last=spans['line'+(end-1)];
+  assert(Math.abs(v.duration-last[0]-last[1]+v.offset)<.001);
+  assert.equal(run('Number(scrubber.max)'),v.duration);
+  for(let i=first;i<end;i++){
+   const [at,,marks]=spans['line'+i];
+   v.clock.currentTime=v.startedAt+at-v.offset+marks[0]+.01;
+   frame();
+   run(`assert.equal(findTale('.arabic').textContent,spec.rows[${i}][3]);
+        assert(findTale('.trouble').hidden);
+        assert(findTale('.english .speaking'))`);
+  }
+  v.onended();
  }
+ checkChapter(0,10);
+ run(`
+  assert.equal(activeScene().textContent,'1');
+  assert(activeScene().classList.contains('done'));
+  assert.equal(Number(scrubber.value),Number(scrubber.max));
+  clickTale('.play');
+ `);
+ await flush();
+ assert.equal(mocking.voice.offset,0);
+ const oldEnd=mocking.voice.onended;
+ run("jumpChapter(track.line5[0]+.02);assert.equal(findTale('.arabic').textContent,spec.rows[5][3]);");
+ await flush();
+ assert(Math.abs(mocking.voice.offset-spans.line5[0]-.02)<.001);
+ run("clickTale('.play');jumpChapter(1);scrubber.onkeydown({key:'ArrowRight',preventDefault(){}});assert.equal(findTale('.play').getAttribute('aria-label'),'تشغيل المقطع');clickTale('.play')");
+ await flush();
+ assert.equal(mocking.voice.offset,2);
+ run("clickTale('.next')");
+ await flush();
+ oldEnd();
+ run("assert.equal(activeScene().textContent,'2');assert(!activeScene().classList.contains('done'));jumpChapter(3);clickTale('.restart')");
+ await flush();
+ checkChapter(10,22);
+ run("assert.equal(activeScene().textContent,'2');assert(activeScene().classList.contains('done'));clickTale('.prev');clickTale('.next');clickTale('.auto');assert.equal(findTale('.auto').getAttribute('aria-checked'),'true')");
+ await flush();
+ mocking.voice.onended();
+ await flush();
+ run("assert.equal(activeScene().textContent,'3');assert(findTale('.bridge').hidden)");
+ checkChapter(22,37);
+ console.log('PASS manual handoff, chapter scrubbing, timed captions, replay, stale callbacks and optional automatic advance.');
  run(`
   assert(!findTale('.bridge').hidden);
   assert.equal(JSON.stringify(data),beforeTale);
   clickTale('.review');
+  assert(findTale('.prior svg')&&findTale('.more svg'));
+  [37,24,8,9].forEach((total,i)=>{
+   clickTale('.areas button:nth-child('+(i+1)+')');
+   assert.equal(findTale('.pageTotal').textContent,String(total));
+  });
+  clickTale('.areas button');
   assert.equal(findTale('.phrase button').textContent,'One');
   clickTale('.phrase button');assert(!findTale('.mini').hidden);
   clickTale('.slower');

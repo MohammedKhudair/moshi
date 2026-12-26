@@ -1,5 +1,5 @@
 // Sentence practice and the illustrated reader share the lesson's actors, voices and audio context.
-function createSentenceJourney({mount,markup,css,land,defs,dark,ctx,load,duck,signal,exercises,setBook,inviteNext,toggleMusic}){
+function createSentenceJourney({mount,markup,css,land,defs,dark,ctx,load,duck,signal,exercises,setBook,inviteNext,growShelf,toggleMusic}){
 // Keep effects independent of word highlighting and the voice queue.
 const landingSounds=new Set();
 let impactBuffer;
@@ -225,6 +225,7 @@ function navigate(){
   el.setAttribute('aria-current',i===station?'step':'false');
  });
  $('#station small').textContent=(reviewList?'المراجعة':'المحطة '+names[station])+'  ·  أكملت '+label(done.size)+' من ٨';
+ growShelf?.(done.size);
  $('#station').dataset.seed=done.size>5?'🌻':done.size>2?'🌿':'🌱';
  saveMemory();
  ui.pages.replaceChildren(...order.map(i=>{

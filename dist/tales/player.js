@@ -17,7 +17,7 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=3','stage.css?v=4','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=4','stage.css?v=5','garden.svg','children.svg','audio/story.json'];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=1','journey.css?v=1'].map(read))
    .catch(()=>{lessonResources=null;return null});
@@ -179,6 +179,13 @@ const moshiTales=(()=>{
   const desk=$('.desk');
   desk.append(mount);
   const lodge=$('.lodge');
+  let sentenceCount=0;
+  function growShelf(sentences=sentenceCount){
+   sentenceCount=sentences;
+   const progress=completed.reduce((sum,set)=>sum+set.size,sentences);
+   $('.cozy').dataset.growth=progress>=3?'flower':progress?'leaves':'seed';
+  }
+  growShelf();
   function setBook(open){
    lodge.classList.toggle('readingBook',open);
    $('.cap').hidden=$('.areas').hidden=open;
@@ -196,7 +203,7 @@ const moshiTales=(()=>{
       if(!parts||signal.aborted)return;
       const [markup,css]=parts;
       journey=createSentenceJourney({mount,markup,css,...artwork,dark,ctx:context,load,duck,signal,exercises,
-       setBook,inviteNext,toggleMusic:()=>$('.music').click()});
+       setBook,inviteNext,growShelf,toggleMusic:()=>$('.music').click()});
       for(const [line,k] of storyWords)journey.rememberWord(line,k);
       storyWords.length=0;
      }).catch(()=>{journey=null});
@@ -453,7 +460,7 @@ const moshiTales=(()=>{
   $('.toSounds').onclick=()=>{spots[2]=spots[1];openArea(2)};
   function mark(prompt=true){
    const first=!completed[tab].has(spots[tab]);
-   completed[tab].add(spots[tab]);count();
+   completed[tab].add(spots[tab]);count();growShelf();
    if(prompt&&first)inviteNext($('.more'));
   }
   function listen(slow){

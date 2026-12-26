@@ -4,7 +4,7 @@ const {parseHTML}=require('linkedom');
 const html=fs.readFileSync('dist/index.html','utf8');
 const sourceNames=[...html.matchAll(/script defer src="(.*?)"/g)].map(match=>match[1].split('?')[0]);
 const disk={};
-const mocking={console,assert,fs,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
+const mocking={console,assert,fs,performance,innerWidth:800,innerHeight:700,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
 let context;
 function create(){
  const {document,window}=parseHTML(html);
@@ -13,6 +13,10 @@ function create(){
  document.exitFullscreen=()=>{document.fullscreenElement=null;document.dispatchEvent(new window.Event('fullscreenchange'))};
  window.HTMLElement.prototype.scrollIntoView=()=>{};
  window.HTMLElement.prototype.focus=()=>{};
+ window.HTMLElement.prototype.animate=function(frames){
+  if(frames.some(f=>f.transform==='translateY(-7px)'))this.cues=(this.cues||0)+1;
+  return {cancel(){},finished:Promise.resolve()};
+ };
  const history={pushState(a,b,hash){mocking.location.hash=hash}};
  context=vm.createContext({...mocking,document,history});
  for(const name of sourceNames)vm.runInContext(fs.readFileSync('dist/'+name,'utf8'),context,{filename:name})
@@ -61,8 +65,8 @@ const ctx=mocking.window.AudioContext=class{
  createGain(){
   return {gain:{setTargetAtTime(v){audioEvents.push(v)}},connect(){},disconnect(){audioEvents.push('cut')}}
  }
- decodeAudioData(bytes){assert(bytes.length>300000);return Promise.resolve(bytes)}
- createBufferSource(){return {clock:this,connect(){},disconnect(){},start(when,offset,duration){if(!this.loop){
+ decodeAudioData(bytes){assert(bytes.length>300000||bytes.length===57644);return Promise.resolve(bytes)}
+ createBufferSource(){return {clock:this,playbackRate:{value:1},connect(node){return node},disconnect(){},start(when,offset,duration){if(!this.loop){
   Object.assign(this,{offset,duration,startedAt:this.clock.currentTime});mocking.voice=this;return}audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
 }
 mocking.AbortController=AbortController;
@@ -357,21 +361,89 @@ run(`
   assert.equal(JSON.stringify(data),beforeTale);
   clickTale('.review');
   assert(findTale('.prior svg')&&findTale('.more svg'));
-  [37,24,8,9].forEach((total,i)=>{
-   clickTale('.areas button:nth-child('+(i+1)+')');
+ `);
+ await flush();
+ run(`
+  const desk=q=>findTale('.sentences').shadowRoot.querySelector(q);
+  const tap=q=>desk(q).click();
+  assert(!findTale('.sentences').hidden&&findTale('.page').hidden);
+  assert.equal(desk('.trail [aria-current=step]').textContent,'نكتشف');
+  assert.equal(desk('#sentence button').textContent,'My');
+  tap('#toBook');
+  assert(findTale('.lodge').classList.contains('readingBook'));
+  assert.equal(desk('#lines .token').textContent,'One');
+  tap('.token');assert(!desk('#definition').hidden);
+  tap('#speed');assert.equal(desk('#speed').getAttribute('aria-pressed'),'true');
+  tap('#readBook');
+ `);
+ await flush();
+ assert.equal(mocking.voice.offset,run("bank('speech-slow').line0[0]"));
+ const gardenMusic=mocking.media.findLast(x=>x.file==='tales/audio/garden.mp3');
+ assert.equal(gardenMusic.volume,.10);
+ async function advanceClip(){
+  await flush();
+  const src=mocking.voice;
+  assert(src?.onended);
+  const end=src.onended;src.onended=null;end();
+  await flush();
+ }
+ run("tap('#readBook');tap('#auto');tap('#readBook')");
+ for(let page=0,count=0;page<14;page++){
+  const ids=run("[...desk('#lines').children].map(el=>el.id)");
+  for(const id of ids){
+   assert.equal(id,'row'+count++);
+   if(page===0)await advanceClip();
+  }
+  if(page>0&&page<13)run("tap('#later')");
+  if(page<13){
+   await flush();
+   assert.equal(mocking.voice.offset,run("bank('coach').turnPage[0]"));
+   await advanceClip();
+   if(!page)run("tap('#readBook');tap('#auto')");
+  }else assert.equal(count,37);
+ }
+ assert.equal(gardenMusic.volume,.15);
+ run(`
+  tap('#closeBook');assert(!findTale('.lodge').classList.contains('readingBook'));
+  assert.equal(desk('#sentence button').textContent,'My');
+ `);
+ const tasks=[['red'],['yousif'],['four'],['running'],['yousif'],['long'],['my','name','is','nadia'],[]];
+ for(const [i,picks] of tasks.entries()){
+  const step=run("desk('.trail [aria-current=step]').textContent");
+  assert.equal(step,['نكتشف','نجرّب','نحكي'][Math.floor(i/3)]);
+  run("tap('#action')");
+  for(let n=0;n<8&&run("desk('#action span').textContent")!=='دورك';n++)await advanceClip();
+  run("assert.equal(desk('#action span').textContent,'دورك');tap('#action')");
+  await flush();
+  if(i===0)run("assert(desk('.bows .drop'));tap('#toBook');tap('#closeBook');assert(desk('.bows .drop'))");
+  if(i===1)run("assert(desk('.people .beacon'))");
+  for(const key of picks){
+   run(`tap('[data-pick="${key}"]')`);
+   await flush();
+  }
+  if(!picks.length)run("tap('#action')");
+  assert.equal(run("desk('#next').cues"),i+1);
+  run("assert(desk('#pages button.done'));tap('#next')");
+ }
+ run(`
+  assert(!desk('#finish').hidden&&!desk('#toExercises').hidden);
+  assert.equal(JSON.stringify(data),beforeTale);
+  tap('#againAll');
+  [24,8,9].forEach((total,i)=>{
+   clickTale('.areas button:nth-child('+(i+2)+')');
    assert.equal(findTale('.pageTotal').textContent,String(total));
   });
-  clickTale('.areas button');
-  assert.equal(findTale('.phrase button').textContent,'One');
+  clickTale('.areas button:nth-child(2)');
+  assert.equal(findTale('.phrase button').textContent,'red');
   clickTale('.phrase button');assert(!findTale('.mini').hidden);
   clickTale('.slower');
  `);
  await flush();
  mocking.voice.onended();
  run(`
-  assert(findTale('.counter .filled'));
+  assert(findTale('.counter .filled'));assert.equal(findTale('.more').cues,1);
   clickTale('.more');assert.equal(findTale('.counter [aria-current=page]').textContent,'2');
-  clickTale('.areas button:nth-child(2)');
+  clickTale('.prior');
   clickTale('.toSounds');
   assert.equal(findTale('.phonicHeading b').textContent,'red');
   assert(findTale('.phonicHeading .whole'));
@@ -380,6 +452,7 @@ run(`
   const pickPart=i=>clickTale('.breakdown button:nth-child('+(i+1)+')');
   assert.equal(soundPhase(),'intro');
  `);
+ console.log('PASS 14 leaves, 37 lines, continuous slow reading, page sounds, music ducking, 3 stations, 8 challenges and next-button cues.');
  const sounds=run("bank('phonics')");
  const currentClip=()=>Object.keys(sounds).find(k=>sounds[k][0]===mocking.voice.offset);
  async function finishClip(k){

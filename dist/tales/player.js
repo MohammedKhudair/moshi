@@ -1,6 +1,15 @@
 // An ungraded layer. Closing a memory leaves the live question and its answers intact.
 const moshiTales=(()=>{
- let active,resources;
+ let active,resources,lessonResources;
+ // A single, non-blocking cue. Keep the tap target in place on devices with reduced motion.
+ const nudges=new WeakMap();
+ function inviteNext(button){
+  nudges.get(button)?.cancel();
+  const frames=matchMedia('(prefers-reduced-motion: reduce)').matches?
+   [{filter:'none'},{filter:'brightness(1.22)'},{filter:'none'}]:
+   [{transform:'translateY(0)'},{transform:'translateY(-7px)',filter:'brightness(1.15)',offset:.45},{transform:'translateY(0)'}];
+  if(button.animate)nudges.set(button,button.animate(frames,{duration:780,delay:130,easing:'ease-in-out'}));
+ }
  const applies=()=>unitNo===1&&li===0&&!exam&&!review;
  const base='tales/';
  const read=async path=>{
@@ -8,8 +17,10 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=3','stage.css?v=3','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=3','stage.css?v=4','garden.svg','children.svg','audio/story.json'];
  function prepare(){
+  if(!lessonResources)lessonResources=Promise.all(['journey.html?v=1','journey.css?v=1'].map(read))
+   .catch(()=>{lessonResources=null;return null});
   if(!resources)resources=Promise.all(files.map(read)).catch(()=>{resources=null;return null});
   return resources;
  }
@@ -55,6 +66,9 @@ const moshiTales=(()=>{
   const root=shadow.querySelector('#moshi-lodge');
   root.classList.toggle('dark',dark);
   const $=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)];
+  // The reader has its own scene state, while reusing the original lesson artwork.
+  let journey,loadingJourney;
+  const artwork=memory?null:{land:$('.land').cloneNode(true),defs:root.querySelector('svg[width="0"]').cloneNode(true)};
   const {scene,extract}=friendsGarden(root);
   const {rows,starts,games,glossary,key,deck}=friendsTale;
   const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -83,13 +97,19 @@ const moshiTales=(()=>{
    musicBus=context.createGain();musicBus.gain.value=0;
    context.createMediaElementSource(music).connect(musicBus);musicBus.connect(context.destination);
   }
+  // The room keeps its own mix, independent of story and bridge playback.
+  let speaking=false;
+  function mix(){
+   const level=view==='room' ? (speaking ? .10 : .15) : playing ? .17 : view==='bridge' ? .16 : .06;
+   if(musicBus)musicBus.gain.setTargetAtTime(level,context.currentTime,.08);
+   else music.volume=level;
+  }
+  function duck(value){speaking=value;mix()}
   function ambience(){
    const muted=lessonMusic.muted();
    $('.music').textContent=muted?'♫ تشغيل الموسيقى':'♫ كتم الموسيقى';
    if(muted||document.hidden||view==='memory'||view==='story'&&!playing){music.pause();effect.pause();return}
-   const level=playing?.17:view==='bridge'?.16:.06;
-   if(musicBus)musicBus.gain.value=level;
-   else music.volume=level;
+   mix();
    if(music.paused)music.play().catch(()=>{});
   }
   $('.music').onclick=()=>{lessonMusic.toggle(true);ambience()};
@@ -106,6 +126,7 @@ const moshiTales=(()=>{
    return banks[name];
   }
   function hush(){
+   if(view==='room')duck(false);
    token++;clearTimeout(timer);cancelAnimationFrame(raf);
    if(source){source.onended=null;source.stop();source.disconnect();source=null}
    all('.playing').forEach(b=>b.classList.remove('playing'));
@@ -119,6 +140,7 @@ const moshiTales=(()=>{
     const bank=queue[0].bank||(queue[0].span?'story':queue[0].key.startsWith('line')?'speech':'study');
     const [times,buffer]=await load(bank+(slow?'-slow':''));
     if(signal.aborted||ticket!==token)return;
+    if(view==='room')duck(true);
     function part(i){
      if(ticket!==token||signal.aborted)return;
      const item=queue[i], [at,length,marks]=item.span||times[item.key];
@@ -137,7 +159,7 @@ const moshiTales=(()=>{
       if(ticket!==token)return;
       cancelAnimationFrame(raf);source.disconnect();source=null;item.element?.classList.remove('playing');
       if(i+1<queue.length)timer=setTimeout(()=>part(i+1),i+2===queue.length?280:130);
-      else{button?.classList.remove('playing');done?.()}
+      else{if(view==='room')duck(false);button?.classList.remove('playing');done?.()}
      };
      source.start(0,at+from,length-from);
      if(onframe)update();
@@ -152,7 +174,43 @@ const moshiTales=(()=>{
    }
   }
   const say=(k,button,slow=false)=>speak([{key:k}],button,null,slow);
+  const mount=document.createElement('div');
+  mount.className='sentences';mount.hidden=true;
+  const desk=$('.desk');
+  desk.append(mount);
+  const lodge=$('.lodge');
+  function setBook(open){
+   lodge.classList.toggle('readingBook',open);
+   $('.cap').hidden=$('.areas').hidden=open;
+   host.scrollTop=0;
+  }
+  function hideJourney(){
+   journey?.hide();mount.hidden=true;
+   lodge.classList.remove('onJourney');page.hidden=false;
+  }
+  async function enterJourney(){
+   if(!journey){
+    if(!loadingJourney){
+     mount.textContent='نفتح رحلة الجمل…';
+     loadingJourney=lessonResources?.then(parts=>{
+      if(!parts||signal.aborted)return;
+      const [markup,css]=parts;
+      journey=createSentenceJourney({mount,markup,css,...artwork,dark,ctx:context,load,duck,signal,exercises,
+       setBook,inviteNext,toggleMusic:()=>$('.music').click()});
+      for(const [line,k] of storyWords)journey.rememberWord(line,k);
+      storyWords.length=0;
+     }).catch(()=>{journey=null});
+    }
+    await loadingJourney;
+   }
+   if(signal.aborted)return;
+   if(view!=='room'||tab!==0){journey?.hide();return}
+   if(journey)journey.show();
+   else{hideJourney();drawArea(0)}
+  }
+  const storyWords=[];
   function change(v){
+   if(view==='room')hideJourney();
    sounds.leave();hush();playing=false;view=v;dismiss();hideMini();
    root.dataset.view=v;
    $('.tale').inert=v==='bridge'||v==='room';
@@ -184,6 +242,9 @@ const moshiTales=(()=>{
      pause();
      if(b===selectedWord){dismiss();return}
      dismiss();selectedWord=b;b.setAttribute('aria-expanded','true');
+     if(!memory){
+      if(journey)journey.rememberWord(i,k);else storyWords.push([i,k]);
+     }
      bubble.textContent=friendsTale.wordMeaning(k,rows[i][0]);bubble.hidden=false;position();say(k);
     };
     return b;
@@ -361,9 +422,12 @@ const moshiTales=(()=>{
    if(openWord===btn){hideMini();hush();return}
    hideMini();openWord=btn;btn.setAttribute('aria-expanded','true');
    meaningKey=k;$('.tile').replaceChildren(extract(k));$('.mini strong').textContent=meaning;
-   mini.hidden=false;pin();say(k,$('.repeat'));
+   mini.hidden=false;pin();listenWord(k);
   }
-  $('.repeat').onclick=()=>say(meaningKey,$('.repeat'));
+  function listenWord(k){
+   speak([{key:k}],$('.repeat'),tab===1?()=>mark():null);
+  }
+  $('.repeat').onclick=()=>listenWord(meaningKey);
   root.addEventListener('click',e=>{if(!mini.contains(e.target)&&!phrase.contains(e.target))hideMini()});
   function applyArabic(){
    $('.translate').setAttribute('aria-pressed',shown);
@@ -387,8 +451,10 @@ const moshiTales=(()=>{
    if(vocab)$('.meaning-line').style.visibility='visible';
   }
   $('.toSounds').onclick=()=>{spots[2]=spots[1];openArea(2)};
-  function mark(){
+  function mark(prompt=true){
+   const first=!completed[tab].has(spots[tab]);
    completed[tab].add(spots[tab]);count();
+   if(prompt&&first)inviteNext($('.more'));
   }
   function listen(slow){
    const vocab=tab===1,k=vocab?deck[spots[1]][0]:'line'+spots[0];
@@ -482,9 +548,18 @@ const moshiTales=(()=>{
   function openArea(n){
    if(n!==3)shortList=null;
    sounds.leave();hush();hideMini();tab=n;
+   nudges.get($('.more'))?.cancel();
+   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===n));
+   host.scrollTop=0;
+   if(n===0&&lessonResources){
+    lodge.classList.add('onJourney');page.hidden=true;mount.hidden=false;
+    enterJourney();return
+   }
+   hideJourney();drawArea(n)
+  }
+  function drawArea(n){
    page.classList.toggle('soundPage',n===2);$('.advice').hidden=n===2;hintOn=false;
    const i=spots[n],isGame=n===3;
-   tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===n));
    $('.focus-scene').hidden=isGame;$('.study').hidden=n>1;$('.find').hidden=!isGame;$('.phonics').hidden=n!==2;
    if(!isGame){
     const row=n===0?i:deck[i][2];
@@ -504,7 +579,7 @@ const moshiTales=(()=>{
    }else if(spots[tab]>0){spots[tab]--;openArea(tab)}
   };
   $('.more').onclick=()=>{
-   if(tab<2)mark();
+   if(tab<2)mark(false);
    if(tab===3&&shortList){
     const at=shortList.indexOf(spots[3]);
     if(at<shortList.length-1){spots[3]=shortList[at+1];openArea(3)}
@@ -517,9 +592,9 @@ const moshiTales=(()=>{
     $('.note').textContent='هذه كلمة سمعناها من قبل. تذكّر صورتها.';
    }else exercises();
   };
-  const reflow=()=>{position();pin();if(view==='room')count()};
+  const reflow=()=>{position();pin();if(view==='room'&&!page.hidden)count()};
   window.addEventListener('resize',reflow,{signal});
-  cleanup=()=>{clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
+  cleanup=()=>{journey?.hide();clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
   change(mode);
   if(mode==='bridge')bridge();
   else{

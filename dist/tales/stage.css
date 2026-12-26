@@ -460,3 +460,32 @@
  #moshi-lodge .soundPage .phonics{grid-column:1;grid-row:1;margin-top:12px}
  #moshi-lodge .soundPage .pager{grid-column:1/-1}
 }
+
+/* The journey shares the room tabs. The reader gets the whole room. */
+#moshi-lodge .onJourney .desk{width:min(96%,740px);margin-block:auto}
+#moshi-lodge .onJourney .areas{margin-bottom:14px}
+#moshi-lodge .onJourney .cap{padding-block:max(7px,env(safe-area-inset-top)) 10px}
+#moshi-lodge .onJourney .cap h2{font-size:clamp(16px,3cqw,26px)}
+#moshi-lodge .onJourney .areas button{min-height:44px;padding-block:6px}
+#moshi-lodge .readingBook{padding:0}
+#moshi-lodge .readingBook .desk{width:100%}
+#moshi-lodge.dark .readingBook .roomArt{filter:brightness(.55) saturate(1.04)}
+@media(max-height:750px){
+ #moshi-lodge .onJourney .areas button{flex-direction:row;font-size:14px;gap:4px}
+ #moshi-lodge .onJourney .areas svg{max-width:18px}
+ #moshi-lodge .onJourney .areas{margin-bottom:9px}
+ #moshi-lodge .onJourney:not(.readingBook){padding-bottom:max(13px,env(safe-area-inset-bottom))}
+}
+@media(min-width:850px) and (max-height:865px),(min-width:630px) and (max-height:720px){
+ #moshi-lodge .onJourney:not(.readingBook) .desk{width:min(97%,1120px)}
+ #moshi-lodge .onJourney .areas{max-width:800px;margin-inline:auto}
+}
+@media(min-width:630px) and (max-height:525px){
+ #moshi-lodge .onJourney:not(.readingBook){display:grid;grid-template-columns:1fr auto;align-content:center}
+ #moshi-lodge .onJourney:not(.readingBook) .desk{display:contents}
+ #moshi-lodge .onJourney .cap{grid-column:1/-1;grid-row:1;padding:4px 2% 6px}
+ #moshi-lodge .onJourney .cap button{min-height:36px}
+ #moshi-lodge .onJourney .areas{grid-column:2;grid-row:2;flex-direction:column;align-self:center;margin:0 5px}
+ #moshi-lodge .onJourney .areas button{width:100%;padding-inline:6px;flex-direction:column;font-size:13px;gap:0}
+ #moshi-lodge .onJourney:not(.readingBook) .sentences{grid-column:1;grid-row:2;min-width:0}
+}

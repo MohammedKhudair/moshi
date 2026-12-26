@@ -164,5 +164,5 @@ for(let i=0;i<35;i++){
   }else use(svg,'world',-94,-46,.174);
   return svg;
  }
- return {scene,extract};
+ return {scene,extract,actors,hairBow,prop};
 }

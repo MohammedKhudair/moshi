@@ -1,0 +1,98 @@
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<rect id="stopIcon" x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/><path id="speaker" d="M3 9H7L12 4V20L7 15H3Z M16 8.5Q19 12 16 15.5M19 5Q25 12 19 19"/>
+<path id="wave" d="M2 10V14M7 6V18M12 2V22M17 6V18M22 10V14"/>
+<path id="moon" d="M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"/>
+<g id="sun"><circle cx="12" cy="12" r="4"/><path d="M2 12H4M20 12H22M12 2V4M12 20V22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"/></g>
+<path id="again" d="M3 4V10H9M3 10A9 9 0 1 1 5 18"/>
+<path id="star" d="M12 2L15.2 8.3 22 9.4 17 14.3 18.2 21.4 12 18.1 5.8 21.4 7 14.3 2 9.4 8.8 8.3Z"/>
+<path id="bulb" d="M9 18C9 14 5 14 5 9A7 7 0 0 1 19 9C19 14 15 14 15 18ZM10 22H14M9 9Q9 7 11 6"/>
+</defs></svg>
+<main>
+<header>
+<button id="reset" class="round" title="من البداية" aria-label="من البداية"><svg><use href="#again"/></svg></button>
+<div id="station" role="status" aria-live="polite">
+ <div class="trail"><span>نكتشف</span><span>نجرّب</span><span>نحكي</span></div>
+ <small></small>
+</div>
+<button id="toBook"><svg><use href="#openBook"/></svg>كلّ الجمل</button>
+<button class="round audioSwitch" aria-label="موسيقى الغرفة"><svg viewBox="0 0 24 24"><path d="M9 17V6l11-3v11M9 6v4l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/><path class="slash" d="M2 2l20 20"/></svg></button>
+</header>
+<section>
+<div class="frame">
+ <div class="scene"></div>
+ <div id="objects"></div>
+ <div id="flag"></div>
+</div>
+<div class="practice">
+<div class="reading">
+ <div id="sentence" dir="ltr" lang="en"></div>
+ <div id="translation"></div>
+</div>
+<div id="quiz"></div>
+<div class="prompt">
+ <img src="assets/moshi.svg" alt="" id="guide">
+ <span id="say" role="status"></span>
+</div>
+<div class="controls">
+ <button id="help" aria-label="تلميح"><svg><use href="#bulb"/></svg>تلميح</button>
+ <button id="action"><svg><use href="#wave"/></svg><span>اسمع معي</span></button>
+ <button id="slow" aria-pressed="false" aria-label="استمع ببطء وعلى أجزاء"><svg viewBox="0 0 26 24"><path d="M2 15a9 9 0 0 1 18 0Z" fill="currentColor"/><path d="M5 16v2m11-2v2M19 14l2-4q4-3 4 2t-5 3"/></svg>ببطء</button>
+</div>
+</div>
+<nav>
+<button id="prev"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>السابق</button>
+<div id="pages" role="group" aria-label="رحلة الجمل"></div>
+<button id="next"><span>التالي</span><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+</nav>
+<div id="party" aria-hidden="true"></div>
+<div id="mini" hidden><div id="picture"></div><span></span><button aria-label="سماع الكلمة"><svg><use href="#speaker"/></svg></button></div>
+<div id="finish" hidden>
+<img src="assets/moshi.svg" alt=""><h2></h2>
+<div id="recap"></div>
+<button id="review"></button>
+<button id="toExercises">يلّا نتمرّن</button><button id="readEnd">أتصفّح الحكاية</button>
+<button id="againAll">ابدأ من جديد</button>
+</div>
+</section>
+</main>
+<svg class="defs" aria-hidden="true">
+ <g id="openBook"><path d="M12 6C9 4 5 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-1-10 1Zm0 0v14"/></g>
+ <g id="start"><path fill="currentColor" d="M6 4l13 8-13 8z"/></g>
+ <g id="pause"><path stroke-width="4" d="M8 5v14M16 5v14"/></g>
+ <g id="back"><path d="M5 12h15m-7-7 7 7-7 7"/></g>
+ <g id="sprig"><path d="M0 0Q45 -25 92 -4" fill="none" stroke="#819253" stroke-width="2"/><path fill="#729973" d="M18 -7Q9 -29 33 -31Q34 -17 18 -7M38 -12Q53 -40 67 -26Q55 -11 38 -12M55 -11Q73 -15 77 5Q60 5 55 -11M27 -9Q44 -13 51 6Q34 6 27 -9"/></g>
+ <g id="floret"><g fill="#ec906f"><circle cy="-8" r="7"/><circle cx="8" cy="-3" r="7"/><circle cx="5" cy="7" r="7"/><circle cx="-5" cy="7" r="7"/><circle cx="-8" cy="-3" r="7"/></g><circle fill="#ffe698" r="6"/></g>
+ <g id="flourish"><use href="#sprig" transform="translate(4 35)"/><use href="#sprig" transform="translate(216 35) scale(-1 1)"/><use href="#floret" transform="translate(110 30)"/></g>
+</svg>
+<div id="reader" hidden>
+ <div class="bookbar">
+  <button id="closeBook"><svg><use href="#back"/></svg>رحلتي</button>
+  <strong>كتاب الحكاية</strong>
+  <button id="contents"><svg><use href="#openBook"/></svg>الفهرس</button>
+ </div>
+ <div id="binding">
+  <div id="spread">
+   <div class="paper storyArt">
+    <div class="ribbon"><svg viewBox="0 0 30 30"><use href="#floret" x="15" y="15"/></svg></div>
+    <div class="ornament"><svg viewBox="0 0 220 50"><use href="#flourish"/></svg></div>
+    <b class="series">حديقة الأصدقاء</b>
+    <h2 id="chapter"></h2>
+    <div id="plate"></div>
+    <div class="stamp">✦ <span lang="en" dir="ltr">Moshi Tales</span> ✦</div>
+   </div>
+   <div class="paper storyText">
+    <div id="lines"></div>
+    <div class="leafNumber"><button id="earlier" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button><span id="folio"></span><button id="later" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button></div>
+   </div>
+  </div>
+  <div id="flip" hidden aria-hidden="true"><div class="face"></div><div class="face verso"></div></div>
+ </div>
+ <div id="bookControls">
+  <button id="readBook"><svg><use href="#start"/></svg><span>اسمع الصفحة</span></button>
+  <button id="speed" aria-pressed="false"><svg viewBox="0 0 26 24"><path d="M2 15a9 9 0 0 1 18 0Z" fill="currentColor"/><path d="M5 16v2m11-2v2M19 14l2-4q4-3 4 2t-5 3"/></svg>ببطء<i></i></button>
+  <button id="auto" aria-pressed="false"><i></i>متواصل</button>
+ </div>
+ <div class="readTip">المس كلمة لتسمعها وترى معناها · اسحب لتقليب الصفحة</div>
+ <div id="definition" hidden><div></div><span></span><button aria-label="اسمع الكلمة"><svg><use href="#speaker"/></svg></button></div>
+ <dialog id="index"><button id="dismiss" aria-label="إغلاق">×</button><h2>فهرس الحكاية</h2><div id="chapters"></div><div id="favorites"></div></dialog>
+</div>

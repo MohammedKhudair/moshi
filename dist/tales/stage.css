@@ -489,21 +489,3 @@
  #moshi-lodge .onJourney .areas button{width:100%;padding-inline:6px;flex-direction:column;font-size:13px;gap:0}
  #moshi-lodge .onJourney:not(.readingBook) .sentences{grid-column:1;grid-row:2;min-width:0}
 }
-
-#moshi-lodge .cozy{display:block;width:100%;height:clamp(54px,8dvh,84px);margin:0 auto 5px;pointer-events:none;overflow:visible;filter:drop-shadow(0 3px 1px #55253555)}
-#moshi-lodge.dark .cozy{filter:brightness(.91) drop-shadow(0 3px 1px #27132788)}
-#moshi-lodge.dark .cozy circle[fill="url(#shelfGlow)"]{filter:drop-shadow(0 0 8px #ffd570)}
-#moshi-lodge .cozy .sprout{transform-box:fill-box;transform-origin:bottom}
-#moshi-lodge .cozy[data-growth=seed] .sprout{transform:scale(.68)}
-#moshi-lodge .cozy:not([data-growth=flower]) .flower{opacity:0}
-#moshi-lodge .readingBook .cozy{display:none}
-@media(max-height:700px){#moshi-lodge .cozy{height:42px}}
-@media(max-height:525px) and (min-width:610px){#moshi-lodge .cozy{display:none}}
-@media(prefers-reduced-motion:no-preference){
- #moshi-lodge .cozy .sprout,#moshi-lodge .cozy .flower{transition:transform .5s,opacity .5s}
- #moshi-lodge .desk:has(.areas button:nth-child(1)[aria-pressed=true]) .bookProp,
- #moshi-lodge .desk:has(.areas button:nth-child(2)[aria-pressed=true]) .abcProp,
- #moshi-lodge .desk:has(.areas button:nth-child(3)[aria-pressed=true]) .radioProp,
- #moshi-lodge .desk:has(.areas button:nth-child(4)[aria-pressed=true]) .pictureProp{animation:shelfHello .48s ease}
-}
-@keyframes shelfHello{50%{translate:0 -4px}}

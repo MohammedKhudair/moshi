@@ -437,7 +437,6 @@
 #moshi-lodge .soundAction.nudge{animation:ms-earned .68s 2}
 #moshi-lodge .soundMode{font:600 clamp(15px,2cqw,18px)/1.5 var(--ar);color:var(--deep);margin:8px auto 3px;padding:0 14px}
 #moshi-lodge .soundMode b{font:900 20px var(--en)}
-#moshi-lodge .soundPage:has([data-phase=done]) .more{animation:ms-earned .45s}
 @container(max-width:600px){
  #moshi-lodge .soundPage{--block:clamp(52px,16cqw,74px);--space:clamp(9px,2.9cqw,15px)}
  #moshi-lodge .coach{gap:8px;margin:4px auto 10px;min-height:60px}
@@ -488,4 +487,65 @@
  #moshi-lodge .onJourney .areas{grid-column:2;grid-row:2;flex-direction:column;align-self:center;margin:0 5px}
  #moshi-lodge .onJourney .areas button{width:100%;padding-inline:6px;flex-direction:column;font-size:13px;gap:0}
  #moshi-lodge .onJourney:not(.readingBook) .sentences{grid-column:1;grid-row:2;min-width:0}
+}
+
+/* Large landscape practice card */
+@media(min-width:950px) and (orientation:landscape) and (min-height:585px){
+ #moshi-lodge .onJourney:not(.readingBook) .desk{width:min(90%,1600px);margin:clamp(5px,1dvh,13px) auto auto}
+ #moshi-lodge .onJourney .areas{max-width:800px;margin:0 auto 12px}
+ #moshi-lodge .onJourney .cap{padding-block:10px}
+}
+
+@media(min-width:760px) and (max-width:949px) and (max-height:720px){
+ #moshi-lodge .onJourney:not(.readingBook) .desk{margin-block:6px auto}
+}
+
+/* A phone shelf inside the existing tab row. The icons extend upwards only. */
+#moshi-lodge .shelfIcon{display:none}
+@media (max-width:600px), (max-width:930px) and (max-height:500px) and (pointer:coarse){
+ #moshi-lodge .lodge .areas{position:relative;isolation:isolate;gap:4px}
+ #moshi-lodge .lodge .areas button{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0;min-width:0;min-height:44px;height:44px;line-height:21px;font-size:13px;
+  background:transparent;box-shadow:none;color:#67302b;overflow:visible;
+ }
+ #moshi-lodge .lodge .areas button:before{
+  content:"";position:absolute;inset:auto 0 0;height:22px;border-radius:0 0 11px 11px;
+  background:linear-gradient(#ffeac3,#ffd692);box-shadow:0 3px #93482e;z-index:-1
+ }
+ #moshi-lodge .lodge .areas button[aria-pressed=true]{color:white}
+ #moshi-lodge .lodge .areas button[aria-pressed=true]:before{
+  background:linear-gradient(#8656ef,#5c32c8);box-shadow:0 3px #3e1a88
+ }
+ #moshi-lodge .lodge .areas button svg{display:none}
+ #moshi-lodge .lodge .areas button .shelfIcon{
+  display:block;position:absolute;left:50%;translate:-50% 0;bottom:26px;width:42px;max-width:none;height:25px;
+  filter:drop-shadow(0 2px 1px #53253366);transform-origin:center bottom;pointer-events:auto;overflow:visible
+ }
+ #moshi-lodge .lodge .areas:before{
+  content:"";position:absolute;inset:auto 0 21px;height:6px;pointer-events:none;z-index:1;
+  border-radius:4px;background:linear-gradient(#ffdc94,#ed9850 53%,#a5502e 55%,#833920);
+  box-shadow:0 1px 2px #50232277
+ }
+ #moshi-lodge .lodge .areas [aria-pressed=true] .shelfIcon{
+  filter:drop-shadow(0 0 2px #fff9c2) drop-shadow(0 0 5px #ffc447);
+  animation:pickBook .44s ease-out
+ }
+ #moshi-lodge .lodge .areas button:active .shelfIcon{scale:.93}
+ #moshi-lodge.dark .lodge .areas button:not([aria-pressed=true]){color:#ffe4b5}
+ #moshi-lodge.dark .lodge .areas button:not([aria-pressed=true]):before{background:#56374c;box-shadow:0 3px #34192b}
+}
+@keyframes pickBook{45%{transform:translateY(-3px) rotate(-6deg)}75%{transform:rotate(3deg)}}
+/* In short landscape the existing navigation runs vertically. */
+@media(min-width:630px) and (max-width:930px) and (max-height:500px) and (pointer:coarse){
+ #moshi-lodge .onJourney .areas:before{display:none}
+ #moshi-lodge .onJourney .areas{gap:10px;min-width:66px}
+ #moshi-lodge .onJourney .areas button:before{border-top:4px solid #ed9b53}
+ #moshi-lodge .onJourney .areas button .shelfIcon{height:22px}
+}
+
+/* Only visible while inviteNext sweeps the highlight across the button. */
+#moshi-lodge .pager .more{
+ background-image:linear-gradient(112deg,transparent 41%,#fff4 47%,#fff9 50%,#fff4 53%,transparent 59%);
+ background-size:300% 100%;background-position:125% 0;background-repeat:no-repeat;background-color:#693cd6
 }

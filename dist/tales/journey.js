@@ -224,8 +224,9 @@ function navigate(){
   el.classList.toggle('passed',stages[i].every(n=>done.has(n)));
   el.setAttribute('aria-current',i===station?'step':'false');
  });
- $('#station small').textContent=(reviewList?'المراجعة':'المحطة '+names[station])+'  ·  أكملت '+label(done.size)+' من ٨';
- $('#station').dataset.seed=done.size>5?'🌻':done.size>2?'🌿':'🌱';
+ const status=$('#station');
+ status.setAttribute('aria-label',(reviewList?'المراجعة':'المحطة '+names[station])+'، أكملت '+label(done.size)+' من ٨');
+ $('#station small').textContent=label(done.size)+' / ٨';
  saveMemory();
  ui.pages.replaceChildren(...order.map(i=>{
   const b=button(done.has(i)?'✓':String(route.indexOf(i)+1),()=>openPage(i),done.has(i)?'done':'');

@@ -299,9 +299,6 @@ section:has(#finish:not([hidden])){min-height:min(460px,75dvh)}
 @media(max-width:365px){.frame:has(.people) #flag{left:2%;top:2%;padding:2px 8px}}
 #toBook,#toExercises,#readEnd,.bookbar button,#bookControls button,#definition button{min-height:44px;padding:8px 15px;border-radius:16px;font-size:16px;background:#fff0c6;color:#663637;font-weight:650;box-shadow:0 4px #a25a37}
 #toBook,#toExercises,#readBook#readBook{background:linear-gradient(#128f83,#076661);color:white;box-shadow:inset 0 2px #fff4,0 4px #064246}
-#station{display:grid;text-align:right;grid-template-columns:auto auto;align-items:center;line-height:1.35;font-weight:600;color:#fff9db;font-size:23px;text-shadow:0 2px 3px #502430}
-#station:before{content:attr(data-seed);grid-row:span 2;font-size:30px;margin-inline-end:7px}
-#station small{font-size:14px}
 #readEnd{background:var(--rim);color:var(--ink);box-shadow:none}
 #finish button{flex-shrink:0}
 #finish{gap:9px}
@@ -310,10 +307,7 @@ section:has(#finish:not([hidden])){min-height:min(460px,75dvh)}
 @media(max-width:520px){
  header{padding:0;gap:4px}
  #toBook{padding:6px 9px;font-size:14px;gap:5px}
- #station{font-size:18px}#station small{font-size:12px}
- #station:before{font-size:20px;margin-inline-end:1px}
 }
-@media(max-width:360px){#station:before{display:none}}
 .inBook{overflow-x:hidden;padding-block:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom))}
 .inBook .world:after{background:linear-gradient(#341d34bd,transparent 38%,#24182b99)}
 #reader{position:relative;width:min(96vw,1170px);--inkBook:#35253e;--page:#fff6d9;--moss:#166e63;--chestnut:#74432e;--leafEdge:#ccb883;--rule:#ae763445;--shine:#fff7da;--gold:#f7ce7d}
@@ -417,7 +411,6 @@ section:has(#finish:not([hidden])){min-height:min(460px,75dvh)}
  .leafNumber{bottom:3px}.leafNumber button{height:36px}
 }
 .tokens{display:flex;flex-wrap:wrap;gap:0 .06em}
-#station small{unicode-bidi:isolate}
 @media(max-width:759px) and (min-height:511px),(max-width:619px){
  .bookbar strong{font-size:clamp(16px,5vw,23px);white-space:nowrap}
  #spread,.face .replica{display:flex;flex-direction:column;height:clamp(355px,calc(100dvh - 203px),675px)}
@@ -456,7 +449,6 @@ section:has(#finish:not([hidden])){min-height:min(460px,75dvh)}
 .chapterCopy{font-size:18px}
 .lineCopy{display:grid;gap:14px}
 #bookControls button:focus-visible,.token:focus-visible{outline:3px solid #eca526;outline-offset:0}
-#station.bloom:before{animation:grow .75s ease}
 @keyframes grow{50%{transform:translateY(-4px) scale(1.36) rotate(-13deg)}}
 #quiz .portrait{flex-direction:column;gap:0;font-size:16px}
 #quiz .portrait svg{width:54px;height:42px;stroke:none;border-radius:9px;overflow:hidden;fill:initial}
@@ -477,17 +469,6 @@ header .round{flex:none;width:44px;height:44px}
 .audioSwitch[aria-pressed=true] .slash{display:none}
 .audioSwitch[aria-pressed=false]{background:#e2d8ff;color:#503488}
 #toBook{padding-inline:13px;white-space:nowrap;gap:6px}
-#station{
- display:grid;position:relative;flex:1;grid-template-columns:auto 1fr;align-items:center;justify-content:center;
- padding:5px 10px;gap:1px 5px;color:#fff3cf;background:linear-gradient(130deg,#412640,#311e41);
- border-radius:19px;box-shadow:0 3px #673443,inset 0 0 0 1px #ffd39450;text-shadow:none;
- font-size:16px;text-align:center
-}
-#station:before{font-size:27px;grid-row:1/3;margin:0}
-#station small{font:500 14px/1.4 Readex;color:#fff0d6;grid-column:2}
-.trail{display:flex;align-items:center;justify-content:space-between;gap:5px;position:relative;max-width:385px;width:100%;margin:auto}
-.trail:before{content:"";height:2px;position:absolute;left:10%;right:10%;background:#9d7789}
-.trail span{position:relative;display:flex;gap:5px;align-items:center;border-radius:15px;padding:3px 10px;font-weight:650;color:#f8e5f0;background:#58405d}
 .trail span.passed{background:#0c756e;color:white}
 .trail span.passed:before{content:"✓";font-family:Nunito;font-weight:900}
 .trail span[aria-current=step]{background:#ffda74;color:#52273b;box-shadow:0 0 0 2px #382345,inset 0 -2px #eba652}
@@ -507,10 +488,6 @@ header .round{flex:none;width:44px;height:44px}
 @media(max-width:610px){
  header{gap:6px}
  header .round{width:40px;height:44px;border-radius:15px}
- #station{padding:5px;display:block;min-width:0;font-size:13px}
- #station:before{display:none}
- #station small{font-size:12px;display:block;margin-top:2px}
- .trail{gap:2px;justify-content:space-around}
  .trail span{gap:2px;padding:3px 5px}
  #toBook{flex-direction:column;font-size:12px;gap:1px;padding:4px 7px;min-height:46px}
  #toBook svg{width:19px;height:19px}
@@ -518,8 +495,6 @@ header .round{flex:none;width:44px;height:44px}
 }
 @media(max-width:370px){
  .trail span{font-size:12px;padding-inline:3px}
- #station{padding-inline:3px}
- #station small{font-size:11px}
 }
 @media(min-width:631px) and (min-height:721px) and (max-height:965px){
  .frame{width:min(100%,max(360px,calc((100dvh - 510px) * 2)));margin-inline:auto}
@@ -566,9 +541,6 @@ header .round{flex:none;width:44px;height:44px}
  .controls{gap:7px}
 }
 @media(min-width:630px) and (max-height:525px){
- #station{display:flex;gap:8px;padding:5px 8px}
- #station:before{display:none}
- #station small{font-size:12px}
  .trail{font-size:13px}
  header{margin-bottom:8px}
  header .round,#toBook{min-height:36px;height:36px}
@@ -638,13 +610,74 @@ header .round{flex:none;width:44px;height:44px}
  .sentenceRow p{font-size:clamp(14px,2.4dvh,18px)}
 }
 @media(min-width:630px) and (max-width:790px) and (max-height:525px){
- #station{display:block}
- #station small{display:block;font-size:11px}
  .trail span{padding:2px 5px}
 }
 @media(max-width:350px){
  #bookControls button{padding-inline:4px;gap:3px}
  #bookControls #speed{gap:2px}
- #station small{font-size:10px}
  .bookbar button{padding-inline:6px}
+}
+
+/* Large landscape practice card */
+@media(min-width:950px) and (orientation:landscape) and (min-height:585px){
+ .journey header{max-width:740px;margin:0 auto 16px}
+ .journey section{display:grid;grid-template-columns:55% 45%;direction:ltr;align-items:center;padding:clamp(10px,1vw,22px) clamp(10px,1vw,22px) 0;min-height:clamp(350px,calc(100dvh - 250px),740px);grid-template-rows:1fr auto}
+ .journey .frame{width:100%;margin:auto}
+ .journey .scene{aspect-ratio:2;box-shadow:0 4px #57254426}
+ .journey .practice{direction:rtl;min-width:0;padding:10px 2% 10px 5%}
+ .journey #sentence{font-size:clamp(24px,2.35vw,40px);gap:9px 5px}
+ .journey #translation{font-size:clamp(18px,1.65vw,28px);margin-top:6px;padding:6px 16px}
+ .journey .prompt{margin:clamp(13px,2.6dvh,30px) auto}
+ .journey #guide{width:clamp(54px,5vw,82px)}
+ .journey #say{font-size:clamp(17px,1.48vw,24px);padding:9px 15px}
+ .journey .controls{gap:clamp(11px,1.25vw,24px);margin:0}
+ .journey .controls button{min-height:clamp(53px,6.4dvh,70px);padding-inline:10px}
+ .journey #quiz{flex-wrap:wrap}
+ .journey #quiz .choice{flex-direction:column}
+ .journey nav{direction:rtl;grid-column:1/-1;padding:15px 8px 18px;margin-top:14px}
+ .journey nav>button{min-width:15%;font-size:19px;min-height:50px}
+ .journey #pages{gap:14px}
+ .journey #pages button{width:46px;min-height:46px}
+ .journey .reading:has(+ #quiz .part) #translation{display:none}
+}
+@media(min-width:950px) and (max-width:1120px){
+ .journey .controls #slow,.journey .controls #help{font-size:14px;gap:4px;padding-inline:7px}
+ .journey #action{font-size:17px;gap:6px}
+}
+
+/* One line for the route and total. Narrow screens name just the current stop. */
+.journey main header{margin-inline:auto;max-width:640px;margin-bottom:11px}
+#station{
+ display:flex;align-items:center;gap:10px;padding:5px 12px 5px 6px;min-width:0;
+ background:#3b243df5;border-radius:22px;color:#fff4d6;font:600 14px/1.45 Readex,Tahoma,sans-serif;
+ box-shadow:0 2px 0 #632d38,inset 0 1px 1px #ffdfab66
+}
+.trail{display:flex;align-items:center;gap:5px}
+.trail span{display:flex;align-items:center;gap:4px;white-space:nowrap;border-radius:16px;padding:4px 10px}
+#station small{font:600 14px/1.4 Readex,Tahoma,sans-serif;white-space:nowrap;direction:ltr;unicode-bidi:isolate;border-right:1px solid #ffeabd55;padding:0 10px 0 5px;color:#ffdc85}
+@media(max-width:610px),(min-width:630px) and (max-height:525px){
+ #station{gap:6px;padding:5px 6px;font-size:13px}
+ .trail{gap:4px}
+ .trail span[aria-current=false]{padding:0;width:11px;height:5px;font-size:0;background:#a98999}
+ .trail span.passed[aria-current=false]{background:#61deb6}
+ .trail span.passed[aria-current=false]:before{content:none}
+ #station small{font-size:13px;padding-inline:4px 6px}
+}
+@media(max-width:350px){
+ .trail span[aria-current=false]{width:7px}
+ .trail span[aria-current=step]{padding:4px 6px}
+}
+@media(min-width:760px) and (max-width:949px) and (max-height:720px){
+ .journey section{grid-template-columns:51% 49%;min-height:calc(100dvh - 233px);grid-template-rows:1fr auto}
+ .journey .scene{aspect-ratio:2}
+ .journey #sentence{font-size:20px}
+ .journey #quiz{flex-wrap:wrap}
+ .journey #guide{width:48px}
+ .journey #action{gap:6px;padding-inline:8px}
+}
+
+/* Only visible while inviteNext sweeps the highlight across the button. */
+#next{
+ background-image:linear-gradient(112deg,transparent 41%,#fff4 47%,#fff9 50%,#fff4 53%,transparent 59%);
+ background-size:300% 100%;background-position:125% 0;background-repeat:no-repeat;background-color:#693cd6
 }

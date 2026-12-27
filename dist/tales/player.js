@@ -7,7 +7,11 @@ const moshiTales=(()=>{
   nudges.get(button)?.cancel();
   const frames=matchMedia('(prefers-reduced-motion: reduce)').matches?
    [{filter:'none'},{filter:'brightness(1.22)'},{filter:'none'}]:
-   [{transform:'translateY(0)'},{transform:'translateY(-7px)',filter:'brightness(1.15)',offset:.45},{transform:'translateY(0)'}];
+   [
+    {transform:'translateY(0)',backgroundPosition:'125% 0'},
+    {transform:'translateY(-7px)',backgroundPosition:'50% 0',filter:'brightness(1.15) drop-shadow(0 0 7px #ffd055)',offset:.45},
+    {transform:'translateY(0)',backgroundPosition:'-25% 0'}
+   ];
   if(button.animate)nudges.set(button,button.animate(frames,{duration:780,delay:130,easing:'ease-in-out'}));
  }
  const applies=()=>unitNo===1&&li===0&&!exam&&!review;
@@ -17,9 +21,9 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=5','stage.css?v=6','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=6','stage.css?v=7','garden.svg','children.svg','audio/story.json'];
  function prepare(){
-  if(!lessonResources)lessonResources=Promise.all(['journey.html?v=1','journey.css?v=1'].map(read))
+  if(!lessonResources)lessonResources=Promise.all(['journey.html?v=1','journey.css?v=2'].map(read))
    .catch(()=>{lessonResources=null;return null});
   if(!resources)resources=Promise.all(files.map(read)).catch(()=>{resources=null;return null});
   return resources;

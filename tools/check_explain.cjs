@@ -14,7 +14,11 @@ function create(){
  window.HTMLElement.prototype.scrollIntoView=()=>{};
  window.HTMLElement.prototype.focus=()=>{};
  window.HTMLElement.prototype.animate=function(frames){
-  if(frames.some(f=>f.transform==='translateY(-7px)'))this.cues=(this.cues||0)+1;
+  if(frames.some(f=>f.transform==='translateY(-7px)')){
+   assert.equal(frames[1].backgroundPosition,'50% 0');
+   assert.match(frames[1].filter,/drop-shadow/);
+   this.cues=(this.cues||0)+1;
+  }
   return {cancel(){},finished:Promise.resolve()};
  };
  const history={pushState(a,b,hash){mocking.location.hash=hash}};
@@ -423,14 +427,21 @@ run(`
   }
   if(!picks.length)run("tap('#action')");
   assert.equal(run("desk('#next').cues"),i+1);
+  assert.equal(run("desk('#station small').textContent"),'١٢٣٤٥٦٧٨'[i]+' / ٨');
   run("assert(desk('#pages button.done'));tap('#next')");
  }
  run(`
   assert(!desk('#finish').hidden&&!desk('#toExercises').hidden);
   assert.equal(JSON.stringify(data),beforeTale);
   tap('#againAll');
-  [24,8,9].forEach((total,i)=>{
-   clickTale('.areas button:nth-child('+(i+2)+')');
+  const shelfTabs=[...findTale('.areas').children];
+  assert.equal(shelfTabs.length,4);
+  [null,24,8,9].forEach((total,i)=>{
+   const tile=shelfTabs[i].querySelector('.shelfIcon');
+   tile.dispatchEvent(new document.defaultView.Event('click',{bubbles:true}));
+   assert.equal(shelfTabs[i].getAttribute('aria-pressed'),'true');
+   assert.equal(shelfTabs.filter(t=>t.getAttribute('aria-pressed')==='true').length,1);
+   if(!i)return;
    assert.equal(findTale('.pageTotal').textContent,String(total));
   });
   clickTale('.areas button:nth-child(2)');

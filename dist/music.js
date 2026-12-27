@@ -12,17 +12,6 @@ const lessonMusic=(()=>{
   let session=null,quiet=false,muted=false;
   try{muted=localStorage.getItem('moshi-music')==='off'}catch{}
 
-  function label(){return muted?'تشغيل الموسيقى':'كتم الموسيقى'}
-  function button(){
-    return act('music',label(),'musicToggle','id="musicToggle" data-muted="'+muted+'"');
-  }
-  function refresh(){
-    const control=$('musicToggle');
-    if(control){
-      control.textContent=label();
-      control.dataset.muted=String(muted);
-    }
-  }
   function adjust(){
     if(!session?.bus)return;
     const gain=session.bus.gain;
@@ -73,7 +62,6 @@ const lessonMusic=(()=>{
       current.loading=false;
       current.source=null;
       muted=true;
-      refresh();
     }
   }
   function stopMusic(){
@@ -98,7 +86,6 @@ const lessonMusic=(()=>{
     if(!session&&!cinemaMode)return;
     muted=!muted;
     try{localStorage.setItem('moshi-music',muted?'off':'on')}catch{}
-    refresh();
     if(muted)adjust();else play(session);
   }
 
@@ -114,5 +101,5 @@ const lessonMusic=(()=>{
   addEventListener('pageshow',event=>{
     if(event.persisted&&restoreMode&&!session)start(restoreMode);
   });
-  return {start,stop:stopMusic,button,toggle,duck,hold,muted:()=>muted};
+  return {start,stop:stopMusic,toggle,duck,hold,muted:()=>muted};
 })();

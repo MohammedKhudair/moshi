@@ -1,5 +1,5 @@
 // Sentence practice and the illustrated reader share the lesson's actors, voices and audio context.
-function createSentenceJourney({mount,markup,css,land,defs,dark,ctx,load,duck,signal,exercises,setBook,inviteNext,toggleMusic}){
+function createSentenceJourney({mount,markup,css,land,defs,dark,ctx,load,duck,signal,exercises,setBook,inviteNext}){
 // Keep effects independent of word highlighting and the voice queue.
 const landingSounds=new Set();
 let impactBuffer;
@@ -680,20 +680,13 @@ function failedAudio(){
  if(bookOpen){setReader(false);cancelFlip();$('.readTip').textContent='تعذّر تشغيل الصوت. حاول مرة أخرى.'}
  else say('تعذّر تشغيل الصوت. حاول مرة أخرى.')
 }
-function updateMusic(){
- const muted=lessonMusic.muted();
- const btn=$('.audioSwitch');
- btn.setAttribute('aria-pressed',String(!muted));
- btn.setAttribute('aria-label',muted?'تشغيل الموسيقى':'كتم الموسيقى');
-}
-$('.audioSwitch').onclick=()=>{toggleMusic();updateMusic()};
 $('#toExercises').onclick=exercises;
 function suspend(){
  if(bookOpen){halt();cancelFlip()}
  else{stop();closeMini();resetReading();if(phase==='speaking')openPage(page)}
 }
 function show(){
- visible=true;mount.hidden=false;updateMusic();
+ visible=true;mount.hidden=false;
  if(ctx)prepareImpacts();
  idle()
 }

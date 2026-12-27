@@ -40,8 +40,8 @@ document.addEventListener('click',event=>{
   route();
   if(document.body.classList.contains('lessonMode')&&!link.getAttribute('href').startsWith('#tests/'))enterFullscreen(true);
 });
-function focusTools(showMusic=true){
-  return '<span class="focusTools">'+(showMusic?lessonMusic.button():'')+
+function focusTools(){
+  return '<span class="focusTools">'+
     '<span id="screenSlot">'+screenButton()+'</span></span>';
 }
 function projectOptions(){

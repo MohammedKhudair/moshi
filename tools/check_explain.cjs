@@ -69,7 +69,7 @@ const ctx=mocking.window.AudioContext=class{
  createGain(){
   return {gain:{setTargetAtTime(v){audioEvents.push(v)}},connect(){},disconnect(){audioEvents.push('cut')}}
  }
- decodeAudioData(bytes){assert(bytes.length>300000||bytes.length===57644);return Promise.resolve(bytes)}
+ decodeAudioData(bytes){assert(bytes.length>300000||bytes.length===57644||bytes.length===205004);return Promise.resolve(bytes)}
  createBufferSource(){return {clock:this,playbackRate:{value:1},connect(node){return node},disconnect(){},start(when,offset,duration){if(!this.loop){
   Object.assign(this,{offset,duration,startedAt:this.clock.currentTime});mocking.voice=this;return}audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
 }
@@ -117,10 +117,10 @@ run(`
  run("$('tutorPlay').click()");
  assert.equal(audioEvents.at(-1),.067 * 10**(6/20));
  run(`
-  $('musicToggle').click();
+  assert(!$('musicToggle'));lessonMusic.toggle(true);
   assert(lessonMusic.muted());
   assert(!v.paused);
-  $('musicToggle').click();
+  assert(!$('musicToggle'));lessonMusic.toggle(true);
   const before=JSON.stringify(data);
   let n=0;
   function checkLine(row){
@@ -442,20 +442,42 @@ run(`
    assert.equal(shelfTabs[i].getAttribute('aria-pressed'),'true');
    assert.equal(shelfTabs.filter(t=>t.getAttribute('aria-pressed')==='true').length,1);
    if(!i)return;
+   if(i===1){assert(!findTale('.quest').hidden);return}
    assert.equal(findTale('.pageTotal').textContent,String(total));
   });
+  assert(!desk('.audioSwitch')&&!findTale('.music'));
   clickTale('.areas button:nth-child(2)');
-  assert.equal(findTale('.phrase button').textContent,'red');
-  clickTale('.phrase button');assert(!findTale('.mini').hidden);
-  clickTale('.slower');
+  assert.equal(findTale('.wSay').textContent,'red');
+  clickTale('.wSlow');
  `);
  await flush();
- mocking.voice.onended();
+ assert.equal(mocking.voice.offset,run("bank('study-slow').red[0]"));
+ await advanceClip();
+ const answers=['red','yousif','lina','karim','4','water','seed','yousif'];
+ for(const [i,answer] of answers.entries()){
+  run("clickTale('.wBody .wPrimary')");
+  await flush();
+  assert.equal(mocking.voice.offset,run(i<2?"bank('coach')."+(i?'tallHint':'bow')+"[0]":"bank('quest')[findTale('.wSay').textContent][0]"));
+  if(!i){
+   run("clickTale('[data-option=blue]');assert(findTale('.wTip').textContent);clickTale('.wHint');assert(findTale('.wGuide'))");
+  }
+  run(`clickTale('[data-option="${answer}"]');assert(findTale('.wTarget'));assert.equal(findTale('.wNext').cues,${i+1})`);
+  await advanceClip();await advanceClip();
+  run("clickTale('.wNext')");
+ }
  run(`
-  assert(findTale('.counter .filled'));assert.equal(findTale('.more').cues,1);
-  clickTale('.more');assert.equal(findTale('.counter [aria-current=page]').textContent,'2');
-  clickTale('.prior');
-  clickTale('.toSounds');
+  assert(!findTale('.wEnd').hidden);
+  clickTale('.wEnd .wPrimary');assert.equal(findTale('.wSay').textContent,'red');
+  clickTale('.wBody .wPrimary');clickTale('[data-option=red]');clickTale('.wNext');
+  assert(!findTale('.wEnd .wPrimary'));
+  clickTale('.wEnd .wAgain');clickTale('.wNext');clickTale('.wPrev');
+  clickTale('.wChest');
+  assert.equal(findTale('.wCollection').children.length,25);
+  clickTale('.wTile:last-child');assert.equal(findTale('.wSay').textContent,'four');
+  clickTale('.wTile:first-child');clickTale('.wPhonics');
+  assert(findTale('.quest').hidden);
+  assert.equal(JSON.stringify(data),beforeTale);
+  console.log('PASS 8 word challenges, recorded prompts, slow voice, memory, retry, 25 illustrated cards and phonics.');
   assert.equal(findTale('.phonicHeading b').textContent,'red');
   assert(findTale('.phonicHeading .whole'));
   const soundPhase=()=>findTale('.phonics').dataset.phase;
@@ -602,8 +624,8 @@ run(`
    assert(audio.paused);
    $('tutorPlay').click();
    assert(!audio.paused);
-   $('musicToggle').click();check(3);
-   $('musicToggle').click();check(3);
+   assert(!$('musicToggle'));lessonMusic.toggle(true);check(3);
+   assert(!$('musicToggle'));lessonMusic.toggle(true);check(3);
    audio.time=0;audio.ontimeupdate();
    check(3);
    assert(audio.seeking);

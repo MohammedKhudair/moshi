@@ -133,8 +133,9 @@ function createPictureQuest({desk,root,gardenArt,speak,hush,inviteNext,host,sign
    const fly=copy.animate([{opacity:1,transform:'none'},{opacity:.9,transform:from(dest)}],{delay:600,duration:600,easing:'ease-in-out'});
    fly.onfinish=()=>copy.remove()
   }
-  inviteNext(q('.pqNext'));
-  voice(at%2?'bravo':'yes','coach',()=>listen())
+  voice(at%2?'bravo':'yes','coach',()=>{
+   voice(t.word,'study',()=>inviteNext(q('.pqNext')),q('.pqHear'))
+  })
  }
  function track(){
   const t=current();

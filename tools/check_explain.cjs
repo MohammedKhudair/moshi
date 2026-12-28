@@ -413,6 +413,7 @@ run(`
  `);
  const tasks=[['red'],['yousif'],['four'],['running'],['yousif'],['long'],['my','name','is','nadia'],[]];
  for(const [i,picks] of tasks.entries()){
+  run("assert(!desk('#help').hidden&&!desk('#slow').hidden&&!desk('#action').classList.contains('replay'))");
   const step=run("desk('.trail [aria-current=step]').textContent");
   assert.equal(step,['نكتشف','نجرّب','نحكي'][Math.floor(i/3)]);
   run("tap('#action')");
@@ -426,6 +427,13 @@ run(`
    await flush();
   }
   if(!picks.length)run("tap('#action')");
+  if(picks.length){
+   assert.equal(run("desk('#next').cues||0"),i);
+   await advanceClip();
+   assert.equal(run("desk('#next').cues||0"),i);
+   await advanceClip();
+  }
+  run("assert(desk('#slow').hidden&&desk('#help').hidden&&desk('#action').classList.contains('replay'))");
   assert.equal(run("desk('#next').cues"),i+1);
   assert.equal(run("desk('#station small').textContent"),'١٢٣٤٥٦٧٨'[i]+' / ٨');
   run("assert(desk('#pages button.done'));tap('#next')");
@@ -462,8 +470,11 @@ run(`
   if(!i){
    run("clickTale('[data-option=blue]');assert(findTale('.wTip').textContent);clickTale('.wHint');assert(findTale('.wGuide'))");
   }
-  run(`clickTale('[data-option="${answer}"]');assert(findTale('.wTarget'));assert.equal(findTale('.wNext').cues,${i+1})`);
-  await advanceClip();await advanceClip();
+  run(`clickTale('[data-option="${answer}"]');assert(findTale('.wTarget'));assert.equal(findTale('.wNext').cues||0,${i})`);
+  await advanceClip();
+  assert.equal(run("findTale('.wNext').cues||0"),i);
+  await advanceClip();
+  assert.equal(run("findTale('.wNext').cues"),i+1);
   run("clickTale('.wNext')");
  }
  run(`
@@ -538,7 +549,9 @@ run(`
     run('pickPart('+parts.lastIndexOf(part)+')');
     await finishClip(k);if(!left.size)await finishClip('yes');
    }
+   const previousCues=run("findTale('.more').cues||0");
    await finishClip(word);assert.equal(run('soundPhase()'),'done');
+   assert.equal(run("findTale('.more').cues"),previousCues+1);
    assert.equal(run("findTale('.soundStars').children.length"),new Set(parts).size);
    run("clickTale('.soundAction')");await flush();
    const replay=currentClip();
@@ -578,8 +591,11 @@ run(`
   if(i===4){run("clickTale('.pqHelp')");await voiceIs('pictures','playground')}
   run("clickTale('[data-pic="+answer+"]')");
   assert.equal(run("findTale('.pqPrize b').textContent"),word);
-  assert.equal(run("findTale('.pqNext').cues"),i+1);
+  assert.equal(run("findTale('.pqNext').cues||0"),i);
   await advanceClip();await voiceIs('study',word);
+  assert.equal(run("findTale('.pqNext').cues||0"),i);
+  await advanceClip();
+  assert.equal(run("findTale('.pqNext').cues"),i+1);
   run("clickTale('.pqSlow')");await voiceIs('study-slow',word);
   run("clickTale('.pqNext')");
  }

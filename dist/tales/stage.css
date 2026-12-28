@@ -770,3 +770,13 @@
 @container (max-width:520px){
  #moshi-lodge .quest .wEnd button{width:min(95%,300px);margin:7px auto;display:flex}
 }
+
+#moshi-lodge .phonics[data-phase=done] .soundAction{
+ background:var(--quiet);color:var(--deep);border:2px solid var(--rim);
+ box-shadow:0 3px var(--lip);width:auto;padding:6px 18px;gap:8px;
+ font-size:clamp(15px,1.8cqw,18px);animation:none
+}
+#moshi-lodge .phonics[data-phase=done] .soundAction svg{color:currentColor}
+#moshi-lodge .quest .wBody:has(.wBravo) .wLine:not(.playing){
+ background:var(--quiet);color:var(--mauve);box-shadow:none
+}

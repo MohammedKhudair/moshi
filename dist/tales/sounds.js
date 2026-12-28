@@ -56,7 +56,7 @@ function practiceSounds({$,btn,speak,mark}){
   stars.setAttribute('aria-label','النجوم '+pos+' من '+order.length);
   [...stars.children].forEach((star,i)=>star.classList.toggle('earned',i<pos));
   $('.soundAction span').textContent=({intro:'اسمع معي',demo:'من البداية',ask:'أسمع مرّة أخرى',win:'أحسنت!',done:'ألعب من جديد'})[next];
-  $('.soundAction use').setAttribute('href',next==='ask'?'#ms-ear':'#ms-waves');
+  $('.soundAction use').setAttribute('href',next==='done'?'#ms-again':next==='ask'?'#ms-ear':'#ms-waves');
   action.disabled=next==='win';
  }
  function prepare(){

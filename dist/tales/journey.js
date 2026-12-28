@@ -106,6 +106,7 @@ function clearLit(){
  all('.lit,.marked,.talking,.playing,.part.on').forEach(b=>b.classList.remove('lit','marked','talking','playing','on'));
 }
 function stop(){
+ $('#next').getAnimations?.().forEach(a=>a.cancel());
  silenceImpacts();duck(false);
  ++turn;clearTimeout(idleTimer);clearTimeout(waitTimer);cancelAnimationFrame(raf);
  if(source){source.onended=null;source.stop();source.disconnect();source=null}
@@ -234,8 +235,9 @@ function navigate(){
  }));
 }
 function openPage(n){
- $('#next').getAnimations?.().forEach(a=>a.cancel());
  stop();closeMini();page=n;phase='initial';hints=0;reminded=false;
+ $('#help').hidden=$('#slow').hidden=false;
+ ui.action.classList.remove('replay');
  for(const item of all('.frame,.practice,nav'))item.inert=false;
  $('#finish').hidden=true;$('#party').replaceChildren();ui.task.replaceChildren();ui.stage.replaceChildren();ui.stage.className='';
  scope.dataset.page=n;$('#flag').textContent=titles[n];
@@ -404,7 +406,9 @@ function celebrate(){
  }
 }
 function complete(){
- phase='done';done.add(page);navigate();celebrate();inviteNext($('#next'));
+ phase='done';done.add(page);navigate();celebrate();
+ $('#help').hidden=$('#slow').hidden=true;
+ ui.action.classList.add('replay');
  if(stages.some(g=>g.at(-1)===page&&g.every(n=>done.has(n)))){
   $('#station').classList.add('bloom');setTimeout(()=>$('#station').classList.remove('bloom'),850)
  }
@@ -433,14 +437,17 @@ async function choose(k){
   const dest=garden.hairBow.getBoundingClientRect();
   garden.hairBow.animate([{translate:(startBox.x-dest.x)+'px '+(startBox.y-dest.y)+'px',opacity:.25},{translate:'0 0',opacity:1}],{duration:700,easing:'ease-out'});
  }
- await play(page===1?'bravo':'yes',id);if(id===turn)await playLine(id);
+ await play(page===1?'bravo':'yes',id);
+ if(id!==turn)return;
+ await playLine(id);
+ if(id===turn&&visible&&phase==='done')inviteNext($('#next'));
 }
 async function speakAlong(){
  const id=stop();phase='speaking';closeMini();
  $('#slow').disabled=$('#help').disabled=true;
  ui.words.textContent="Hello, I’m …";ui.tr.textContent='مرحبًا، أنا …';say('قُل اسمك مثل لينا');
  const wave=()=>{ui.task.innerHTML='<div id="waves" aria-hidden="true">'+Array.from({length:13},(_,i)=>'<i style="animation-delay:-'+(i%5)*.15+'s"></i>').join('')+'</div>'};
- const finishSpeech=()=>{stop();ui.task.replaceChildren();sentence();$('#slow').disabled=$('#help').disabled=false;complete()};
+ const finishSpeech=()=>{stop();ui.task.replaceChildren();sentence();$('#slow').disabled=$('#help').disabled=false;complete();inviteNext($('#next'))};
  setAction('انتهيت',finishSpeech,'star');
  await play('sayName',id);if(id!==turn)return;
  wave();await wait(4500,id);if(id!==turn)return;

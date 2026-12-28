@@ -21,9 +21,9 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=6','stage.css?v=11','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=6','stage.css?v=12','garden.svg','children.svg','audio/story.json'];
  function prepare(){
-  if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=5'].map(read))
+  if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});
   if(!resources)resources=Promise.all(files.map(read)).catch(()=>{resources=null;return null});
   return resources;
@@ -128,6 +128,7 @@ const moshiTales=(()=>{
    return banks[name];
   }
   function hush(){
+   if(view==='room')all('.wNext,.pqNext,.more').forEach(button=>nudges.get(button)?.cancel());
    if(view==='room')duck(false);
    token++;clearTimeout(timer);cancelAnimationFrame(raf);
    if(source){source.onended=null;source.stop();source.disconnect();source=null}
@@ -458,7 +459,7 @@ const moshiTales=(()=>{
   function mark(prompt=true){
    const first=!completed[tab].has(spots[tab]);
    completed[tab].add(spots[tab]);count();
-   if(prompt&&first)inviteNext($('.more'));
+   if(prompt&&(first||tab===2))inviteNext($('.more'));
   }
   function listen(slow){
    const vocab=tab===1,k=vocab?deck[spots[1]][0]:'line'+spots[0];
@@ -491,12 +492,12 @@ const moshiTales=(()=>{
      if(!playedSound){listenGame();return}
      if(guess)return;
      if(key===(games[i][3]||k)){
-      b.classList.remove('glimmer');b.classList.add('right');guess=true;mark();
+      b.classList.remove('glimmer');b.classList.add('right');guess=true;mark(false);
       const item=deck.find(d=>d[0]===k);
       $('.result').textContent='أحسنت!  '+k+'  ·  '+item[1];
       $('.note').textContent=seen&&!shortList?'عرفتها! سنراجعها معًا بعد قليل.':'يمكنك سماعها مجدّدًا أو المتابعة.';
       if(!seen||shortList)repeatList=repeatList.filter(x=>x!==i);
-      say(k,$('.hear'));
+      speak([{key:k}],$('.hear'),()=>inviteNext($('.more')));
      }else{
       if(!repeatList.includes(i))repeatList.push(i);
       seen++;b.classList.add('tried');b.disabled=true;

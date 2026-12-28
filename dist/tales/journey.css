@@ -704,3 +704,11 @@ header .round{flex:none;width:44px;height:44px}
  .journey section:has(#finish:not([hidden])){min-height:560px}
  .journey #finish{gap:11px}
 }
+
+/* A quiet repeat action after the sentence is complete. */
+.journey .controls #action.replay{
+ background:var(--tile);color:var(--violet);border:2px solid var(--rim);
+ box-shadow:0 3px var(--lip);min-width:0;flex:0 0 auto;
+ padding:6px 18px;font-size:16px;gap:8px;animation:none
+}
+#action.replay svg{color:currentColor}

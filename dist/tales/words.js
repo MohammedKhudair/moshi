@@ -52,10 +52,11 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   q('.wStatus').textContent='';
   speak([{key:w}],b,()=>gardenArt.scene(line,.9),slow,0,(_,p)=>gardenArt.scene(line,p));
  }
- function sentence(){
+ function sentence(afterReading){
   const line=card()[2],words=q('.wQuote').children;
   speak([{key:'line'+line}],q('.wLine'),()=>{
-   gardenArt.scene(line,.9);for(const w of words)w.classList.remove('playing')
+   gardenArt.scene(line,.9);for(const w of words)w.classList.remove('playing');
+   afterReading?.()
   },false,0,(_,p,n)=>{
    gardenArt.scene(line,p,true);
    for(let i=0;i<words.length;i++)words[i].classList.toggle('playing',n===i);
@@ -65,7 +66,7 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   const [w,,line]=card(),row=rows[line],tokens=row[2].split(' '),match=w.split(' ');
   const start=tokens.findIndex((_,i)=>match.every((m,j)=>key(tokens[i+j]||'')===m));
   const parts=tokens.map((s,i)=>'<span class="'+(i>=start&&i<start+match.length?'wTarget':'')+'">'+s+'</span>').join(' ');
-  return button('wLine','<span dir="ltr" lang="en" class="wQuote">'+parts+'</span><span>'+row[3]+'</span>'+icon('sound'),sentence)
+  return button('wLine','<span dir="ltr" lang="en" class="wQuote">'+parts+'</span><span>'+row[3]+'</span>'+icon('sound'),()=>sentence())
  }
  function top(){
   const [w,g,line]=card();
@@ -97,8 +98,7 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   }
   if(!attempts)difficult.delete(t);
   completed.add(t);save();mode='won';draw();
-  inviteNext(q('.wNext'));
-  speak([{bank:'coach',key:index%2?'bravo':'yes'}],null,sentence)
+  speak([{bank:'coach',key:index%2?'bravo':'yes'}],null,()=>sentence(()=>inviteNext(q('.wNext'))))
  }
  function reveal(){
   const {question,choices}=task(),body=q('.wBody');

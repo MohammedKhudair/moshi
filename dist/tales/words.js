@@ -156,7 +156,7 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   const again=items=>{list=items;review=list!==tasks;go(0)};
   if(difficult.size)end.append(button('wPrimary',icon('ear')+'أراجع كلماتي ('+num(difficult.size)+')',()=>again([...difficult])));
   const left=tasks.filter(t=>!completed.has(t));
-  end.append(button('wAgain',symbol('back')+(left.length?'أكمل رحلتي':'أبدأ من جديد'),()=>again(left.length?left:tasks)),button('wAgain','يلا نتمرّن'+symbol('go'),exercises))
+  end.append(button('wAgain',(left.length?icon('play')+'أكمل رحلتي':symbol('again')+'أبدأ من جديد'),()=>again(left.length?left:tasks)),button('wAgain wStart',icon('star')+'يلا نتمرّن',exercises))
  }
  function draw(){
   clear();progress();

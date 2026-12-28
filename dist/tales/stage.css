@@ -737,3 +737,36 @@
 #moshi-lodge .photoQuest .pqPrize:after,#moshi-lodge .photoQuest .pqPrize:before{animation:wPop .6s ease-out}
 }
 @keyframes pqBeacon{50%{filter:drop-shadow(0 0 10px #ffe431) brightness(1.22);scale:1.06}}
+
+/* Light from the lanterns, sunset and river around the story bridge */
+#moshi-lodge[data-view=bridge]{
+ background:radial-gradient(ellipse at 68% 44%,#ffce763d,transparent 52%),linear-gradient(115deg,#fce0e6,#e3ddff 52%,#bdece6)
+}
+#moshi-lodge.dark[data-view=bridge]{
+ background:radial-gradient(ellipse at 68% 40%,#ffb64245,transparent 45%),linear-gradient(115deg,#512e50,#322953 52%,#103e4a)
+}
+#moshi-lodge[data-view=bridge] .bridge{background:transparent}
+#moshi-lodge .wPaper:has(.wEnd:not([hidden])){
+ background:radial-gradient(ellipse at 50% 0,#ffc85d40,transparent 50%),linear-gradient(125deg,#8b76ff24,transparent 54%,#27c6b32b),var(--cream)
+}
+#moshi-lodge .wEnd h3{margin:12px auto 20px;font-size:1.26em;text-wrap:balance}
+#moshi-lodge .wEnd img{filter:drop-shadow(0 5px 8px #ffbd6055)}
+#moshi-lodge .quest .wEnd button{gap:9px;font:700 1em Alex,var(--ar);min-height:51px;padding:10px 19px}
+#moshi-lodge .quest .wEnd .wStart{background:linear-gradient(#855aff,#6034cd);box-shadow:0 4px #4623a4}
+#moshi-lodge .wStart svg{color:#ffdf69}
+#moshi-lodge .quest .wEnd .wPrimary{min-width:0;background:var(--golden);color:var(--mauve);box-shadow:0 4px var(--line)}
+@container (min-width:730px){
+ #moshi-lodge .onWords .desk,#moshi-lodge .desk:has(.soundPage:not([hidden])){width:min(96%,1260px)}
+ #moshi-lodge .onWords .wPlay{grid-template-columns:53% 45%;min-height:clamp(230px,36dvh,420px)}
+ #moshi-lodge .wPlay .wLesson{gap:clamp(12px,2.2dvh,22px)}
+ #moshi-lodge .wPlay .wPrimary{min-height:58px}
+ #moshi-lodge .soundPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;column-gap:2%;--block:clamp(54px,8cqw,86px);--space:clamp(9px,1.5cqw,20px)}
+ #moshi-lodge .soundPage .focus-scene{width:100%;grid-area:1/2}
+ #moshi-lodge .soundPage .phonics{grid-area:1/1;padding:12px 0;min-width:0}
+ #moshi-lodge .soundPage .phonicHeading{margin:0 auto 6px;background:var(--quiet)}
+ #moshi-lodge .soundPage .pager{grid-column:1/-1}
+ #moshi-lodge .soundPage .coach span{font-size:clamp(15px,1.75cqw,19px)}
+}
+@container (max-width:520px){
+ #moshi-lodge .quest .wEnd button{width:min(95%,300px);margin:7px auto;display:flex}
+}

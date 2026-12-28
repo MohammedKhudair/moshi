@@ -460,9 +460,9 @@ function finish(){
  $('#toExercises').hidden=!!todo.length;
  $('#finish h2').textContent=todo.length?'أكملت '+done.size+' من ٨ جمل':'أحسنت! أكملت رحلة الجمل';
  const box=$('#recap');box.replaceChildren();
- for(const i of list.slice(0,2)){const b=button(rows[i].en,()=>{reviewList=null;openPage(i)});b.dir='ltr';box.append(b)}
+ for(const i of list.slice(0,2)){const b=button(rows[i].en,()=>{reviewList=null;openPage(i)});b.dir='ltr';b.insertAdjacentHTML('afterbegin',icon('start'));box.append(b)}
  $('#review').hidden=!list.length;
- $('#review').textContent=todo.length?'أكمل التجارب':'أراجع مع موشي';
+ $('#review').innerHTML=todo.length?icon('start')+'أكمل التجارب':icon('again')+'أراجع مع موشي';
  $('#review').onclick=()=>{reviewList=todo.length?null:[...list];for(const i of list)scores[i]=attempts[i]=0;openPage(list[0])};
  if(!todo.length&&weak.length)play('review',turn);
  $('#finish').scrollTop=0;

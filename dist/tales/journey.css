@@ -680,3 +680,27 @@ header .round{flex:none;width:44px;height:44px}
  background-size:300% 100%;background-position:125% 0;background-repeat:no-repeat;background-color:#693cd6
 }
 .journey :is(#action,#help,#slow,#prev,#next,#toBook,#toExercises){font-family:Alex,Readex,sans-serif;font-weight:700}
+
+/* Sentence recap */
+.journey section:has(#finish:not([hidden])){min-height:clamp(425px,62dvh,620px)}
+.journey #finish{
+ background:radial-gradient(ellipse at 50% 0,#ffc85d40,transparent 50%),linear-gradient(125deg,#8b76ff24,transparent 54%,#27c6b32b),var(--paper);
+ gap:14px;padding:20px 12px;justify-content:safe center
+}
+#finish img{display:block;width:clamp(62px,11dvh,96px);filter:drop-shadow(0 5px 8px #ffbd6055)}
+#finish #recap{width:min(100%,680px);gap:12px}
+#finish #recap button{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;padding:10px 14px;background:var(--tile);color:var(--ink);box-shadow:0 3px var(--lip);line-height:1.4}
+#recap svg{flex:none;background:var(--rim);color:var(--violet);width:32px;height:32px;padding:7px;border-radius:50%}
+.finishActions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;flex:none;max-width:100%}
+#finish .finishActions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font:700 16px Alex,Readex,sans-serif;padding:9px 16px;border-radius:17px}
+#finish #review{color:white;background:linear-gradient(#168a87,#036560);box-shadow:0 4px #064c4a}
+#finish #toExercises{background:linear-gradient(#875aff,#5c32c0);box-shadow:0 4px #432381}
+#finish #toExercises svg{color:#ffe479;fill:currentColor}
+#finish #readEnd{background:linear-gradient(#fff0be,#ffd383);color:#673616;box-shadow:0 4px #c97c38}
+#finish #againAll{color:var(--violet);background:var(--tile);box-shadow:0 3px var(--lip)}
+@media(max-width:600px){
+ #finish .finishActions{width:100%;max-width:340px}
+ #finish .finishActions button{width:100%}
+ .journey section:has(#finish:not([hidden])){min-height:560px}
+ .journey #finish{gap:11px}
+}

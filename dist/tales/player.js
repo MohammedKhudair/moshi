@@ -21,9 +21,9 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=6','stage.css?v=10','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=6','stage.css?v=11','garden.svg','children.svg','audio/story.json'];
  function prepare(){
-  if(!lessonResources)lessonResources=Promise.all(['journey.html?v=2','journey.css?v=4'].map(read))
+  if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=5'].map(read))
    .catch(()=>{lessonResources=null;return null});
   if(!resources)resources=Promise.all(files.map(read)).catch(()=>{resources=null;return null});
   return resources;

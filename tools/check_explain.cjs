@@ -4,7 +4,7 @@ const {parseHTML}=require('linkedom');
 const html=fs.readFileSync('dist/index.html','utf8');
 const sourceNames=[...html.matchAll(/script defer src="(.*?)"/g)].map(match=>match[1].split('?')[0]);
 const disk={};
-const mocking={console,assert,fs,performance,innerWidth:800,innerHeight:700,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
+const mocking={console,assert,fs,performance,innerWidth:800,innerHeight:700,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===7000)return mocking.pictureTimer=fn;if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.pictureTimer)mocking.pictureTimer=null;if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
 let context;
 function create(){
  const {document,window}=parseHTML(html);
@@ -69,7 +69,7 @@ const ctx=mocking.window.AudioContext=class{
  createGain(){
   return {gain:{setTargetAtTime(v){audioEvents.push(v)}},connect(){},disconnect(){audioEvents.push('cut')}}
  }
- decodeAudioData(bytes){assert(bytes.length>300000||bytes.length===57644||bytes.length===205004);return Promise.resolve(bytes)}
+ decodeAudioData(bytes){assert(bytes.length>300000||bytes.length===57644||bytes.length===205004||bytes.length===291356);return Promise.resolve(bytes)}
  createBufferSource(){return {clock:this,playbackRate:{value:1},connect(node){return node},disconnect(){},start(when,offset,duration){if(!this.loop){
   Object.assign(this,{offset,duration,startedAt:this.clock.currentTime});mocking.voice=this;return}audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
 }
@@ -443,6 +443,7 @@ run(`
    assert.equal(shelfTabs.filter(t=>t.getAttribute('aria-pressed')==='true').length,1);
    if(!i)return;
    if(i===1){assert(!findTale('.quest').hidden);return}
+   if(i===3){assert(!findTale('.photoQuest').hidden);assert.equal(findTale('.pqStrip').children.length,9);return}
    assert.equal(findTale('.pageTotal').textContent,String(total));
   });
   assert(!desk('.audioSwitch')&&!findTale('.music'));
@@ -555,9 +556,53 @@ run(`
  staleSound();
  assert.equal(mocking.idleHint,null);
  console.log('PASS eight words, both modes, first instruction only, one idle reminder, replays, assistance and cancellation.');
+ const voiceIs=async(name,k)=>{
+  await flush();
+  const [offset,duration]=run("bank('"+name+"')['"+k+"']");
+  assert.equal(mocking.voice.offset,offset,k);assert.equal(mocking.voice.duration,duration,k)
+ };
+ const pictureRounds=[['seed','seed'],['long','lina'],['nine','nine'],['school','school'],['playground','playground'],['classroom','classroom'],['red','red'],['sister','lina'],['running','karim']];
+ for(const [i,[word,answer]] of pictureRounds.entries()){
+  assert(!run("findTale('.pqPrize')"));
+  assert.equal(run("findTale('.pqBoard').querySelectorAll('.pqOption').length"),i<3||i===8?2:3);
+  if(i>=6)run("assert(findTale('.pqGarden > svg'))");
+  if(i===7){await voiceIs('pictures','who');await advanceClip()}
+  await voiceIs('study',word);await advanceClip();
+  if(!i){
+   const delay=mocking.pictureTimer;assert.equal(typeof delay,'function');
+   delay();await voiceIs('study-slow',word);await advanceClip();
+   run("clickTale('[data-pic=water]')");await voiceIs('pictures','again');await advanceClip();await voiceIs('study-slow','seed');
+   run("clickTale('[data-pic=water]')");await voiceIs('quest','seed');await advanceClip();
+   mocking.pictureTimer();run("assert(findTale('[data-pic=seed].pqGlow'))");
+  }
+  if(i===4){run("clickTale('.pqHelp')");await voiceIs('pictures','playground')}
+  run("clickTale('[data-pic="+answer+"]')");
+  assert.equal(run("findTale('.pqPrize b').textContent"),word);
+  assert.equal(run("findTale('.pqNext').cues"),i+1);
+  await advanceClip();await voiceIs('study',word);
+  run("clickTale('.pqSlow')");await voiceIs('study-slow',word);
+  run("clickTale('.pqNext')");
+ }
+ await voiceIs('pictures','album');
  run(`
-  clickTale('.hear');clickTale('.picks button');clickTale('.picks button:nth-child(2)');
-  assert(findTale('.picks .right'));
+  assert.equal(findTale('.pqGrid').children.length,9);
+  clickTale('.pqGrid button:nth-child(4)');
+ `);
+ await voiceIs('study','school');
+ run(`
+  clickTale('.pqReview');assert.equal(findTale('.pqStrip').children.length,2);
+  clickTale('[data-pic=seed]');clickTale('.pqNext');
+  clickTale('[data-pic=playground]');clickTale('.pqNext');
+  assert(!findTale('.pqReview'));assert.equal(JSON.stringify(data),beforeTale);
+  clickTale('.pqAgain');clickTale('.pqNext');clickTale('.pqBack');
+ `);
+ await advanceClip();
+ const idlePicture=mocking.pictureTimer;
+ run("clickTale('.areas button:nth-child(1)')");
+ assert.equal(mocking.pictureTimer,null);idlePicture();
+ assert(run("findTale('.photoQuest').hidden"));
+ console.log('PASS 9 picture rounds, spoken hints, delayed replay, album, selective review, leaving the room.');
+ run(`
   clickTale('.direct');
   assert(!$('talesShell'));
   assert.equal(step,current().learn.length);

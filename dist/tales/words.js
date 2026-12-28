@@ -79,29 +79,6 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   q('.wGloss').textContent=g;
   q('.wGloss').hidden=!drawer&&mode!=='learn';
  }
- function pickArt(k,b){
-  const w=task().word;
-  if(w==='red'){
-   const colors={blue:['#3287fc','#174c9a'],red:['#fa3348','#9e1b44'],green:['#25cb7d','#076854']};
-   const bow=root.querySelector('#ms-bow').cloneNode(true);
-   bow.removeAttribute('id');bow.setAttribute('fill',colors[k][0]);bow.setAttribute('stroke',colors[k][1]);
-   bow.querySelector('circle').setAttribute('fill','#fff');
-   b.innerHTML='<svg viewBox="-54 -35 108 92"></svg>';b.firstElementChild.append(bow)
-  }else if(w==='four'){
-   b.innerHTML='<div class="wStars">'+('<span>★</span>'.repeat(Number(k)))+'</div>';
-  }else if(gardenArt.actors[k]){
-   const scale=w==='tall'?({yousif:1,karim:.76,nadia:.65})[k]:.96;
-   b.innerHTML='<svg viewBox="-118 -104 236 300"><ellipse cy="177" rx="76" ry="12" fill="#217e7950"/></svg>';
-   const child=root.querySelector('#ms-person-'+k).cloneNode(true);
-   child.removeAttribute('id');child.setAttribute('transform','translate(0 '+(177*(1-scale))+') scale('+scale+')');
-   if(w==='running'){
-    b.classList.add(k==='karim'?'wRun':'wWalk');
-    if(k==='karim')b.firstElementChild.innerHTML+='<path d="M-112 15h48m-36 26h28m-40 23h46" stroke="#1373ac" stroke-width="9" stroke-linecap="round"/>';
-    for(const part of ['leg','arm'])child.querySelectorAll('.'+part).forEach((a,i)=>a.classList.add((i===0)===(part==='leg')?'wSwing':'wOpposite'));
-   }
-   b.firstElementChild.append(child);
-  }else b.append(gardenArt.extract(k));
- }
  function prompt(){
   const {coach,word}=task();
   speak([{key:coach||word,bank:coach?'coach':'quest'}],q('.wQuestion'))
@@ -132,7 +109,7 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   choices.forEach((k,i)=>{
    const b=button('wPick','',()=>answer(k,b)),order=i===middle?0:i+1-(i>middle?1:0);
    b.dataset.option=k;b.setAttribute('aria-label',labels[k]||num(k)+' نجوم');
-   pickArt(k,b);group.append(b);
+   paintGardenChoice(root,gardenArt,task().word,k,b);group.append(b);
    const delay=order*170;
    b.style.setProperty('--wait',delay+'ms');
    if(!reduced)impacts?.then(buffer=>{
@@ -216,3 +193,27 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   failed(){q('.wStatus').textContent='تعذّر تشغيل الصوت. اضغط للاستماع من جديد.'}
  }
 }
+
+// The picture album uses the same ribbons and articulated pupils as word practice.
+function paintGardenChoice(root,gardenArt,w,k,b){
+  if(w==='red'){
+   const colors={blue:['#3287fc','#174c9a'],red:['#fa3348','#9e1b44'],green:['#25cb7d','#076854']};
+   const bow=root.querySelector('#ms-bow').cloneNode(true);
+   bow.removeAttribute('id');bow.setAttribute('fill',colors[k][0]);bow.setAttribute('stroke',colors[k][1]);
+   bow.querySelector('circle').setAttribute('fill','#fff');
+   b.innerHTML='<svg viewBox="-54 -35 108 92"></svg>';b.firstElementChild.append(bow)
+  }else if(w==='four'){
+   b.innerHTML='<div class="wStars">'+('<span>★</span>'.repeat(Number(k)))+'</div>';
+  }else if(gardenArt.actors[k]){
+   const scale=w==='tall'?({yousif:1,karim:.76,nadia:.65})[k]:.96;
+   b.innerHTML='<svg viewBox="-118 -104 236 300"><ellipse cy="177" rx="76" ry="12" fill="#217e7950"/></svg>';
+   const child=root.querySelector('#ms-person-'+k).cloneNode(true);
+   child.removeAttribute('id');child.setAttribute('transform','translate(0 '+(177*(1-scale))+') scale('+scale+')');
+   if(w==='running'){
+    b.classList.add(k==='karim'?'wRun':'wWalk');
+    if(k==='karim')b.firstElementChild.innerHTML+='<path d="M-112 15h48m-36 26h28m-40 23h46" stroke="#1373ac" stroke-width="9" stroke-linecap="round"/>';
+    for(const part of ['leg','arm'])child.querySelectorAll('.'+part).forEach((a,i)=>a.classList.add((i===0)===(part==='leg')?'wSwing':'wOpposite'));
+   }
+   b.firstElementChild.append(child);
+  }else b.append(gardenArt.extract(k));
+ }

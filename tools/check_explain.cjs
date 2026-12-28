@@ -553,6 +553,8 @@ run(`
     run('pickPart('+parts.lastIndexOf(part)+')');
     await finishClip(k);if(!left.size)await finishClip('yes');
    }
+   // The selected shelf button must not interrupt or restart this round.
+   run("clickTale('.areas button:nth-child(3)');assert.equal(soundPhase(),'win')");
    const previousCues=run("findTale('.more').cues||0");
    await finishClip(word);assert.equal(run('soundPhase()'),'done');
    assert.equal(run("findTale('.more').cues"),previousCues+1);

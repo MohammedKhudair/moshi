@@ -1,5 +1,5 @@
 // Nine listening prompts. Keep the album separate from scored lesson progress.
-function createPictureQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,exercises,ctx}){
+function createPictureQuest({desk,root,gardenArt,speak,hush,inviteNext,progressFor,host,signal,exercises,ctx}){
  const {deck,games}=friendsTale;
  const rounds=[
   ['seed',['water','seed'],'أين البذرة التي زرعناها؟','quest'],
@@ -119,7 +119,7 @@ function createPictureQuest({desk,root,gardenArt,speak,hush,inviteNext,host,sign
   const rect=btn.getBoundingClientRect();
   cancel();won=true;
   if(!attempts&&!hinted)review.delete(t);
-  earned.add(t);
+  earned.add(t);progressFor(3,earned.size===rounds.length);
   message.textContent='أحسنت!';
   board.className='pqBoard pqWon';
   board.innerHTML='<div class="pqPrize"><div class="pqPortrait"></div><div><b lang="en" dir="ltr">'+t.word+'</b><span>'+t.meaning+'</span></div></div>';

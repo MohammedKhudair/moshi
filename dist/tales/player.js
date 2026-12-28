@@ -21,7 +21,7 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=6','stage.css?v=12','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=7','stage.css?v=13','garden.svg','children.svg','audio/story.json'];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});
@@ -128,6 +128,7 @@ const moshiTales=(()=>{
    return banks[name];
   }
   function hush(){
+   if(guiding){guiding=false;stopPulses()}
    if(view==='room')all('.wNext,.pqNext,.more').forEach(button=>nudges.get(button)?.cancel());
    if(view==='room')duck(false);
    token++;clearTimeout(timer);cancelAnimationFrame(raf);
@@ -136,6 +137,7 @@ const moshiTales=(()=>{
   }
   async function speak(queue,button,done,slow=false,offset=0,onframe){
    hush();const ticket=token;
+   guiding=queue[0].bank==='shelf';
    if(button)button.classList.add('playing');
    try{
     if(!context)throw Error('No context');
@@ -170,6 +172,7 @@ const moshiTales=(()=>{
     part(0);
    }catch{
     if(ticket!==token||signal.aborted)return;
+    if(guiding){hush();silentTour();return}
     hush();playing=false;controls();ambience();
     if(view==='room'&&tab===3&&pictures)pictures.failed();
     else if(view==='room'&&tab===1&&words)words.failed();
@@ -184,6 +187,57 @@ const moshiTales=(()=>{
   const desk=$('.desk');
   desk.append(mount);
   const lodge=$('.lodge');
+  // Progress belongs to each activity. The shelf only reflects finished sets.
+  const tourKey='moshi.shelf.tour.1';
+  const pulseTimers=new Map();
+  let guiding=false,toured=false,pendingArea=-1;
+  function pulse(i,delay=0){
+   const b=tabs[i];
+   if(!b)return;
+   clearTimeout(pulseTimers.get(b));
+   pulseTimers.set(b,setTimeout(()=>{
+    b.classList.add('shelfCue');
+    pulseTimers.set(b,setTimeout(()=>b.classList.remove('shelfCue'),660));
+   },delay));
+  }
+  function stopPulses(){
+   for(const [b,t] of pulseTimers){clearTimeout(t);b.classList.remove('shelfCue')}
+   pulseTimers.clear();
+  }
+  function progressFor(i,full,restore=false){
+   const b=tabs[i],changed=full!==b.classList.contains('areaDone');
+   if(!changed)return;
+   b.classList.toggle('areaDone',full);
+   b.setAttribute('aria-label',b.textContent.trim()+(full?'، مكتمل':''));
+   if(!restore&&i===tab)pendingArea=full?i:-1;
+  }
+  function inviteStep(button){
+   inviteNext(button);
+   if(pendingArea===tab){
+    pendingArea=-1;
+    if(!tabs[tab+1]?.classList.contains('areaDone'))pulse(tab+1,960);
+   }
+  }
+  function silentTour(){
+   tabs.forEach((_,i)=>pulse(i,i*470));
+  }
+  function introduceShelf(){
+   try{toured||=localStorage.getItem(tourKey)==='1'}catch{}
+   if(toured)return;
+   toured=true;
+   try{localStorage.setItem(tourKey,'1')}catch{}
+   if(!context){silentTour();return}
+   let last=0;
+   speak([{bank:'shelf',key:'intro'}],null,()=>{guiding=false},false,0,(_t,_fraction,n)=>{
+    if(n>last){pulse(n-1);last=n}
+   });
+  }
+  function interruptTour(){
+   if(guiding)hush();
+   stopPulses();
+  }
+  // Capture actions inside the reader's shadow tree before it starts its own voice.
+  for(const type of ['pointerdown','keydown','click'])lodge.addEventListener(type,interruptTour,{capture:true,signal});
   function setBook(open){
    lodge.classList.toggle('readingBook',open);
    $('.cap').hidden=$('.areas').hidden=open;
@@ -201,7 +255,7 @@ const moshiTales=(()=>{
       if(!parts||signal.aborted)return;
       const [markup,css]=parts;
       journey=createSentenceJourney({mount,markup,css,...artwork,dark,ctx:context,load,duck,signal,exercises,
-       setBook,inviteNext});
+       setBook,inviteNext:inviteStep,progressFor});
       for(const [line,k] of storyWords)journey.rememberWord(line,k);
       storyWords.length=0;
      }).catch(()=>{journey=null});
@@ -215,7 +269,7 @@ const moshiTales=(()=>{
   }
   const storyWords=[];
   function change(v){
-   if(view==='room'){exitPracticeCard();hideJourney()}
+   if(view==='room'){stopPulses();exitPracticeCard();hideJourney()}
    sounds.leave();hush();playing=false;view=v;dismiss();hideMini();
    root.dataset.view=v;
    $('.tale').inert=v==='bridge'||v==='room';
@@ -403,7 +457,7 @@ const moshiTales=(()=>{
   $('.backQuiz').onclick=leave;
   $('.tell').onclick=()=>{change('story');doneScenes.clear();selectChapter(0)};
   $('.rush').onclick=$('.direct').onclick=exercises;
-  $('.review').onclick=()=>{change('room');openArea(tab);tabs[tab].focus({preventScroll:true})};
+  $('.review').onclick=()=>{change('room');openArea(tab);tabs[tab].focus({preventScroll:true});introduceShelf()};
   $('.leave').onclick=bridge;
   document.addEventListener('visibilitychange',()=>{
    if(document.hidden){seeking=false;sounds.suspend();pause()}else ambience();
@@ -459,7 +513,8 @@ const moshiTales=(()=>{
   function mark(prompt=true){
    const first=!completed[tab].has(spots[tab]);
    completed[tab].add(spots[tab]);count();
-   if(prompt&&(first||tab===2))inviteNext($('.more'));
+   if(tab===2)progressFor(2,completed[2].size===totals[2]);
+   if(prompt&&(first||tab===2))inviteStep($('.more'));
   }
   function listen(slow){
    const vocab=tab===1,k=vocab?deck[spots[1]][0]:'line'+spots[0];
@@ -551,10 +606,12 @@ const moshiTales=(()=>{
    $('.more span').textContent=!final?'التالي':tab===3?(repeatList.length&&!retry?'أراجعها':'يلا نتمرّن'):['الكلمات','الأصوات','الصُّوَر'][tab];
   }
   let words,pictures;
+  if(!memory&&typeof wordQuestProgress==='function')progressFor(1,wordQuestProgress().full,true);
   function exitPracticeCard(){
    words?.hide();pictures?.hide();lodge.classList.remove('onWords','onPictures');
   }
   function openArea(n){
+   stopPulses();pendingArea=-1;
    exitPracticeCard();
    if(n!==3)shortList=null;
    sounds.leave();hush();hideMini();tab=n;
@@ -568,13 +625,13 @@ const moshiTales=(()=>{
    hideJourney();
    if(n===1&&typeof createWordQuest==='function'){
     page.hidden=true;lodge.classList.add('onWords');
-    words??=createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,exercises,ctx:context,
+    words??=createWordQuest({desk,root,gardenArt,speak,hush,inviteNext:inviteStep,progressFor,host,signal,exercises,ctx:context,
      phonics:i=>{spots[2]=i;openArea(2)}});
     words.show();return
    }
    if(n===3&&typeof createPictureQuest==='function'){
     page.hidden=true;lodge.classList.add('onPictures');
-    pictures??=createPictureQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,exercises,ctx:context});
+    pictures??=createPictureQuest({desk,root,gardenArt,speak,hush,inviteNext:inviteStep,progressFor,host,signal,exercises,ctx:context});
     pictures.show();return
    }
    drawArea(n)
@@ -616,7 +673,7 @@ const moshiTales=(()=>{
   };
   const reflow=()=>{position();pin();if(view==='room'&&!page.hidden)count()};
   window.addEventListener('resize',reflow,{signal});
-  cleanup=()=>{exitPracticeCard();journey?.hide();clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
+  cleanup=()=>{stopPulses();exitPracticeCard();journey?.hide();clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
   change(mode);
   if(mode==='bridge')bridge();
   else{

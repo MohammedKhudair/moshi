@@ -1,8 +1,4 @@
-// Word practice stays optional and independent of lesson scores.
-function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,exercises,ctx,phonics}){
- const {rows,deck,key,id}=friendsTale;
- const cards=[...deck,['four','أربعة',id('flower')]];
- const tasks=[
+const wordQuestTasks=[
   ['red','المس الشريط الأحمر.','تذكّر لون شريط لينا.','red',['blue','red','green'],'bow'],
   ['tall','مَن الأطول؟','انظر إلى أعلى رأس كلّ طفل.','yousif',['yousif','karim','nadia'],'tallHint'],
   ['long','مَن صاحبة الشَّعر الطويل؟','ابحث عن الشعر الذي يتجاوز الكتفين.','lina',['nadia','lina']],
@@ -11,7 +7,19 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
   ['water','بماذا نسقي النبتة؟','ابحث عن القطرة الزرقاء.','water',['flower','water','seed']],
   ['seed','أين البذرة التي زرعناها؟','ابحث عن البذرة الذهبية الصغيرة.','seed',['seed','flower','water']],
   ['friend','مَن صديق كريم المفضّل؟','إنّه يوسف، صاحب الشعر الأسود.','yousif',['lina','nadia','yousif']]
- ].map(([word,question,hint,answer,choices,coach])=>({word,question,hint,answer,choices,coach,card:cards.find(c=>c[0]===word)}));
+ ];
+const wordQuestKey='moshi.words.garden.1';
+function wordQuestProgress(){
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(wordQuestKey))}catch{}
+ const done=new Set(Array.isArray(saved?.done)?saved.done:[]);
+ return {done,weak:Array.isArray(saved?.weak)?saved.weak:[],full:wordQuestTasks.every(([w])=>done.has(w))};
+}
+// Word practice stays optional and independent of lesson scores.
+function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,progressFor,host,signal,exercises,ctx,phonics}){
+ const {rows,deck,key,id}=friendsTale;
+ const cards=[...deck,['four','أربعة',id('flower')]];
+ const tasks=wordQuestTasks.map(([word,question,hint,answer,choices,coach])=>({word,question,hint,answer,choices,coach,card:cards.find(c=>c[0]===word)}));
  const labels={red:'أحمر',blue:'أزرق',green:'أخضر',karim:'كريم',yousif:'يوسف',lina:'لينا',nadia:'نادية',seed:'بذرة',water:'ماء',flower:'زهرة'};
  const num=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
  const symbol=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ms-'+k+'"/></svg>';
@@ -25,15 +33,13 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
  '<span class="wGloss"></span><div class="wBody"></div></div></div>'+
  '<div class="wEnd" hidden></div><div class="wCollection" hidden></div>'+
  '<div class="wStatus" role="status"></div><div class="wNav"><button class="wPrev">'+symbol('back')+'السابق</button><div class="wSteps"></div><button class="wNext"></button></div></div>';
- const memoryKey='moshi.words.garden.1';
- let saved={};
- try{saved=JSON.parse(localStorage.getItem(memoryKey))||{}}catch{}
+ const saved=wordQuestProgress();
  let list=tasks,index=0,mode='learn',review=false,drawer=false,selected=0,idle,helped=false,attempts=0,impacts,turn=0;
- const difficult=new Set(tasks.filter(t=>Array.isArray(saved.weak)&&saved.weak.includes(t.word)));
- const completed=new Set(tasks.filter(t=>Array.isArray(saved.done)&&saved.done.includes(t.word)));
+ const difficult=new Set(tasks.filter(t=>saved.weak.includes(t.word)));
+ const completed=new Set(tasks.filter(t=>saved.done.has(t.word)));
  const pickups=new Set();
  function save(){
-  try{localStorage.setItem(memoryKey,JSON.stringify({weak:[...difficult].map(t=>t.word),done:[...completed].map(t=>t.word)}))}catch{}
+  try{localStorage.setItem(wordQuestKey,JSON.stringify({weak:[...difficult].map(t=>t.word),done:[...completed].map(t=>t.word)}))}catch{}
  }
  const task=()=>list[index];
  const card=()=>drawer?cards[selected]:task().card;
@@ -97,7 +103,7 @@ function createWordQuest({desk,root,gardenArt,speak,hush,inviteNext,host,signal,
    difficult.add(t);save();attempts++;b.classList.add('wTried');help();return
   }
   if(!attempts)difficult.delete(t);
-  completed.add(t);save();mode='won';draw();
+  completed.add(t);progressFor(1,completed.size===tasks.length);save();mode='won';draw();
   speak([{bank:'coach',key:index%2?'bravo':'yes'}],null,()=>sentence(()=>inviteNext(q('.wNext'))))
  }
  function reveal(){

@@ -1,5 +1,5 @@
 // Sentence practice and the illustrated reader share the lesson's actors, voices and audio context.
-function createSentenceJourney({mount,markup,css,land,defs,dark,ctx,load,duck,signal,exercises,setBook,inviteNext}){
+function createSentenceJourney({mount,markup,css,land,defs,dark,ctx,load,duck,signal,exercises,setBook,inviteNext,progressFor}){
 // Keep effects independent of word highlighting and the voice queue.
 const landingSounds=new Set();
 let impactBuffer;
@@ -405,8 +405,9 @@ function celebrate(){
   const a=document.createElement('i');a.textContent='✦';a.style.setProperty('--x',(Math.random()*460-230)+'px');a.style.setProperty('--y',(-140-Math.random()*250)+'px');a.style.color=['#ffaf19','#ad85ff','#f27595','#2fb6a9'][i%4];box.append(a);
  }
 }
+progressFor(0,route.every(i=>done.has(i)),true);
 function complete(){
- phase='done';done.add(page);navigate();celebrate();
+ phase='done';done.add(page);progressFor(0,route.every(i=>done.has(i)));navigate();celebrate();
  $('#help').hidden=$('#slow').hidden=true;
  ui.action.classList.add('replay');
  if(stages.some(g=>g.at(-1)===page&&g.every(n=>done.has(n)))){
@@ -474,7 +475,7 @@ function finish(){
  if(!todo.length&&weak.length)play('review',turn);
  $('#finish').scrollTop=0;
 }
-function restart(){done.clear();heard.clear();reviewList=null;scores.fill(0);attempts.fill(0);openPage(0)}
+function restart(){done.clear();progressFor(0,false);heard.clear();reviewList=null;scores.fill(0);attempts.fill(0);openPage(0)}
 $('#againAll').onclick=restart;$('#reset').onclick=()=>{reviewList=null;openPage(0)};
 
 const starts=[0,2,5,7,10,13,15,18,21,24,27,29,31,34];

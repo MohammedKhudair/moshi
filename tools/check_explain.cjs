@@ -69,7 +69,7 @@ const ctx=mocking.window.AudioContext=class{
  createGain(){
   return {gain:{setTargetAtTime(v){audioEvents.push(v)}},connect(){},disconnect(){audioEvents.push('cut')}}
  }
- decodeAudioData(bytes){assert(bytes.length>300000||bytes.length===57644||bytes.length===205004||bytes.length===291356);return Promise.resolve(bytes)}
+ decodeAudioData(bytes){assert(bytes.length>300000||bytes.length===fs.statSync('dist/tales/audio/shelf.mp3').size||bytes.length===57644||bytes.length===205004||bytes.length===291356);return Promise.resolve(bytes)}
  createBufferSource(){return {clock:this,playbackRate:{value:1},connect(node){return node},disconnect(){},start(when,offset,duration){if(!this.loop){
   Object.assign(this,{offset,duration,startedAt:this.clock.currentTime});mocking.voice=this;return}audioEvents.push('start')},stop(){audioEvents.push('stop')}}}
 }
@@ -368,6 +368,9 @@ run(`
  `);
  await flush();
  run(`
+  assert.equal(localStorage.getItem('moshi.shelf.tour.1'),'1');
+  const areaDone=i=>findTale('.areas button:nth-child('+i+')').classList.contains('areaDone');
+  assert(![1,2,3,4].some(areaDone));
   const desk=q=>findTale('.sentences').shadowRoot.querySelector(q);
   const tap=q=>desk(q).click();
   assert(!findTale('.sentences').hidden&&findTale('.page').hidden);
@@ -441,7 +444,7 @@ run(`
  run(`
   assert(!desk('#finish').hidden&&!desk('#toExercises').hidden);
   assert.equal(JSON.stringify(data),beforeTale);
-  tap('#againAll');
+  assert(areaDone(1));tap('#againAll');assert(!areaDone(1));
   const shelfTabs=[...findTale('.areas').children];
   assert.equal(shelfTabs.length,4);
   [null,24,8,9].forEach((total,i)=>{
@@ -478,6 +481,7 @@ run(`
   run("clickTale('.wNext')");
  }
  run(`
+  assert(areaDone(2)&&!areaDone(3));
   assert(!findTale('.wEnd').hidden);
   clickTale('.wEnd .wPrimary');assert.equal(findTale('.wSay').textContent,'red');
   clickTale('.wBody .wPrimary');clickTale('[data-option=red]');clickTale('.wNext');
@@ -562,7 +566,7 @@ run(`
    await finishClip(replay);assert.equal(mocking.idleHint,null);
   }
  }
- run("clickTale('.prior');clickTale('.soundAction')");
+ run("assert(areaDone(3)&&!areaDone(4));clickTale('.prior');clickTale('.soundAction')");
  await flush();
  const staleSound=mocking.voice.onended;
  run("clickTale('.areas button:nth-child(4)')");
@@ -601,6 +605,7 @@ run(`
  }
  await voiceIs('pictures','album');
  run(`
+  assert(areaDone(4));
   assert.equal(findTale('.pqGrid').children.length,9);
   clickTale('.pqGrid button:nth-child(4)');
  `);

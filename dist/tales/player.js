@@ -21,7 +21,7 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=7','stage.css?v=14','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=8','stage.css?v=15','garden.svg','children.svg','audio/story.json'];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});

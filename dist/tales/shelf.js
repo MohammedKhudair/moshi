@@ -55,8 +55,9 @@ function createShelfMotion({root,desk,tabs,show}){
   // Both halves of the gold line meet at the edge facing the exercise.
   function outline(b,incoming){
    const ns='http://www.w3.org/2000/svg';
-   const svg=decorate(b,document.createElementNS(ns,'svg'),'shelfGold');
-   const w=b.offsetWidth,h=b.offsetHeight,r=parseFloat(getComputedStyle(b).borderRadius)-1;
+   const face=b.querySelector('.shelfFace');
+   const svg=decorate(face,document.createElementNS(ns,'svg'),'shelfGold');
+   const w=face.offsetWidth,h=face.offsetHeight,r=parseFloat(getComputedStyle(face).borderRadius)-1;
    svg.setAttribute('viewBox','0 0 '+w+' '+h);
    const a=vertical?h:w,d=vertical?w:h;
    for(const mirror of [false,true]){
@@ -83,11 +84,13 @@ function createShelfMotion({root,desk,tabs,show}){
   ],235,55,'ease-in-out');
   animate(button.querySelector('.shelfIcon'),{transform:['none','translateY(-3px) rotate(-4deg)','none']},290,95);
   const fade=animate(desk,{opacity:[1,.14]},85,0,'ease-out');
+  // An interrupted animation must never leave a selected tab with an inert old card.
+  fade.oncancel=()=>{if(active===flight&&flight.pending!=null)finish()};
   fade.onfinish=()=>{
    if(active!==flight)return;
    flight.pending=null;
-   show(to);
    fade.cancel();desk.inert=false;
+   show(to);
    const paper=card(to),after=paper.getBoundingClientRect();
    if(!after.width||!after.height){cancel();return}
    // Start at the button edge with the old dimensions, then unfold to the new bounds.
@@ -119,7 +122,7 @@ function createShelfMotion({root,desk,tabs,show}){
      animate(el,{opacity:[0,1]},175,38+i*44);
     }
    });
-   pop.onfinish=()=>{if(active===flight)cancel()};
+   pop.oncancel=pop.onfinish=()=>{if(active===flight)cancel()};
   };
  }
  return {go,cancel,finish};

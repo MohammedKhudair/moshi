@@ -481,9 +481,16 @@
 #moshi-lodge .areas button:nth-child(3){--tint:#b0e4ff;--edge:#406b9d;--text:#243f73}
 #moshi-lodge .areas button:nth-child(4){--tint:#ffc1ce;--edge:#a44865;--text:#702541}
 #moshi-lodge.dark .areas button{--base:#ffeecf}
+/* Keep the button hit box stationary while its face lifts or compresses. */
 #moshi-lodge .lodge .areas button{
- flex:1;position:relative;min-width:0;min-height:48px;padding:4px 0;border-radius:17px;
- font-size:clamp(15px,2.15cqw,20px);line-height:1.35;gap:clamp(4px,1cqw,10px);
+ flex:1;position:relative;min-width:0;border-radius:0;
+ font-size:clamp(15px,2.15cqw,20px);line-height:1.35
+}
+#moshi-lodge .lodge .areas button:active:not(:disabled){transform:none}
+#moshi-lodge .areas button:before{content:"";position:absolute;inset:-4px 0 0}
+#moshi-lodge .areas .shelfFace{
+ display:flex;align-items:center;justify-content:center;align-self:stretch;position:relative;
+ width:100%;min-height:48px;padding:4px 0;border-radius:17px;gap:clamp(4px,1cqw,10px);
  color:var(--text);background:linear-gradient(165deg,var(--base),var(--tint));
  box-shadow:inset 0 2px #fff9,0 4px var(--edge),0 5px 7px #53253c44;
  transition:transform .18s,translate .2s,filter .2s,box-shadow .2s
@@ -492,40 +499,40 @@
  width:42px;height:34px;max-width:none;overflow:visible;filter:drop-shadow(0 2px 1px #53253342);
  transition:scale .22s;transform-origin:center
 }
-#moshi-lodge .lodge .areas button[aria-pressed=true]{
+#moshi-lodge .lodge .areas button[aria-pressed=true] .shelfFace{
  translate:0 -4px;color:white;background:linear-gradient(#8053eb,#5325ba);
  box-shadow:inset 0 0 0 2px #ffe386,inset 0 4px #ffffff4d,0 4px #422084,0 0 10px #ffca54aa
 }
 #moshi-lodge .areas [aria-pressed=true] .shelfIcon{scale:1.1}
 #moshi-lodge .lodge .areas button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#moshi-lodge .lodge .areas button:active{transform:translateY(3px) scale(.97)}
-#moshi-lodge .areas .areaDone:after{
+#moshi-lodge .lodge .areas button:active .shelfFace{transform:translateY(3px) scale(.97)}
+#moshi-lodge .areas .areaDone .shelfFace:after{
  content:"✓";position:absolute;top:-4px;left:-2px;background:#08765b;color:white;
  border:2px solid #fff7de;border-radius:50%;width:17px;font:bold 13px/17px sans-serif
 }
-#moshi-lodge .areas button:before{
+#moshi-lodge .areas .shelfFace:before{
  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
  background:linear-gradient(110deg,transparent 38%,#fff49580 46%,#fffbe9 50%,#ffdb6680 54%,transparent 62%);
  background-size:300% 100%;background-position:115% 0;opacity:0
 }
 @media(hover:hover){
- #moshi-lodge .areas button[aria-pressed=false]:hover{translate:0 -2px;filter:brightness(1.07)}
+ #moshi-lodge .areas button[aria-pressed=false]:hover .shelfFace{translate:0 -2px;filter:brightness(1.07)}
 }
-#moshi-lodge .areas .shelfCue{outline:2px solid #ffda65;outline-offset:1px}
+#moshi-lodge .areas .shelfCue .shelfFace{outline:2px solid #ffda65;outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){
- #moshi-lodge .areas .shelfCue{animation:shelfHop .65s ease-in-out}
- #moshi-lodge .areas .shelfCue:before{animation:shelfLight .65s ease-out}
+ #moshi-lodge .areas .shelfCue .shelfFace{animation:shelfHop .65s ease-in-out}
+ #moshi-lodge .areas .shelfCue .shelfFace:before{animation:shelfLight .65s ease-out}
 }
 @keyframes shelfHop{40%{transform:translateY(-4px);filter:drop-shadow(0 0 6px #ffdc64)}}
 @keyframes shelfLight{0%{opacity:0}30%,60%{opacity:.8}100%{opacity:0;background-position:-15% 0}}
 @media(max-width:600px){
  #moshi-lodge .lodge .cap{padding-block:max(5px,env(safe-area-inset-top)) 13px;grid-template-columns:auto 1fr auto}
  #moshi-lodge .lodge .areas{width:95%;margin:0 auto 11px}
- #moshi-lodge .lodge .areas button{
+ #moshi-lodge .lodge .areas .shelfFace{
   flex-direction:column;min-height:54px;padding:3px 0;gap:1px;font-size:clamp(14px,4.15vw,17px);border-radius:13px
  }
  #moshi-lodge .lodge .areas button .shelfIcon{height:26px;width:39px}
- #moshi-lodge .areas .areaDone:after{width:14px;font-size:11px;line-height:14px}
+ #moshi-lodge .areas .areaDone .shelfFace:after{width:14px;font-size:11px;line-height:14px}
 }
 @media(min-width:630px) and (max-height:525px){
  #moshi-lodge .lodge:not(.readingBook){display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start}
@@ -533,7 +540,7 @@
  #moshi-lodge .lodge .cap button{min-height:40px}
  #moshi-lodge .lodge .areas{grid-column:2;grid-row:2;align-self:start;flex-direction:column;gap:9px;margin:5px 8px;width:84px}
  #moshi-lodge .lodge .areas:before{display:none}
- #moshi-lodge .lodge .areas button{flex-direction:column;gap:1px;font-size:14px;min-height:52px}
+ #moshi-lodge .lodge .areas .shelfFace{flex-direction:column;gap:1px;font-size:14px;min-height:52px}
  #moshi-lodge .lodge .areas button .shelfIcon{height:23px}
  #moshi-lodge .lodge:not(.readingBook) .desk{grid-column:1;grid-row:2;display:block;min-width:0;width:97%}
 }
@@ -779,10 +786,10 @@
 }
 
 /* A moving gold stroke temporarily takes over the selected button's inset border. */
-#moshi-lodge .lodge .areas.inTransit button[aria-pressed=true]{
+#moshi-lodge .lodge .areas.inTransit button[aria-pressed=true] .shelfFace{
  box-shadow:inset 0 3px #ffffff47,0 4px #422084,0 0 10px #ffca5480
 }
-#moshi-lodge .lodge .areas.inTransit button{transition-property:transform,translate,filter}
+#moshi-lodge .lodge .areas.inTransit .shelfFace{transition-property:transform,translate,filter}
 #moshi-lodge .areas .shelfGold{
  position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;
  fill:none;stroke:#ffe386;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 3px #ffba32)

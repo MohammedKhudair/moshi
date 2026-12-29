@@ -885,3 +885,13 @@
  #moshi-lodge .photoQuest .pqBoard:not(.pqGarden) .pqOption{animation:wLand .47s var(--delay) backwards,wFlash .6s calc(var(--delay) + .38s)}
  #moshi-lodge .photoQuest .pqBoard:not(.pqGarden) .pqOption>svg{animation:wFloat 3.1s calc(var(--delay) + 1s) ease-in-out infinite}
 }
+
+/* Keep the bridge controls legible against both skies, including mobile Safari. */
+#moshi-lodge[data-view=bridge] :is(.storyBar button,.bridge .skySwitch){
+ width:44px;height:44px;background:#fff6dc;color:#472c79;border:1px solid #fff9;
+ box-shadow:0 3px 0 #48255755;transition:transform .17s;-webkit-text-fill-color:currentColor
+}
+#moshi-lodge.dark[data-view=bridge] :is(.storyBar button,.bridge .skySwitch){
+ background:#29204f;color:#ffe798;border-color:#ffe69888
+}
+#moshi-lodge[data-view=bridge] :is(.storyBar button,.bridge .skySwitch) svg{color:inherit}

@@ -1,4 +1,4 @@
-function magicBridge(root,signal,context){
+function magicBridge(root,signal,context,setTheme){
  const $=s=>root.querySelector(s),bridge=$('.bridge'),svg=$('.portal'),review=$('.review')
  svg.classList.replace('portal','fairyWorld')
  const night=document.createElement('button')
@@ -50,7 +50,8 @@ function magicBridge(root,signal,context){
  function draw(){
  if(bridge.hidden)return
  const dark=root.classList.contains('dark')
- night.textContent=dark?'☀':'☾'
+ night.setAttribute('aria-pressed',String(dark))
+ night.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+(dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>')+'</svg>'
  const w=bridge.clientWidth,h=bridge.clientHeight,mid=w/2,short=h<510,phone=w<610
  const box=review.getBoundingClientRect(),end=box.top-bridge.getBoundingClientRect().top+10,W=box.width*.46
  const k=Math.min(w/785,end/540,1.36),door=mid+Math.min(w*.14,160*k),base=end*(phone?.65:.70)
@@ -126,7 +127,7 @@ function magicBridge(root,signal,context){
  if(all)svg.insertAdjacentHTML('beforeend','<g class="flick">'+use('spark',door+size*70,base-size*254,size*2)+use('spark',door+size*104,base-size*238,size)+'</g>')
  svg.style.transformOrigin=door+'px '+(base-56*size)+'px'
  }
- night.onclick=()=>{root.classList.toggle('dark');draw()}
+ night.onclick=()=>{setTheme(!root.classList.contains('dark'));draw()}
  review.onclick=()=>{
  if(entering)return
  quiet();entering=true;bridge.classList.add('crossing');cross.currentTime=0;cross.play().catch(()=>{})

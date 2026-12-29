@@ -21,7 +21,7 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=8','stage.css?v=54','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=8','stage.css?v=55','garden.svg','children.svg','audio/story.json'];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});
@@ -50,8 +50,17 @@ const moshiTales=(()=>{
   }
   host.id='talesShell';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');
   host.setAttribute('aria-label',memory?'ذاكرة الحكاية':'حكايات موشي');
-  const dark=document.documentElement.classList.contains('dark');
-  host.style.cssText='position:fixed;inset:0;z-index:5000;overflow:auto;overscroll-behavior:contain;background:'+(dark?'#171733':'#f4f5ff')+';color-scheme:'+(dark?'dark':'light');
+  let dark=document.documentElement.classList.contains('dark');
+  host.style.cssText='position:fixed;inset:0;z-index:5000;overflow:auto;overscroll-behavior:contain';
+  function setTheme(value){
+   dark=value;
+   host.style.colorScheme=dark?'dark':'light';
+   host.style.backgroundColor=dark?'#171733':'#f4f5ff';
+   const lodge=shadow.querySelector('#moshi-lodge');
+   lodge?.classList.toggle('dark',dark);
+   if(lodge)mount.shadowRoot?.querySelector('.journey')?.classList.toggle('night',dark);
+  }
+  setTheme(dark);
   const loading=document.createElement('button');loading.textContent='نفتح الحكاية…  ×';loading.onclick=leave;
   shadow.append(loading);document.body.append(host);document.body.style.overflow='hidden';app.inert=true;
   let cleanup;
@@ -677,7 +686,7 @@ const moshiTales=(()=>{
   const reflow=()=>{motion.finish();position();pin();if(view==='room'&&!page.hidden)count()};
   window.addEventListener('resize',reflow,{signal});
   cleanup=()=>{motion.cancel();stopPulses();exitPracticeCard();journey?.hide();clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
-  magicBridge(root,signal,context);
+  magicBridge(root,signal,context,setTheme);
   change(mode);
   if(mode==='bridge')bridge();
   else{

@@ -21,7 +21,7 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=8','stage.css?v=15','garden.svg','children.svg','audio/story.json'];
+ const files=['stage.html?v=8','stage.css?v=53','garden.svg','children.svg','audio/story.json'];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});
@@ -104,7 +104,7 @@ const moshiTales=(()=>{
   // The room keeps its own mix, independent of story and bridge playback.
   let speaking=false;
   function mix(){
-   const level=view==='room' ? (speaking ? .10 : .15) : playing ? .17 : view==='bridge' ? .16 : .06;
+   const level=1.15*(view==='room' ? (speaking ? .10 : .15) : playing ? .17 : view==='bridge' ? .16 : .06);
    if(musicBus)musicBus.gain.setTargetAtTime(level,context.currentTime,.08);
    else music.volume=level;
   }
@@ -677,6 +677,7 @@ const moshiTales=(()=>{
   const reflow=()=>{motion.finish();position();pin();if(view==='room'&&!page.hidden)count()};
   window.addEventListener('resize',reflow,{signal});
   cleanup=()=>{motion.cancel();stopPulses();exitPracticeCard();journey?.hide();clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
+  magicBridge(root,signal,context);
   change(mode);
   if(mode==='bridge')bridge();
   else{

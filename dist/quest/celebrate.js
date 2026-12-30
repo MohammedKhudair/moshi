@@ -33,13 +33,13 @@ function scatter(buds,colors){
 }
 function celebrate(theme=gardenAward){
  const run=++turn
+ card.className='finale'
  sound.stop();stopDrag();clearGuide()
  host.store(null)
  const revisited=mode==='review'
  const retry=!revisited&&priority().length>0
  const id=friendsTale.id(theme.scene)
  story.scene(id,.77)
- card.className='finale'
  $('#progress').hidden=true
  card.innerHTML=`
  <div class="bouquet" aria-hidden="true">${seq(route.length,i=>svg(daisy(theme.colors[i%3]),'-24 -24 48 48','petals'))}</div>
@@ -55,6 +55,8 @@ function celebrate(theme=gardenAward){
  animateScene(id,3200)
  sound.fx(theme.effect)
  setTimeout(()=>{
-  if(run===turn&&!document.hidden)sound.speak(revisited?'cheer5':theme.voice)
+  if(run!==turn||document.hidden||!card.isConnected)return
+  // Keep the review ending short and avoid repeating its cheer right before it.
+  sound.speak(revisited ? 'cheer5' : [theme.voice, retry ? 'cheer1' : 'cheer5'])
  },1100)
 }

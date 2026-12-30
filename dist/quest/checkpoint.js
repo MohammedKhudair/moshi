@@ -36,6 +36,7 @@ function restoreQuestion(state){
  }
 }
 function leaveQuest(){
+ turn++
  sound.stop()
  if(!card.classList.contains('finale')) snapshot()
  host.leave()

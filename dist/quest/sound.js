@@ -1,11 +1,13 @@
 // All speech comes from the saved ElevenLabs bank. No operating system voices.
 const sound=(()=>{
- let ctx,bus,bed,spoken,ticket=0,finished,marker,bank,unlocked=false,level;
+ let ctx,bus,bed,spoken,ticket=0,finished,marker,bank,unlocked=false;
  const files={}
  const data=f=>files[f]??=fetch((['garden.mp3','impacts.wav','bloom.mp3'].includes(f)?'../tales/audio/':'audio/')+f).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>{delete files[f];return null})
  function mix(talking){
   if(!bus)return
-  bus.gain.setTargetAtTime(!unlocked||document.hidden||$('#dialog').open?0:talking?.07:.16,ctx.currentTime,.07)
+  const muted=!unlocked||document.hidden||$('#dialog').open
+  const background=$('#card').classList.contains('finale') ? .32 : .27
+  bus.gain.setTargetAtTime(muted ? 0 : talking ? .12 : background,ctx.currentTime,.07)
  }
  function unlock(){
   if(!ctx){
@@ -29,6 +31,7 @@ const sound=(()=>{
   return new Promise(resolve=>{
    finished=resolve
    const queue=[].concat(keys).filter(Boolean)
+   const award=queue[0]==='garden-award'
    async function next(){
     if(ticket!==id)return
     if(!queue.length){
@@ -42,7 +45,12 @@ const sound=(()=>{
      setTimeout(()=>$('#note').textContent='',3500);queue.length=0;next();return
     }
     const [offset,dur]=file?[0,buffer.duration]:bank[key]
-    const n=ctx.createBufferSource();n.buffer=buffer;n.connect(ctx.destination);spoken=n
+    const n=ctx.createBufferSource();n.buffer=buffer;spoken=n
+    // The saved cheers are about 4.5 dB louder than the garden award.
+    if(award && key!=='garden-award'){
+     const trim=ctx.createGain();trim.gain.value=.6
+     n.connect(trim);trim.connect(ctx.destination)
+    }else n.connect(ctx.destination)
     const t0=ctx.currentTime
     function frame(){if(ticket!==id)return;progress(Math.min(1,(ctx.currentTime-t0)/dur),key);marker=requestAnimationFrame(frame)}
     n.onended=()=>{cancelAnimationFrame(marker);if(progress)progress(1,key);next()}

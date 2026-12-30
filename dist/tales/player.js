@@ -31,10 +31,7 @@ const moshiTales=(()=>{
  function close(){
   active?.dispose();active=null;
  }
- function exercises(){
-  close();step=Math.max(step,current().learn.length);
-  progress(step);showStep();lessonMusic.start();window.scrollTo(0,0);
- }
+
  async function open(mode='story',cue=0){
   close();stop();lessonMusic.stop();
   const back=document.activeElement,overflow=document.body.style.overflow;
@@ -52,6 +49,10 @@ const moshiTales=(()=>{
   host.setAttribute('aria-label',memory?'ذاكرة الحكاية':'حكايات موشي');
   let dark=document.documentElement.classList.contains('dark');
   host.style.cssText='position:fixed;inset:0;z-index:5000;overflow:auto;overscroll-behavior:contain';
+  function exercises(){
+   if(dark!==document.documentElement.classList.contains('dark')) document.getElementById('themeBtn').click();
+   window.MoshiQuest.launch();
+  }
   function setTheme(value){
    dark=value;
    host.style.colorScheme=dark?'dark':'light';

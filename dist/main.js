@@ -127,7 +127,7 @@ function card(i){
  const lesson=lessons[i];
  const special=i===lessons.length-1&&finales[unitNo];
  return `<a href="${lessonLink(i)}" class="lessonCard">
- <div class="cover">${img(lessonArt(i))}${special?'<span class="filmTicket">'+icon('play',15)+special.name+'</span>':''}<span class="lessonNumber">${i+1}</span></div>
+ <div class="cover">${img(lessonArt(i))}${special?'<span class="filmTicket">'+icon('play',15)+special.name+'</span>':''}${unitNo===1&&i===0&&data.gardenQuest?.badge?'<span class="gardenDone" aria-label="أكملت المغامرة">'+icon('check',23)+'</span>':''}<span class="lessonNumber">${i+1}</span></div>
  <div class="cardText"><h3>${en(lesson.en)}</h3><p>${lesson.ar}</p>${stars(data.stars[i])}</div></a>`
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}

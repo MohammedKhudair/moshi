@@ -1,0 +1,25 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حديقة الأصدقاء · مغامرة موشي</title>
+<link rel="icon" href="../assets/moshi.svg">
+<link rel="preload" as="font" href="../assets/Alexandria.ttf" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="../tales/friends.js?v=1" defer></script><script src="../tales/garden.js?v=2" defer></script><script src="art.js" defer></script><script defer src="sound.js"></script><script defer src="app.js"></script><script defer src="checkpoint.js"></script><script defer src="celebrate.js"></script>
+</head>
+<body>
+<div id="garden" aria-hidden="true"></div>
+<header>
+ <button id="menu" class="round" aria-label="الخروج من المغامرة"></button>
+ <h1>حديقة الأصدقاء</h1>
+ <button id="theme" class="round" aria-label="تبديل النهار والليل"></button>
+</header>
+<main>
+ <div id="progress" role="progressbar" aria-label="أزهار المغامرة"></div>
+ <section tabindex="-1" id="card" aria-label="تمرين"></section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<div id="note" role="status"></div>
+</body></html>

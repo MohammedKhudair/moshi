@@ -39,6 +39,7 @@ const explanation=(()=>{
   app.innerHTML=layout(lesson);
   const tales=moshiTales.applies();
   if(tales)$('tutorSkip').innerHTML='تخطَّ الشرح وابدأ الحكاية '+skip;
+  if(tales) window.MoshiQuest.shortcut();
   // Older mobile engines without container units still need to fit the available row.
   let sizeObserver;
   if(typeof ResizeObserver!=='undefined'&&!window.CSS?.supports('width','1cqh')){

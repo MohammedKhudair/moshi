@@ -4,7 +4,7 @@ const {parseHTML}=require('linkedom');
 const html=fs.readFileSync('dist/index.html','utf8');
 const sourceNames=[...html.matchAll(/script defer src="(.*?)"/g)].map(match=>match[1].split('?')[0]);
 const disk={};
-const mocking={console,assert,fs,performance,innerWidth:800,innerHeight:700,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===7000)return mocking.pictureTimer=fn;if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.pictureTimer)mocking.pictureTimer=null;if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
+const mocking={ResizeObserver:class {observe(){} disconnect(){}},MutationObserver:class {observe(){} disconnect(){}},console,assert,fs,performance,innerWidth:800,innerHeight:700,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===7000)return mocking.pictureTimer=fn;if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.pictureTimer)mocking.pictureTimer=null;if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
 let context;
 function create(){
  const {document,window}=parseHTML(html);
@@ -386,7 +386,7 @@ run(`
  await flush();
  assert.equal(mocking.voice.offset,run("bank('speech-slow').line0[0]"));
  const gardenMusic=mocking.media.findLast(x=>x.file==='tales/audio/garden.mp3');
- assert.equal(gardenMusic.volume,.10);
+ assert.equal(gardenMusic.volume,1.15*.10);
  async function advanceClip(){
   await flush();
   const src=mocking.voice;
@@ -409,7 +409,7 @@ run(`
    if(!page)run("tap('#readBook');tap('#auto')");
   }else assert.equal(count,37);
  }
- assert.equal(gardenMusic.volume,.15);
+ assert.equal(gardenMusic.volume,1.15*.15);
  run(`
   tap('#closeBook');assert(!findTale('.lodge').classList.contains('readingBook'));
   assert.equal(desk('#sentence button').textContent,'My');
@@ -629,17 +629,10 @@ run(`
   clickTale('.direct');
   assert(!$('talesShell'));
   assert.equal(step,current().learn.length);
-  const testQuestion=quiz;
-  feedback(false);
-  app.querySelector('[data-do=taleMemory]').click();
+  assert.equal($('gardenQuest').getAttribute('src'),'quest/index.html');
  `);
- await flush();
- run(`
-  assert.equal(findTale('.arabic').textContent,spec.rows[spec.memory[0]][3]);
-  clickTale('.backQuiz');
-  assert.equal(quiz,testQuestion);assert(!correct);
-  go('#lesson/1/2');assert(!$('talesShell'));
- `);
+ await require('./check_quest.cjs')(run);
+ run("go('#lesson/1/2');assert(!$('talesShell')&&!$('gardenQuest'))");
  console.log('PASS 37 story lines, two audio speeds, four practice areas, page circles, hints, blending, exercise memory.');
 
  // Reproduce a slow fetch and an MP3 decoder reporting zero during successive seeks.

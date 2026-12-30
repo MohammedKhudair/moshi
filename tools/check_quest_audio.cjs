@@ -2,7 +2,6 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),vm=require('node:vm')
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
-let finale=false,level,release,downloads=0,loops=0,voice
 const tracks=['clues','lagoon','stars','trail']
 function checkPlaylist(){
  const window={},child={},data={}
@@ -32,35 +31,36 @@ function checkPlaylist(){
  return host
 }
 const host=checkPlaylist()
-const gains=[]
-const waiting=new Promise(resolve=>release=resolve)
-class AudioContext {
- resume(){return Promise.resolve()}
- createGain(){
-  const gain={setTargetAtTime(v){this.value=v;if(this===gains[0])level=v}}
-  gains.push(gain)
-  return {gain,connect(){}}
- }
- createBufferSource(){
-  return {connect(){},start(){if(this.loop)loops++;else voice=this},stop(){}}
- }
- async decodeAudioData(){return {duration:3}}
-}
-const document={addEventListener(name,cb){this[name]=cb},querySelectorAll(){return []}}
-const sound=vm.runInNewContext(fs.readFileSync('dist/quest/sound.js','utf8')+';sound',{
- window:{AudioContext},document,host,cancelAnimationFrame(){},
- $:s=>s==='#card'?{classList:{contains:()=>finale}}:{open:false},
- fetch:async file=>{
-  assert(fs.existsSync('dist/quest/'+file))
-  if(file.startsWith('../music/')){
-   assert.equal(file,'../music/'+host.music.name+'.mp3')
-   if(++downloads===1)throw Error('interrupted download')
+async function checkDevice(navigator,expected){
+ let finale=false,level,release,downloads=0,loops=0,voice
+ const gains=[]
+ const waiting=new Promise(resolve=>release=resolve)
+ class AudioContext {
+  resume(){return Promise.resolve()}
+  createGain(){
+   const gain={setTargetAtTime(v){this.value=v;if(this===gains[0])level=v}}
+   gains.push(gain)
+   return {gain,connect(){}}
   }
-  if(file.endsWith('guide-emma.mp3'))await waiting
-  return {ok:true,arrayBuffer:async()=>file}
+  createBufferSource(){
+   return {connect(){},start(){if(this.loop)loops++;else voice=this},stop(){}}
+  }
+  async decodeAudioData(){return {duration:3}}
  }
-})
-async function check(){
+ const document={addEventListener(name,cb){this[name]=cb},querySelectorAll(){return []}}
+ const sound=vm.runInNewContext(fs.readFileSync('dist/quest/sound.js','utf8')+';sound',{
+  window:{AudioContext},navigator,document,host,cancelAnimationFrame(){},
+  $:s=>s==='#card'?{classList:{contains:()=>finale}}:{open:false},
+  fetch:async file=>{
+   assert(fs.existsSync('dist/quest/'+file))
+   if(file.startsWith('../music/')){
+    assert.equal(file,'../music/'+host.music.name+'.mp3')
+    if(++downloads===1)throw Error('interrupted download')
+   }
+   if(file.endsWith('guide-emma.mp3'))await waiting
+   return {ok:true,arrayBuffer:async()=>file}
+  }
+ })
  sound.load(JSON.parse(fs.readFileSync('dist/quest/audio/guide-emma.json')))
  const question=sound.speak('q0')
  await flush()
@@ -71,13 +71,13 @@ async function check(){
  assert.equal(downloads,2)
  assert.equal(loops,1)
  assert.equal(gains[1].value,host.music.gain)
- assert.equal(level,.40,'do not duck music while waiting for voice data')
+ assert.equal(level,expected,'do not duck music while waiting for voice data')
  release()
  await flush()
  assert.equal(level,.12)
  voice.onended()
  assert(await question)
- assert.equal(level,.40)
+ assert.equal(level,expected)
  finale=true
  sound.stop()
  assert.equal(level,.32)
@@ -88,6 +88,14 @@ async function check(){
  assert(await award)
  assert.equal(level,.32)
  assert.equal(loops,1)
- console.log('PASS 10 shuffle cycles, resume, delayed voice, touch retry, one normalized music loop and celebration levels')
+}
+async function check(){
+ await checkDevice({userAgent:'Mozilla/5.0 (X11; Linux x86_64)'},.40)
+ await checkDevice({userAgent:'Mozilla/5.0 (iPad; CPU OS 17_0) Mobile/15E148'},.40)
+ await checkDevice({userAgent:'Mozilla/5.0 (Linux; Android 14; Tablet) Safari/537.36'},.40)
+ await checkDevice({userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148'},.60)
+ await checkDevice({userAgent:'Mozilla/5.0 (Linux; Android 14) Mobile Safari/537.36'},.60)
+ await checkDevice({userAgentData:{mobile:true},userAgent:''},.60)
+ console.log('PASS phone 60%, desktop and tablet 40%, speech 12%, celebration 32%, shuffle, resume and retry')
 }
 check().catch(error=>{console.error(error);process.exitCode=1})

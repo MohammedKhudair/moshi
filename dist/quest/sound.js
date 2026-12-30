@@ -4,10 +4,13 @@ const sound=(()=>{
  const files={}
  const data=(f,base='audio/')=>files[f]??=fetch(base+f).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>{delete files[f];return null})
  const effect=f=>data(f,'../tales/audio/')
+ // Keep the same level when a phone rotates or a desktop window narrows.
+ const phone=navigator.userAgentData?.mobile || /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent)
+ const exerciseLevel=phone ? .60 : .40
  function mix(){
   if(!bus)return
   const muted=document.hidden||$('#dialog').open
-  const background=$('#card').classList.contains('finale') ? .32 : .40
+  const background=$('#card').classList.contains('finale') ? .32 : exerciseLevel
   bus.gain.setTargetAtTime(muted ? 0 : spoken ? .12 : background,ctx.currentTime,.07)
  }
  async function startMusic(){

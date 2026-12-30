@@ -35,7 +35,7 @@ window.MoshiQuest = (() => {
     frame.allow = 'autoplay';
     frame.style.cssText = 'position:fixed;inset:0;display:block;border:0;width:100%;height:100%;z-index:101;background:'+
       (document.documentElement.classList.contains('dark') ? '#24203d' : '#d5f5ff');
-    frame.src = 'quest/index.html?v=60';
+    frame.src = 'quest/index.html?v=61';
     app.replaceChildren(frame);
     window.scrollTo(0,0);
   }

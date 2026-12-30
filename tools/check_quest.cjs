@@ -63,7 +63,7 @@ module.exports=async function check(parentRun){
  await resume()
  run("assert.equal(picked[0],'Yousif');for(const w of words.slice(1))$$('.pool button').find(b=>b.textContent===w).click();hit('verify')")
  await finishStep()
- run("assert.equal(lastSpeech,'garden-award,cheer1');assert($('.ribbon'));assert.equal($('.finalActions').children.length,2);hit('revisit');assert.equal(route.length,2)")
+ run("assert.equal(lastSpeech,'garden-award');assert($('.ribbon'));assert.equal($('.finalActions').children.length,2);hit('revisit');assert.equal(route.length,2)")
  await solve(0)
  await solve(1)
  run("assert.equal(lastSpeech,'cheer5');assert.equal($('.finalActions').children.length,1);hit('continue')")
@@ -74,6 +74,6 @@ module.exports=async function check(parentRun){
  await finishStep()
  run("for(const w of words)$$('.pool button').find(b=>b.textContent===w).click();hit('verify')")
  await finishStep()
- run("assert.equal(lastSpeech,'garden-award,cheer5');assert.equal($('.finalActions').children.length,1);assert(!$('.memory'));assert(!dialog.open);assert(!priority().length);last=qs.map((_,num)=>({num,attempts:1}));assert.equal(priority().length,3)")
+ run("assert.equal(lastSpeech,'garden-award');assert.equal($('.finalActions').children.length,1);assert(!$('.memory'));assert(!dialog.open);assert(!priority().length);last=qs.map((_,num)=>({num,attempts:1}));assert.equal(priority().length,3)")
  console.log('PASS 7 exercises, memory, hints, partial pairs and order resume, selective review, independent run, badge and unit return.')
 }

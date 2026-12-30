@@ -6,7 +6,7 @@ const sound=(()=>{
  function mix(talking){
   if(!bus)return
   const muted=!unlocked||document.hidden||$('#dialog').open
-  const background=$('#card').classList.contains('finale') ? .32 : .27
+  const background=$('#card').classList.contains('finale') ? .32 : .40
   bus.gain.setTargetAtTime(muted ? 0 : talking ? .12 : background,ctx.currentTime,.07)
  }
  function unlock(){
@@ -31,7 +31,6 @@ const sound=(()=>{
   return new Promise(resolve=>{
    finished=resolve
    const queue=[].concat(keys).filter(Boolean)
-   const award=queue[0]==='garden-award'
    async function next(){
     if(ticket!==id)return
     if(!queue.length){
@@ -45,12 +44,7 @@ const sound=(()=>{
      setTimeout(()=>$('#note').textContent='',3500);queue.length=0;next();return
     }
     const [offset,dur]=file?[0,buffer.duration]:bank[key]
-    const n=ctx.createBufferSource();n.buffer=buffer;spoken=n
-    // The saved cheers are about 4.5 dB louder than the garden award.
-    if(award && key!=='garden-award'){
-     const trim=ctx.createGain();trim.gain.value=.6
-     n.connect(trim);trim.connect(ctx.destination)
-    }else n.connect(ctx.destination)
+    const n=ctx.createBufferSource();n.buffer=buffer;n.connect(ctx.destination);spoken=n
     const t0=ctx.currentTime
     function frame(){if(ticket!==id)return;progress(Math.min(1,(ctx.currentTime-t0)/dur),key);marker=requestAnimationFrame(frame)}
     n.onended=()=>{cancelAnimationFrame(marker);if(progress)progress(1,key);next()}

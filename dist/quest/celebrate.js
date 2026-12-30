@@ -56,7 +56,6 @@ function celebrate(theme=gardenAward){
  sound.fx(theme.effect)
  setTimeout(()=>{
   if(run!==turn||document.hidden||!card.isConnected)return
-  // Keep the review ending short and avoid repeating its cheer right before it.
-  sound.speak(revisited ? 'cheer5' : [theme.voice, retry ? 'cheer1' : 'cheer5'])
+  sound.speak(revisited ? 'cheer5' : theme.voice)
  },1100)
 }

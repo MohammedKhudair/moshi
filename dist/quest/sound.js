@@ -2,7 +2,8 @@
 const sound=(()=>{
  let ctx,bus,bed,loadingBed=false,spoken,ticket=0,finished,marker,bank;
  const files={}
- const data=f=>files[f]??=fetch((['garden.mp3','impacts.wav','bloom.mp3'].includes(f)?'../tales/audio/':'audio/')+f).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>{delete files[f];return null})
+ const data=(f,base='audio/')=>files[f]??=fetch(base+f).then(r=>{if(!r.ok)throw Error(f);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>{delete files[f];return null})
+ const effect=f=>data(f,'../tales/audio/')
  function mix(){
   if(!bus)return
   const muted=document.hidden||$('#dialog').open
@@ -12,18 +13,23 @@ const sound=(()=>{
  async function startMusic(){
   if(bed||loadingBed)return
   loadingBed=true
-  const buffer=await data('garden.mp3')
+  const buffer=await data(host.music.name+'.mp3','../music/')
   loadingBed=false
   if(!buffer)return // Next gesture retries a failed download.
+  // Fade in once. The same source loops through questions, celebration and review.
+  const trim=ctx.createGain()
+  trim.gain.value=0
+  trim.gain.setTargetAtTime(host.music.gain,ctx.currentTime,.08)
+  bus.connect(trim);trim.connect(ctx.destination)
   bed=ctx.createBufferSource()
   bed.buffer=buffer;bed.loop=true;bed.connect(bus);bed.start()
  }
  function unlock(){
   if(!ctx){
    ctx=new (window.AudioContext||window.webkitAudioContext)()
-   bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination)
+   bus=ctx.createGain();bus.gain.value=0
    startMusic()
-   data('guide-emma.mp3');data('impacts.wav');data('petals.mp3');data('garden-award.mp3')
+   data('guide-emma.mp3');effect('impacts.wav');data('petals.mp3');data('garden-award.mp3')
   }else if(!bed)startMusic()
   ctx.resume().catch(()=>{});mix()
  }
@@ -66,7 +72,8 @@ const sound=(()=>{
  async function fx(name){
   if(!ctx||document.hidden||$('#dialog').open)return
   const id=ticket,full=['bloom','petals'].includes(name)
-  const b=await data(full?name+'.mp3':'impacts.wav');if(!b||document.hidden||$('#dialog').open||name==='petals'&&id!==ticket)return
+  const b=await (name==='petals'?data('petals.mp3'):effect(full?'bloom.mp3':'impacts.wav'))
+  if(!b||document.hidden||$('#dialog').open||name==='petals'&&id!==ticket)return
   const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=b;g.gain.value=name==='tap'?.17:name==='petals'?.8:.34
   n.connect(g);g.connect(ctx.destination)
   n.playbackRate.value=name==='oops'?.65:name==='tap'?1.2:1

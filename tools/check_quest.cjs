@@ -38,6 +38,7 @@ async function mount(parentRun){
 }
 module.exports=async function check(parentRun){
  let run=await mount(parentRun)
+ const music=run('host.music.name')
  async function finishStep(){
   await flush()
   run("assert(finished&&!waiting);hit('next')")
@@ -46,6 +47,7 @@ module.exports=async function check(parentRun){
   run("$('#menu').click();assert(dialog.open);hit('leave')")
   parentRun(`assert.equal(location.hash,'#unit/1/lessons');route();go('#lesson/1/1');assert(app.querySelector('.questShortcut'));app.querySelector('.questShortcut').click()`)
   run=await mount(parentRun)
+  assert.equal(run('host.music.name'),music)
  }
  async function solve(index){
   run("assert.equal(num,"+index+");$('.option[data-choice=\"'+q.options.indexOf(q.right)+'\"]').click()")
@@ -64,11 +66,13 @@ module.exports=async function check(parentRun){
  run("assert.equal(picked[0],'Yousif');for(const w of words.slice(1))$$('.pool button').find(b=>b.textContent===w).click();hit('verify')")
  await finishStep()
  run("assert.equal(lastSpeech,'garden-award');assert($('.ribbon'));assert.equal($('.finalActions').children.length,2);hit('revisit');assert.equal(route.length,2)")
+ assert.equal(run('host.music.name'),music)
  await solve(0)
  await solve(1)
  run("assert.equal(lastSpeech,'cheer5');assert.equal($('.finalActions').children.length,1);hit('continue')")
  parentRun("assert.equal(location.hash,'#unit/1/lessons');route();assert(app.querySelector('.gardenDone'));assert.equal(data.stars[0],3);assert.equal(data.gardenQuest.checkpoint,null);go('#lesson/1/1');app.querySelector('.questShortcut').click()")
  run=await mount(parentRun)
+ assert.notEqual(run('host.music.name'),music)
  for(let i=0;i<5;i++)await solve(i)
  run("for(const i of [0,1,2]) $$('[data-pair='+i+']').forEach(b=>b.click())")
  await finishStep()

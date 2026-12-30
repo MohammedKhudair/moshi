@@ -2,6 +2,25 @@
 // audio and art and cannot update any other lesson or an exam.
 window.MoshiQuest = (() => {
   const badge = 'U01-L01-GARDEN-FRIEND';
+  // Integrated loudness of the existing MP3s (LUFS), matched to the old -24 LUFS bed.
+  const loudness = {stars:-16.9, trail:-17.0, lagoon:-17.3, clues:-17.2};
+  const tracks = Object.keys(loudness);
+  function pickMusic(session){
+    const played = Array.isArray(session.musicCycle)
+      ? session.musicCycle.filter(name=>tracks.includes(name)) : [];
+    const last = played.at(-1);
+    let name = last;
+    if(!session.checkpoint || !last){
+      let options = tracks.filter(track=>!played.includes(track));
+      if(!options.length){
+        played.length = 0;
+        options = tracks.filter(track=>track!==last);
+      }
+      name = options[Math.floor(Math.random()*options.length)];
+      session.musicCycle = [...played,name];
+    }
+    return {name, gain:10**((-24-loudness[name])/20)};
+  }
   function launch(){
     if (!moshiTales.applies()) return;
     explanation.close();
@@ -16,7 +35,7 @@ window.MoshiQuest = (() => {
     frame.allow = 'autoplay';
     frame.style.cssText = 'position:fixed;inset:0;display:block;border:0;width:100%;height:100%;z-index:101;background:'+
       (document.documentElement.classList.contains('dark') ? '#24203d' : '#d5f5ff');
-    frame.src = 'quest/index.html?v=59';
+    frame.src = 'quest/index.html?v=60';
     app.replaceChildren(frame);
     window.scrollTo(0,0);
   }
@@ -35,6 +54,7 @@ window.MoshiQuest = (() => {
     if (!active()) return null;
     const session=data.gardenQuest ??= {};
     return {
+      music: pickMusic(session),
       checkpoint: session.checkpoint,
       autoplay: window.navigator?.userActivation?.hasBeenActive,
       start: session.badge ? 0 : Math.max(0,step-current().learn.length),

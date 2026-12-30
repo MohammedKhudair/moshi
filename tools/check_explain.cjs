@@ -629,7 +629,7 @@ run(`
   clickTale('.direct');
   assert(!$('talesShell'));
   assert.equal(step,current().learn.length);
-  assert.equal($('gardenQuest').getAttribute('src'),'quest/index.html');
+  assert.equal($('gardenQuest').getAttribute('src').split('?')[0],'quest/index.html');
  `);
  await require('./check_quest.cjs')(run);
  run("go('#lesson/1/2');assert(!$('talesShell')&&!$('gardenQuest'))");

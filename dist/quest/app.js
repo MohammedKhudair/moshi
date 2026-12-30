@@ -350,12 +350,12 @@ function openPanel(title,html,kind){
  dialog.dataset.kind=kind
  dialog.innerHTML=`<header>${btn('close',icon('close'),'round',label('إغلاق'))}<h2 id="dialogTitle">${title}</h2></header>${html}`
  if(!dialog.open)dialog.showModal()
- dialog.scrollTop=0;sound.mix(false)
+ dialog.scrollTop=0;sound.mix()
 }
 function closePanel(){
  if(!dialog.open)return
  sound.stop();cancelAnimationFrame(frameKey)
- dialog.close();dialog.replaceChildren();sound.mix(false)
+ dialog.close();dialog.replaceChildren();sound.mix()
  if(preDialog?.isConnected)preDialog.focus({preventScroll:true})
 
  if(card.classList.contains('finale'))story.scene(friendsTale.id('together'),1)

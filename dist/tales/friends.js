@@ -23,7 +23,7 @@ const friendsTale=(()=>{
   ['older','nadia',"I'm nine, so I'm older than Lina.",'عمري تسع سنوات، لذا أنا أكبر من لينا سنًّا.','نادية أكبر من لينا بسنة واحدة.'],
   ['short','nadia',"She's my best friend. I have short hair.",'هي صديقتي المفضّلة. شعري قصير.','تتحدّث نادية عن صديقتها لينا.'],
   ['leaves','nadia','Look! The seed has two little leaves!','انظروا! نبتت للبذرة ورقتان صغيرتان!','عُدّ الورقتين الخضراوين على النبتة.'],
-  ['wind','narrator','A gust of wind bent the little plant.','أمالت هبّة ريح النبتة الصغيرة.','ماذا يمكن أن يسند النبتة؟'],
+  ['wind','narrator','A gust of wind bent the little plant.','هبّت الرياح، فانحنت النبتة الصغيرة.','ماذا يمكن أن يسند النبتة؟'],
   ['hold','weave','Nadia held the little plant. Who could help her?','أمسكت نادية بالنبتة الصغيرة. من يستطيع مساعدتها؟','لدى صديقة نادية شيء أحمر.'],
   ['lina','lina',"Hello, I'm Lina. I'm eight.",'مرحبًا، أنا لينا. عمري ثماني سنوات.','تذكّر أنّ عمر لينا ثماني سنوات.'],
   ['three','lina',"I'm in Grade Three.",'أنا في الصفّ الثالث.','لينا في الصفّ الثالث وكريم في الرابع.'],
@@ -37,7 +37,7 @@ const friendsTale=(()=>{
   ['rules','guide','Our playground is great! Let’s write the playground rules.','ساحتنا رائعة! لنكتب قواعد اللعب.','في الساحة نلعب ونعتني بالحديقة معًا.'],
   ['flower','narrator','The flower opened. Inside were four new seeds!','تفتّحت الزهرة. وفي داخلها أربع بذور جديدة!','عدّ البذور. لكلّ صديق بذرة.'],
   ['together','guide','Sunshine, water, and four good friends!','ضوء الشمس والماء وأربعة أصدقاء طيّبين!','ساعد كلّ صديق بطريقته.'],
-  ['gift','weave','A seed for each child. And for Moshi? Four new friends!','بذرة لكلّ طفل. وماذا حصل موشي؟ أربعة أصدقاء جدد!','تذكّر كيف ساعد كلّ صديق البذرة.'],
+  ['gift','weave','A seed for each child. And for Moshi? Four new friends!','بذرة لكلّ طفل. وعلى ماذا حصل موشي؟ أربعة أصدقاء جدد!','تذكّر كيف ساعد كلّ صديق البذرة.'],
  ];
  const glossary={
   was:'كانت',stuck:'عالقة',tree:'شجرة',reached:'مدّ يده',up:'إلى الأعلى',down:'إلى الأسفل',came:'جاء',held:'أمسكت',who:'مَن',could:'يستطيع',her:'لها',tied:'ربطت',stood:'وقفت',each:'كلّ',child:'طفل',

@@ -217,7 +217,7 @@
 #moshi-lodge .chapters>button{
  min-height:44px;min-width:44px;padding:0 .85em;justify-self:start;gap:9px;border-radius:18px;
  font:600 clamp(14px,1.95cqw,19px)/1.35 var(--ar)}
-#moshi-lodge .chapters .restart{justify-self:end}
+#moshi-lodge .chapters .gentle{justify-self:end}
 #moshi-lodge .auto i{position:relative;border-radius:32px;width:38px;height:23px;background:#817c9d;transition:background .18s;direction:ltr}
 #moshi-lodge .auto i::before{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 2px 3px #36215438;transition:transform .2s}
 #moshi-lodge .auto[aria-checked=true] i{background:var(--check)}
@@ -281,7 +281,7 @@
 /* Give the art the remaining height after measuring both captions and the controls.
    Limit its width to twice that height so the original artwork is never cropped. */
 @supports (height:1cqh){
- @media(min-height:561px),(max-width:609px){
+ @media(min-height:561px),(max-width:519px){
   #moshi-lodge[data-view=story]{height:100dvh}
   #moshi-lodge[data-view=story] .tale{flex:1 0 auto}
   #moshi-lodge[data-view=story] .tale>*{flex-shrink:0}
@@ -305,7 +305,7 @@
  #moshi-lodge .english button{min-height:36px}
  #moshi-lodge .actions{padding-block:4px 8px;margin-block:2px 8px}
 }
-@media(max-height:560px) and (min-width:610px){
+@media(max-height:560px) and (min-width:520px){
  #moshi-lodge .tale:not(.offstage){display:grid;grid-template-columns:55% 45%;align-items:center}
  #moshi-lodge .chapters{grid-column:1/-1;padding-block:1px 4px}
  #moshi-lodge .screen{grid-column:2;grid-row:2;min-width:0}
@@ -895,3 +895,115 @@
  background:#29204f;color:#ffe798;border-color:#ffe69888
 }
 #moshi-lodge[data-view=bridge] :is(.storyBar button,.bridge .skySwitch) svg{color:inherit}
+
+/* Lesson 1. Keep the chapter rail and the transport in their original rows. */
+#moshi-lodge .storyLang{display:none}
+#moshi-lodge[data-view=story] .storyLang{
+ display:flex;gap:2px;padding:3px;border:1px solid #ffffff50;border-radius:24px;background:var(--glass);box-shadow:0 2px 0 #442d7a20
+}
+#moshi-lodge .storyLang button{
+ background:transparent;box-shadow:none;color:var(--aubergine);min-height:44px;
+ padding:0 15px;font:700 clamp(15px,1.7cqw,18px)/1.1 var(--ar)
+}
+#moshi-lodge .storyLang [lang=en]{font-family:var(--en);font-weight:900}
+#moshi-lodge .storyLang [aria-pressed=true]{background:linear-gradient(#8357f3,#5a30bf);color:white;box-shadow:inset 0 2px #ffffff50,0 2px 0 #421996}
+#moshi-lodge .chapters .gentle{color:light-dark(#00605b,#acffeb);white-space:nowrap}
+#moshi-lodge .chapters .gentle[aria-pressed=true]{background:linear-gradient(#0e857c,#05675f);color:white;box-shadow:inset 0 2px #ffffff42,0 3px #034844}
+#moshi-lodge .play.replay svg{width:59%;height:59%}
+#moshi-lodge .play.replay path{stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#moshi-lodge[data-view=story] .read .arabic{
+ min-height:44px;border-radius:21px;gap:.42em;line-height:1.65;padding:.22em .8em;
+ background:light-dark(#fff1c8,#55374c);color:light-dark(#713717,#fff0b9);
+ box-shadow:0 3px light-dark(#f1c16c,#965e51)
+}
+#moshi-lodge .read .arabic svg{width:1.05em;height:1.05em}
+#moshi-lodge .arabic span span{border-radius:.33em;padding-inline:.06em}
+#moshi-lodge .arabic .speaking{background:#6936c9;color:white;box-shadow:0 0 0 2px #6936c9}
+#moshi-lodge .arabic.assisting{outline:3px solid #ed9827;outline-offset:2px}
+#moshi-lodge .tale .glowWord{filter:drop-shadow(0 0 10px #fff4a3) drop-shadow(0 0 8px #ffcd35)}
+#moshi-lodge .tale .discover{position:absolute;inset:0;pointer-events:none}
+#moshi-lodge .discover button{position:absolute;translate:-50% -50%;pointer-events:auto;border-radius:50%}
+#moshi-lodge .discover button::before{
+ content:"";width:15px;height:15px;border:2px solid white;border-radius:100%;
+ background:linear-gradient(white,white) center / 9px 2px no-repeat,linear-gradient(white,white) center / 2px 9px no-repeat,#da6e06;
+ box-shadow:0 0 0 2px #76412db3,0 0 0 6px #ffde7255
+}
+#moshi-lodge .discover button.playing::before{background-color:#542cc6;box-shadow:0 0 0 5px #ffe04f}
+#moshi-lodge .storyTip{
+ position:absolute;top:5%;left:50%;translate:-50% 0;max-width:95%;width:max-content;z-index:2;
+ color:var(--ink);background:var(--paper);font:650 clamp(14px,1.96cqw,20px)/1.55 var(--ar);
+ padding:7px 14px;border-radius:17px;box-shadow:0 3px #f6b848,0 6px 15px #3028573d;pointer-events:none
+}
+#moshi-lodge .storyTip b{color:var(--purple);font:950 1.12em var(--en);margin-inline-end:10px}
+#moshi-lodge .storyTip:not([hidden])~.book{visibility:hidden}
+#moshi-lodge .storyTip.guideTip{top:9%}
+#moshi-lodge .guideTip::before{content:"";position:absolute;bottom:-6px;left:18%;rotate:45deg;width:14px;height:14px;background:var(--paper);box-shadow:3px 3px #f6b848}
+#moshi-lodge .arabic.indicate{outline:3px solid #ec931d;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ #moshi-lodge .arabic.indicate{animation:storyPoint 1.3s ease-in-out infinite}
+ #moshi-lodge .discover button::before{animation:storyMark 2.2s ease-out 2}
+ @keyframes storyPoint{50%{outline-offset:5px;outline-color:#ffbd44}}
+ @keyframes storyMark{50%{box-shadow:0 0 0 2px #995333,0 0 0 8px #ffe171a0}}
+}
+@container(max-width:530px){
+ #moshi-lodge .storyLang button{padding:0 9px;font-size:15px}
+ #moshi-lodge[data-view=story] .storyBar{padding-inline:2%;gap:5px}
+ #moshi-lodge .chapters .gentle{font-size:14px;padding-inline:7px;gap:4px}
+ #moshi-lodge[data-view=story] .read .arabic{font-size:clamp(16px,4.45cqw,19px)}
+ #moshi-lodge .storyTip{padding:5px 9px}
+}
+@container(max-width:375px){
+ #moshi-lodge[data-view=story] .storyBar b{font-size:13px}
+ #moshi-lodge .storyLang button{padding-inline:6px;font-size:14px}
+ #moshi-lodge .chapters .gentle{font-size:13px;padding-inline:4px;gap:2px}
+ #moshi-lodge .chapters .auto{font-size:13px}
+}
+@container(max-width:340px){
+ #moshi-lodge[data-view=story] .storyBar b{display:none}
+ #moshi-lodge .storyBar .storyLang{margin-inline:auto}
+ #moshi-lodge .chapters .auto{gap:3px;padding-inline:3px}
+}
+
+/* Reserve the longest caption pair so changing languages never squeezes the drawing. */
+#moshi-lodge[data-view=story] .storyBar{gap:clamp(5px,1.45cqw,22px)}
+#moshi-lodge[data-view=story] .storyBar b{white-space:nowrap}
+#moshi-lodge .read .arabic>span{min-width:0}
+#moshi-lodge .storyBar button,#moshi-lodge .chapters button,#moshi-lodge .read .arabic{touch-action:manipulation}
+#moshi-lodge .book{pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+ #moshi-lodge[data-view=story] :is(.storyLang button,.chapters>button,.arabic,.play,.move):hover:enabled:not(:active){
+  filter:brightness(1.04);transform:translateY(-2px)
+ }
+ #moshi-lodge .discover button:hover::before{background-color:#693ad6;box-shadow:0 0 0 4px #ffe491}
+}
+@media(min-height:561px){
+ #moshi-lodge[data-view=story] .read{min-height:clamp(164px,109px + 7.2cqw,192px)}
+ @container(max-width:600px){
+  #moshi-lodge[data-view=story] .read{min-height:clamp(194px,27dvh,222px);padding-inline:9px;gap:10px}
+ }
+ @container(max-width:365px){
+  #moshi-lodge[data-view=story] .english{font-size:18px;gap:3px}
+  #moshi-lodge[data-view=story] .english button{min-width:28px;padding-inline:.13em;min-height:39px}
+ }
+ @container(max-width:340px){
+  #moshi-lodge[data-view=story] .read{min-height:212px;gap:6px;padding-block:4px}
+  #moshi-lodge[data-view=story] .chapters .gentle{padding-inline:2px}
+  #moshi-lodge[data-view=story] .chapters .auto{font-size:12.5px}
+ }
+}
+@media(max-height:560px) and (min-width:520px){
+ #moshi-lodge[data-view=story] .storyBar{padding-block:3px 5px}
+ #moshi-lodge[data-view=story] .storyLang{padding-block:1px}
+ #moshi-lodge[data-view=story] .tale{grid-template-columns:minmax(0,55%) minmax(0,45%);align-content:center}
+ #moshi-lodge[data-view=story] .read{min-width:0;padding-inline:8px}
+ #moshi-lodge[data-view=story] .read .arabic{font-size:clamp(15px,2vw,18px);line-height:1.44;padding:.18em .56em;min-height:40px}
+ #moshi-lodge[data-view=story] .english{gap:3px}
+ #moshi-lodge[data-view=story] .english button{padding-inline:.14em}
+ #moshi-lodge[data-view=story] .storyTip{font-size:13px;padding:4px 8px}
+}
+@media(max-height:370px) and (min-width:520px){
+ #moshi-lodge[data-view=story] .english button{min-height:27px}
+ #moshi-lodge[data-view=story] .read{gap:4px;padding-block:0}
+ #moshi-lodge[data-view=story] .actions{position:relative;bottom:auto;margin-block:0 6px;padding-block:1px 4px}
+ #moshi-lodge[data-view=story] .storyBar{padding-block:1px 4px}
+}

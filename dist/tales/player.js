@@ -21,7 +21,8 @@ const moshiTales=(()=>{
   if(!r.ok)throw Error(path);
   return r.text();
  };
- const files=['stage.html?v=8','stage.css?v=55','garden.svg','children.svg','audio/story.json'];
+ const editions=['story-ar','story-slow','story-ar-slow'];
+ const files=['stage.html?v=62','stage.css?v=62','garden.svg','children.svg','audio/story.json',...editions.map(name=>'audio/'+name+'.json')];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});
@@ -76,6 +77,7 @@ const moshiTales=(()=>{
   }
   const [markup,css,garden,children,storyMap]=bundle;
   const story=JSON.parse(storyMap);
+  const otherTracks=Object.fromEntries(editions.map((name,i)=>[name,JSON.parse(bundle[5+i])]));
   shadow.innerHTML='<style>'+css+'</style>'+markup.replace('<!--garden-->',garden).replace('<!--children-->',children);
   const root=shadow.querySelector('#moshi-lodge');
   root.classList.toggle('dark',dark);
@@ -88,6 +90,7 @@ const moshiTales=(()=>{
   const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
   const bar=document.createElement('div');bar.className='storyBar';
   bar.innerHTML='<button class="exit" aria-label="خروج">'+icon('close',21)+'</button><b>'+(memory?'ذاكرة الحكاية':'حكايات موشي')+'</b><span class="full"></span>';
+  bar.querySelector('.full').insertAdjacentHTML('beforebegin','<div class="storyLang" role="group" aria-label="لغة الحكاية" dir="ltr"><button type="button" lang="en" aria-pressed="true">English</button><button type="button" lang="ar" aria-pressed="false">عربي</button></div>');
   root.prepend(bar);
   $('.exit').onclick=leave;
   function full(){
@@ -132,7 +135,7 @@ const moshiTales=(()=>{
    if(!context)throw Error('Audio unavailable');
    if(!banks[name]){
     const path='audio/'+name,version=name==='phonics'?'?v=4':'';
-    banks[name]=Promise.all([name==='story'?story:read(path+'.json'+version).then(JSON.parse),fetch(base+path+'.mp3'+version,{signal})
+    banks[name]=Promise.all([maps[name]||read(path+'.json'+version).then(JSON.parse),fetch(base+path+'.mp3'+version,{signal})
      .then(r=>r.arrayBuffer()).then(bytes=>context.decodeAudioData(bytes))]).catch(error=>{delete banks[name];throw error});
    }
    return banks[name];
@@ -183,6 +186,11 @@ const moshiTales=(()=>{
    }catch{
     if(ticket!==token||signal.aborted)return;
     if(guiding){hush();silentTour();return}
+    if(view==='story'){
+     const skipIntro=welcoming;
+     welcoming=false;hideExplore();help=null;
+     if(skipIntro&&context?.state==='running'){start();return}
+    }
     hush();playing=false;controls();ambience();
     if(view==='room'&&tab===3&&pictures)pictures.failed();
     else if(view==='room'&&tab===1&&words)words.failed();
@@ -306,7 +314,12 @@ const moshiTales=(()=>{
   function showLine(i){
    dismiss();index=i;lit=-1;
    const [,,text,arabic]=rows[i];
-   ar.textContent=arabic;
+   translation.replaceChildren();
+   arabic.split(' ').forEach((w,n)=>{
+    if(n)translation.append(' ');
+    const part=document.createElement('span');part.textContent=w;translation.append(part);
+   });
+   if(!memory)ar.setAttribute('aria-label',arabic+' اسمع المعنى ثم الإنجليزية ببطء');
    en.replaceChildren(...text.split(' ').map(w=>{
     const b=btn(w),k=key(w);
     b.setAttribute('aria-expanded','false');
@@ -324,19 +337,39 @@ const moshiTales=(()=>{
    $('.land').setAttribute('aria-label',arabic);
    scene(i,0);
   }
-  // Story time is relative to one chapter, including the short pauses between sentences.
-  // The same clock drives the artwork, the text, the scrubber and the active word.
-  const seek=$('.scrub'),auto=$('.auto');
-  const lines=rows.map((row,i)=>story['line'+i]);
-  const chapters=starts.map((first,c)=>{
-   const last=(starts[c+1]||rows.length)-1,at=lines[first][0];
-   return {first,last,at,duration:lines[last][0]+lines[last][1]-at};
-  });
-  const doneScenes=new Set();
-  const names=stops.map(b=>b.getAttribute('aria-label'));
-  let current=0,seconds=0,automatic=false,finished=false,seeking=false,resumeSeek=false;
-  let lastClock=-1,completionTimer;
+  // Each soundtrack includes its own inter-sentence silence. A single bounded
+  // Web Audio source plays a chapter, with an independent playhead for help.
+  const seek=$('.scrub'),auto=$('.auto'),gentle=$('.gentle'),translation=ar.querySelector('span');
+  const langButtons=all('.storyLang button'),tip=$('.storyTip'),markers=$('.discover');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const maps={'story':story,...otherTracks};
+  const doneScenes=new Set(),names=stops.map(b=>b.getAttribute('aria-label'));
   const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+  const id=friendsTale.id;
+  let current=0,seconds=0,automatic=false,finished=false,seeking=false,resumeSeek=false;
+  let lastClock=-1,completionTimer,language='en',gentleOn=false,track,lines,chapters;
+  let help=null,welcoming=false,guideSeen=false,markerTimer,litWord,litObject,replays=0;
+  const introKey='moshi.tales.meaning.1';
+  try{guideSeen=localStorage.getItem(introKey)==='1'}catch{}
+  if(memory){
+   const label=document.createElement('div');label.className='arabic';
+   label.append(translation);ar.replaceWith(label);
+  }
+  function setTrack(){
+   track='story'+(language==='ar'?'-ar':'')+(gentleOn?'-slow':'');
+   lines=rows.map((_,i)=>maps[track]['line'+i]);
+   chapters=starts.map((first,c)=>{
+    const last=(starts[c+1]||rows.length)-1,at=lines[first][0];
+    return {first,last,at,duration:lines[last][0]+lines[last][1]-at};
+   });
+   durationLabel();
+  }
+  function durationLabel(){
+   lastClock=-1;
+   const {duration}=chapters[current];
+   seek.max=String(duration);$('.duration').textContent=stamp(duration);
+  }
+  setTrack();
   function controls(){
    stops.forEach((b,j)=>{
     const done=doneScenes.has(j);
@@ -346,24 +379,55 @@ const moshiTales=(()=>{
    });
    prev.disabled=current===0;
    next.querySelector('span').textContent=current===chapters.length-1?'أكمل':'التالي';
-   play.setAttribute('aria-label',playing?'إيقاف مؤقت':finished?'إعادة المقطع الحالي':'تشغيل المقطع');
-   play.querySelector('path').setAttribute('d',playing?'M5 4h6v20H5zM17 4h6v20h-6z':'M6 4Q6 1 9 3L24 12Q27 14 24 16L9 25Q6 27 6 24Z');
+   const replay=finished&&!playing;
+   play.classList.toggle('replay',replay);
+   play.setAttribute('aria-label',playing?'إيقاف مؤقت':replay?'إعادة المقطع الحالي':'تشغيل المقطع');
+   play.querySelector('path').setAttribute('d',playing?'M5 4h6v20H5zM17 4h6v20h-6z':replay?'M4 5v8h8M4 13a10 10 0 1 1 2.3 7.8':'M6 4Q6 1 9 3L24 12Q27 14 24 16L9 25Q6 27 6 24Z');
+   langButtons.forEach(b=>b.setAttribute('aria-pressed',b.lang===language));
+   gentle.setAttribute('aria-pressed',gentleOn);
+   ar.classList.toggle('assisting',!!help);
+  }
+  function clearLight(){
+   litWord?.classList.remove('speaking');
+   litObject?.classList.remove('glowWord');
+   litWord=litObject=null;
+  }
+  function paintLine(i,bank,t,voiced){
+   if(index!==i||!en.children.length)showLine(i);
+   const [,len,marks]=maps[bank]['line'+i],arabic=bank.startsWith('story-ar');
+   const p=clamp(t/len,0,1);
+   scene(i,p,voiced&&p<1);
+   if(arabic&&i===id('wind')&&!reduced.matches){
+    const u=clamp((t-marks[2])/(marks[3]-marks[2]),0,1);
+    $('#ms-stalk').setAttribute('transform','translate(466 391) rotate('+(-28*u*u*(3-2*u)+3*Math.sin(p*13))+') scale(.83)');
+   }
+   let n=-1;
+   if(t<len)while(n+1<marks.length&&marks[n+1]<=t)n++;
+   const word=(arabic?translation:en).children[n]||null;
+   if(litWord===word)return;
+   clearLight();
+   if(!word)return;
+   litWord=word;word.classList.add('speaking');
+   const w=word.textContent.toLowerCase().replace(/[ًٌٍَُِّْٰ،.!?؟]/g,'');
+   if(['red','ribbon','الأحمر','شريطي','شريطها'].includes(w)){
+    litObject=gardenArt.hairBow.getAttribute('visibility')==='visible'?gardenArt.hairBow:$('#ms-ribbon');
+   }else if(['eight','three','four','nine','english','ثماني','الثالث','الرابع','تسع','الإنجليزية'].includes(w)){
+    litObject=gardenArt.prop;
+   }else if(i===id('long')&&['long','hair','طويل','شعري'].includes(w)){
+    litObject=gardenArt.actors.lina.body.querySelector('.head');
+   }else if(w==='plant'||w.includes('نبتة')||w==='leaves'||w==='ورقتان')litObject=$('#ms-stalk');
+   else if(w==='flower'||w==='الزهرة')litObject=$('#ms-bud');
+   else if(w==='seed'||w.includes('بذرة'))litObject=$('#ms-magic');
+   else if(w==='water'||w==='الماء')litObject=$('#ms-actions use[href="#ms-can"]');
+   litObject?.classList.add('glowWord');
   }
   function syncChapter(time,voiced=false){
    const {at,first,last,duration}=chapters[current];
    seconds=clamp(time,0,duration);
    const absolute=at+seconds;
    let i=first;
-   while(i<last&&lines[i+1][0]<=absolute)i++;
-   const [start,length,marks]=lines[i],t=clamp(absolute-start,0,length);
-   if(index!==i||!en.children.length)showLine(i);
-   let word=-1;
-   if(t<length)while(word+1<marks.length&&marks[word+1]<=t)word++;
-   if(lit!==word){
-    en.children[lit]?.classList.remove('speaking');
-    en.children[word]?.classList.add('speaking');lit=word;
-   }
-   scene(i,t/length,voiced&&t<length);
+   while(i<last&&lines[i+1][0]<=absolute+.00001)i++;
+   paintLine(i,track,seconds>=duration?lines[i][1]:Math.max(0,absolute-lines[i][0]),voiced);
    const percent=(100*seconds/duration).toFixed(2)+'%';
    seek.value=String(seconds);
    seek.style.setProperty('--progress-x',percent);
@@ -375,18 +439,25 @@ const moshiTales=(()=>{
     seek.setAttribute('aria-valuetext',stamp(whole)+' من '+stamp(duration));
    }
   }
+  function hideExplore(){
+   clearTimeout(markerTimer);
+   markers.hidden=true;tip.hidden=true;tip.classList.remove('guideTip');ar.classList.remove('indicate');
+  }
   function pause(){
-   clearTimeout(completionTimer);
-   hush();playing=false;controls();ambience();
+   clearTimeout(completionTimer);welcoming=false;
+   hush();playing=false;controls();ambience();hideExplore();
+   if(view==='story'&&!seeking){
+    if(help)paintLine(index,help.bank,help.pos,false);else syncChapter(seconds);
+    explore();
+   }
   }
   function advance(){
    if(current===chapters.length-1)bridge();
    else selectChapter(current+1);
   }
   function endChapter(){
-   playing=false;finished=true;
-   doneScenes.add(current);
-   syncChapter(chapters[current].duration);
+   help=null;playing=false;finished=true;hideExplore();
+   doneScenes.add(current);syncChapter(chapters[current].duration);
    controls();ambience();
    if(automatic)completionTimer=setTimeout(()=>{
     if(automatic&&view==='story'&&finished&&!signal.aborted)advance();
@@ -396,12 +467,26 @@ const moshiTales=(()=>{
    if(context?.state==='suspended'&&navigator.userActivation?.isActive===false){
     pause();return;
    }
-   clearTimeout(completionTimer);
-   dismiss();playing=true;finished=false;controls();ambience();$('.trouble').hidden=true;
-   const c=chapters[current],bloom=lines[friendsTale.id('flower')][0]-c.at;
+   clearTimeout(completionTimer);hideExplore();dismiss();
+   playing=true;finished=false;controls();ambience();$('.trouble').hidden=true;
+   if(help){readHelp();return}
+   if(welcoming){
+    load('story').catch(()=>{});
+    tip.dir='rtl';tip.textContent='إذا لم تفهم جملة، المس معناها وسأساعدك!';
+    tip.hidden=false;tip.classList.add('guideTip');ar.classList.add('indicate');
+    speak([{bank:'story-help',key:'guide',onstart(){
+     guideSeen=true;try{localStorage.setItem(introKey,'1')}catch{}
+    }}],null,()=>{welcoming=false;start()},false,0,t=>{
+     if(!reduced.matches){
+      $('#ms-paw').setAttribute('transform','rotate('+(-20+7*Math.sin(t*5))+')');
+      $('.catLip').style.transform='scaleY('+(.5+.55*Math.abs(Math.sin(t*15)))+')';
+     }
+    });
+    return;
+   }
+   const c=chapters[current],bloom=lines[id('flower')][0]-c.at;
    let lastPaint=-1;
-   // Pass a bounded slice to Web Audio. A seek never crosses a chapter boundary.
-   speak([{key:'story',span:[c.at,c.duration,[]]}],null,endChapter,false,seconds,t=>{
+   speak([{bank:track,span:[c.at,c.duration,[]]}],null,endChapter,false,seconds,t=>{
     if(t-lastPaint<.03)return;
     lastPaint=t;
     if(seconds<bloom&&t>=bloom&&!lessonMusic.muted()){
@@ -410,18 +495,63 @@ const moshiTales=(()=>{
     syncChapter(t,true);
    });
   }
+  // Help borrows the voice channel but never changes the chosen soundtrack.
+  // Clicking again or switching chapters invalidates both halves of the pair.
+  function readHelp(){
+   const state=help,bank=state.bank,key='line'+index;
+   if(bank==='story-ar')load('story-slow').catch(()=>{});
+   speak([{bank,key}],null,()=>{
+    paintLine(index,bank,maps[bank][key][1],false);
+    timer=setTimeout(()=>{
+     if(signal.aborted||help!==state||!playing)return;
+     if(bank==='story-ar'){
+      state.bank='story-slow';state.pos=0;readHelp();return;
+     }
+     help=null;
+     const c=chapters[current];
+     if(state.ended||state.resume&&index===c.last){endChapter();return}
+     if(state.resume){syncChapter(lines[index+1][0]-c.at);start()}
+     else{playing=false;controls();syncChapter(seconds);ambience();explore()}
+    },530);
+   },false,state.pos,t=>{
+    state.pos=t;paintLine(index,bank,t,true);
+   });
+  }
+  ar.onclick=()=>{
+   if(view!=='story')return;
+   welcoming=false;
+   help={pos:0,bank:'story-ar',resume:help?.resume??playing,ended:help?.ended??finished};
+   start();
+  };
+  function changeTrack(lang,slow){
+   const rewind=language!==lang;
+   if(!rewind&&slow===gentleOn&&!help)return;
+   const ratio=clamp((seconds+chapters[current].at-lines[index][0])/lines[index][1],0,1);
+   const wasHelp=!!help;
+   const wasPlaying=playing;
+   clearTimeout(completionTimer);hush();dismiss();hideExplore();
+   help=null;welcoming=false;seeking=false;
+   language=lang;gentleOn=slow;setTrack();
+   const c=chapters[current];
+   syncChapter(finished?c.duration:lines[index][0]-c.at+(rewind||wasHelp?0:ratio*lines[index][1]));
+   controls();
+   if(wasPlaying)start();else explore();
+  }
+  langButtons.forEach(b=>b.onclick=()=>changeTrack(b.lang,gentleOn));
+  gentle.onclick=()=>changeTrack(language,!gentleOn);
   function selectChapter(c){
    if(c<0||c>=chapters.length)return;
-   pause();dismiss();seeking=false;
-   current=c;finished=false;lastClock=-1;
-   const {duration}=chapters[c];
-   seek.max=String(duration);
-   $('.duration').textContent=stamp(duration);
-   syncChapter(0);start();
+   if(finished&&current===c&&++replays===2&&!gentleOn&&!reduced.matches){
+    gentle.animate?.([{scale:1},{scale:1.07},{scale:1}],{duration:750});
+   }
+   if(c!==current)replays=0;
+   clearTimeout(completionTimer);hush();dismiss();seeking=false;
+   help=null;welcoming=!guideSeen&&current===0&&c===0&&language==='en'&&!en.children.length;
+   current=c;finished=false;durationLabel();syncChapter(0);start();
   }
   function beginSeek(){
    if(seeking)return;
-   seeking=true;resumeSeek=playing;
+   seeking=true;resumeSeek=playing;help=null;
    pause();dismiss();
   }
   function finishSeek(){
@@ -430,33 +560,105 @@ const moshiTales=(()=>{
    if(document.hidden||view!=='story')return;
    if(seconds>=chapters[current].duration-.011)endChapter();
    else if(resumeSeek)start();
-   else controls();
+   else{controls();explore()}
   }
   seek.oninput=()=>{
    beginSeek();finished=false;
    syncChapter(Number(seek.value));
   };
-  // A keyboard step is one second, while touch dragging keeps sub-second precision.
   seek.onkeydown=e=>{
    const delta={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
    if(!delta||seeking)return;
    e.preventDefault();beginSeek();finished=false;
    syncChapter(seconds+delta);finishSeek();
   };
-  seek.onchange=finishSeek;
-  seek.onblur=finishSeek;
-  seek.onpointercancel=finishSeek;
+  seek.onchange=finishSeek;seek.onblur=finishSeek;seek.onpointercancel=finishSeek;
   auto.onclick=()=>{
    automatic=!automatic;auto.setAttribute('aria-checked',String(automatic));
    if(!automatic)clearTimeout(completionTimer);
    else if(finished)advance();
   };
-  function bridge(){clearTimeout(completionTimer);change('bridge');$('.rush').focus({preventScroll:true})}
+  function bridge(){
+   clearTimeout(completionTimer);help=null;welcoming=false;hideExplore();clearLight();
+   change('bridge');$('.rush').focus({preventScroll:true});
+  }
   play.onclick=()=>playing?pause():finished?selectChapter(current):start();
   prev.onclick=()=>selectChapter(current-1);
   next.onclick=advance;
   stops.forEach((b,i)=>b.onclick=()=>selectChapter(i));
-  $('.restart').onclick=()=>selectChapter(current);
+
+  // Anchor touch targets to the live drawing, including moving props. On small
+  // screens keep the first relevant object when two targets would overlap.
+  const labels={
+   ribbon:['red ribbon','شريط أحمر'],hair:['long hair','شعر طويل'],friends:['friends','أصدقاء'],
+   sunshine:['sunshine','ضوء الشمس'],leaves:['leaves','أوراق النبات'],
+   lina:['Lina','لينا'],karim:['Karim','كريم'],nadia:['Nadia','نادية'],
+   yousif:['Yousif','يوسف'],moshi:['Moshi','موشي']
+  };
+  function discover(k,button){
+   const [name,meaning]=labels[k]||[k,glossary[k]];
+   const word=document.createElement('b');word.lang='en';word.dir='ltr';word.textContent=name;
+   tip.dir='ltr';tip.replaceChildren(word,document.createTextNode(meaning));tip.hidden=false;
+   clearTimeout(markerTimer);
+   const spoken=name.toLowerCase().split(' ').map(key=>({key}));
+   speak(spoken,button,()=>{
+    speak([{bank:'story-help',key:'a-'+k}],button,()=>{
+     markerTimer=setTimeout(()=>{tip.hidden=true},1450);
+    });
+   });
+  }
+  function explore(){
+   const valley=$('.valley'),land=$('.land');
+   if(view!=='story'||playing||seeking||finished||document.hidden||signal.aborted)return;
+   const box=valley.getBoundingClientRect(),matrix=land.getScreenCTM();
+   if(!matrix||box.width<1)return;
+   const size=clamp(box.width*.067,44,68),used=[];
+   markers.replaceChildren();markers.hidden=false;
+   function point(k,x,y){
+    x=clamp(x-box.left,size/2,box.width-size/2);
+    y=clamp(y-box.top,size/2,box.height-size/2);
+    if(used.some(([a,b])=>Math.abs(x-a)<size&&Math.abs(y-b)<size))return;
+    const b=btn('');b.setAttribute('aria-label','استمع إلى '+(labels[k]?.[1]||glossary[k]));
+    b.style.cssText='left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px';
+    b.onclick=()=>discover(k,b);
+    used.push([x,y]);markers.append(b);
+   }
+   function at(k,x,y){
+    const p=new DOMPoint(x,y).matrixTransform(matrix);point(k,p.x,p.y);
+   }
+   function anchor(k,node,rx=.5,ry=.5){
+    if(!node||node.closest('[visibility=hidden]'))return;
+    const r=node.getBoundingClientRect();
+    if(r.width>0)point(k,r.x+r.width*rx,r.y+r.height*ry);
+   }
+   const {actors,prop,hairBow}=gardenArt,cue=rows[index][0];
+   const num={tall:'nine',karim:'nine',grade:'four',lina:'eight',three:'three'}[cue];
+   if(num)anchor(num,prop,.2,.5);
+   if(index>=id('lina')&&index<=id('safe')){
+    if(hairBow.getAttribute('visibility')==='visible')anchor('ribbon',hairBow,.88,.45);
+    else anchor('ribbon',$('#ms-ribbon use'));
+   }
+   if(cue==='long')at('hair',702,269);
+   if(index<=id('short'))anchor('seed',$('#ms-magic use'));
+   if(index<=id('rescue'))at('tree',170,143);
+   if(cue==='water'||cue==='return')anchor('water',$('#ms-actions use[href="#ms-can"]'));
+   if(cue==='leaves')anchor('leaves',$('#ms-stalk path:nth-child(2)'));
+   if(index>=id('wind')&&index<=id('rules'))anchor('plant',$('#ms-stalk path:nth-child(2)'));
+   if(index>=id('flower')){at('flower',466,235);at('friends',710,363)}
+   if(cue==='sun'||cue==='together')at('sunshine',319,130);
+   if(cue==='classroom'||cue==='rules')at('classroom',460,210);
+   if(index<id('flower')&&cue!=='long'){
+    for(const [name,person] of Object.entries(actors)){
+     if(person.body.getAttribute('visibility')==='visible')anchor(name,person.body,.5,.72);
+    }
+   }
+   if(used.length<4)at('moshi',220,383);
+   if(used.length<4&&cue!=='classroom'&&cue!=='rules')anchor('school',$('#ms-building'),.73,.6);
+   if(used.length<4&&index>id('rescue'))at('playground',175,218);
+  }
+  const watch=new ResizeObserver(()=>{if(!markers.hidden)explore()});
+  watch.observe($('.valley'));
+  signal.addEventListener('abort',()=>{watch.disconnect();clearTimeout(markerTimer)},{once:true});
   function replayMemory(){
    dismiss();showLine(cue);$('.trouble').hidden=true;
    speak([{key:'line'+cue}],null,()=>{
@@ -473,7 +675,7 @@ const moshiTales=(()=>{
   $('.review').onclick=()=>{change('room');openArea(tab);tabs[tab].focus({preventScroll:true});introduceShelf()};
   $('.leave').onclick=bridge;
   document.addEventListener('visibilitychange',()=>{
-   if(document.hidden){seeking=false;sounds.suspend();pause()}else ambience();
+   if(document.hidden){seeking=false;sounds.suspend();pause()}else{ambience();explore()}
   },{signal});
   root.addEventListener('click',e=>{if(!en.contains(e.target))dismiss()});
   root.addEventListener('keydown',e=>{

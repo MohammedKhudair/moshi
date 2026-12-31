@@ -22,7 +22,7 @@ const moshiTales=(()=>{
   return r.text();
  };
  const editions=['story-ar','story-slow','story-ar-slow'];
- const files=['stage.html?v=62','stage.css?v=62','garden.svg','children.svg','audio/story.json',...editions.map(name=>'audio/'+name+'.json')];
+ const files=['stage.html?v=63','stage.css?v=63','garden.svg','children.svg','audio/story.json',...editions.map(name=>'audio/'+name+'.json'+(name.startsWith('story-ar')?'?v=63':''))];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});
@@ -134,7 +134,7 @@ const moshiTales=(()=>{
   async function load(name){
    if(!context)throw Error('Audio unavailable');
    if(!banks[name]){
-    const path='audio/'+name,version=name==='phonics'?'?v=4':'';
+    const path='audio/'+name,version=name.startsWith('story-ar')?'?v=63':name==='phonics'?'?v=4':'';
     banks[name]=Promise.all([maps[name]||read(path+'.json'+version).then(JSON.parse),fetch(base+path+'.mp3'+version,{signal})
      .then(r=>r.arrayBuffer()).then(bytes=>context.decodeAudioData(bytes))]).catch(error=>{delete banks[name];throw error});
    }
@@ -290,6 +290,7 @@ const moshiTales=(()=>{
   }
   const storyWords=[];
   function change(v){
+   cancelAdvance();options.hidden=true;gear.setAttribute("aria-expanded","false");
    if(view==='room'){motion.cancel();stopPulses();exitPracticeCard();hideJourney()}
    sounds.leave();hush();playing=false;view=v;dismiss();hideMini();
    root.dataset.view=v;
@@ -346,7 +347,7 @@ const moshiTales=(()=>{
   const doneScenes=new Set(),names=stops.map(b=>b.getAttribute('aria-label'));
   const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
   const id=friendsTale.id;
-  let current=0,seconds=0,automatic=false,finished=false,seeking=false,resumeSeek=false;
+  let current=0,seconds=0,automatic=true,finished=false,seeking=false,resumeSeek=false;
   let lastClock=-1,completionTimer,language='en',gentleOn=false,track,lines,chapters;
   let help=null,welcoming=false,guideSeen=false,markerTimer,litWord,litObject,replays=0;
   const introKey='moshi.tales.meaning.1';
@@ -444,7 +445,7 @@ const moshiTales=(()=>{
    markers.hidden=true;tip.hidden=true;tip.classList.remove('guideTip');ar.classList.remove('indicate');
   }
   function pause(){
-   clearTimeout(completionTimer);welcoming=false;
+   cancelAdvance();welcoming=false;
    hush();playing=false;controls();ambience();hideExplore();
    if(view==='story'&&!seeking){
     if(help)paintLine(index,help.bank,help.pos,false);else syncChapter(seconds);
@@ -459,15 +460,13 @@ const moshiTales=(()=>{
    help=null;playing=false;finished=true;hideExplore();
    doneScenes.add(current);syncChapter(chapters[current].duration);
    controls();ambience();
-   if(automatic)completionTimer=setTimeout(()=>{
-    if(automatic&&view==='story'&&finished&&!signal.aborted)advance();
-   },850);
+   if(automatic)countDown();
   }
   function start(){
    if(context?.state==='suspended'&&navigator.userActivation?.isActive===false){
     pause();return;
    }
-   clearTimeout(completionTimer);hideExplore();dismiss();
+   cancelAdvance();hideExplore();dismiss();
    playing=true;finished=false;controls();ambience();$('.trouble').hidden=true;
    if(help){readHelp();return}
    if(welcoming){
@@ -529,7 +528,7 @@ const moshiTales=(()=>{
    const ratio=clamp((seconds+chapters[current].at-lines[index][0])/lines[index][1],0,1);
    const wasHelp=!!help;
    const wasPlaying=playing;
-   clearTimeout(completionTimer);hush();dismiss();hideExplore();
+   cancelAdvance();hush();dismiss();hideExplore();
    help=null;welcoming=false;seeking=false;
    language=lang;gentleOn=slow;setTrack();
    const c=chapters[current];
@@ -545,7 +544,7 @@ const moshiTales=(()=>{
     gentle.animate?.([{scale:1},{scale:1.07},{scale:1}],{duration:750});
    }
    if(c!==current)replays=0;
-   clearTimeout(completionTimer);hush();dismiss();seeking=false;
+   cancelAdvance();hush();dismiss();seeking=false;
    help=null;welcoming=!guideSeen&&current===0&&c===0&&language==='en'&&!en.children.length;
    current=c;finished=false;durationLabel();syncChapter(0);start();
   }
@@ -573,13 +572,43 @@ const moshiTales=(()=>{
    syncChapter(seconds+delta);finishSeek();
   };
   seek.onchange=finishSeek;seek.onblur=finishSeek;seek.onpointercancel=finishSeek;
+  const gear=$('.gear'),options=$('#readerOptions'),hold=$('.holdNext'),pref='moshi.tales.continuous.1';
+  try{automatic=localStorage.getItem(pref)!=='false'}catch{}
+  auto.setAttribute('aria-checked',String(automatic));
+  function cancelAdvance(){
+   clearTimeout(completionTimer);
+   hold.hidden=true;next.classList.remove('counting');
+   stops.forEach(b=>b.classList.remove('departing'));
+  }
+  function countDown(){
+   cancelAdvance();
+   if(document.hidden||!options.hidden||view!=='story'||!finished||!automatic)return;
+   hold.hidden=false;next.classList.add('counting');
+   if(current<stops.length-1)stops[current].classList.add('departing');
+   function tick(n){
+    if(signal.aborted||document.hidden||view!=='story'||!finished||!automatic)return cancelAdvance();
+    if(!n){cancelAdvance();advance();return}
+    hold.querySelector('b').textContent='٠١٢٣'[n];
+    completionTimer=setTimeout(()=>tick(n-1),1000);
+   }
+   tick(3);
+  }
+  hold.onclick=()=>{cancelAdvance();play.focus()};
+  function settings(open){
+   options.hidden=!open;gear.setAttribute('aria-expanded',String(open));
+   if(open)cancelAdvance();else if(finished&&automatic)countDown();
+  }
+  gear.onclick=()=>settings(options.hidden);
+  root.addEventListener('click',e=>{
+   if(!options.hidden&&!$('.readerSettings').contains(e.target))settings(false);
+  },true);
   auto.onclick=()=>{
    automatic=!automatic;auto.setAttribute('aria-checked',String(automatic));
-   if(!automatic)clearTimeout(completionTimer);
-   else if(finished)advance();
+   try{localStorage.setItem(pref,String(automatic))}catch{}
+   settings(false);gear.focus();
   };
   function bridge(){
-   clearTimeout(completionTimer);help=null;welcoming=false;hideExplore();clearLight();
+   cancelAdvance();help=null;welcoming=false;hideExplore();clearLight();
    change('bridge');$('.rush').focus({preventScroll:true});
   }
   play.onclick=()=>playing?pause():finished?selectChapter(current):start();
@@ -680,6 +709,7 @@ const moshiTales=(()=>{
   root.addEventListener('click',e=>{if(!en.contains(e.target))dismiss()});
   root.addEventListener('keydown',e=>{
    if(e.key!=='Escape')return;
+   if(!options.hidden){settings(false);gear.focus();return}
    if(selectedWord)dismiss();else if(openWord)hideMini();else if(view==='room')bridge();else leave();
   });
   function hideMini(){
@@ -888,7 +918,7 @@ const moshiTales=(()=>{
   };
   const reflow=()=>{motion.finish();position();pin();if(view==='room'&&!page.hidden)count()};
   window.addEventListener('resize',reflow,{signal});
-  cleanup=()=>{motion.cancel();stopPulses();exitPracticeCard();journey?.hide();clearTimeout(completionTimer);sounds.leave();hush();music.pause();effect.pause()};
+  cleanup=()=>{motion.cancel();stopPulses();exitPracticeCard();journey?.hide();cancelAdvance();sounds.leave();hush();music.pause();effect.pause()};
   magicBridge(root,signal,context,setTheme);
   change(mode);
   if(mode==='bridge')bridge();

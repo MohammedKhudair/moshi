@@ -23,7 +23,7 @@ const scope={
  localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},
  fetch:async url=>{let f=url.split('?')[0].slice(6);assert(fs.existsSync('dist/tales/'+f),f);return {ok:true,text:async()=>read(f),arrayBuffer:async()=>f}},
  screenButton:()=>'<button></button>',icon:()=>'',stop(){},lessonMusic:{muted:()=>false,stop(){},start(){}},
- setTimeout:(fn,ms)=>setTimeout(fn,ms===530||ms===850?10:ms),clearTimeout
+ setTimeout:(fn,ms)=>setTimeout(fn,ms===530||ms===1000?10:ms),clearTimeout
 }
 vm.createContext(scope)
 for(const name of ['friends','garden','sounds','shelf','magic','player'])vm.runInContext(read(name+'.js'),scope,{filename:name+'.js'})
@@ -72,9 +72,15 @@ async function check(){
  await click('.storyLang [lang=en]');voice('story')
  for(let c=0;c<3;c++){
   await click('.stop:nth-child('+(c+1)+')');voice('story');await ended()
+  assert($('.next.counting'));assert.equal($('.holdNext b').textContent,"٣");assert.equal(!!$('.stop.departing'),c<2);
   assert($('.play.replay'));await click('.play');voice('story');assert.equal(active.from,story['line'+starts[c]][0])
  }
- await click('.auto');await ended(20);assert.equal($('#moshi-lodge').dataset.view,'bridge')
+ assert.equal($('.auto').getAttribute('aria-checked'),'true')
+ await ended();assert(!$('.holdNext').hidden);await click('.holdNext');await wait(55)
+ assert($('.play.replay'));await click('.gear');await click('.auto')
+ assert.equal(storage['moshi.tales.continuous.1'],'false')
+ await click('.play');await ended(55);assert($('.holdNext').hidden)
+ await click('.gear');await click('.auto');await wait(60);assert.equal($('#moshi-lodge').dataset.view,'bridge')
  await click('.tell');voice('story');assert.equal(active.from,0)
  const range=$('.scrub')
  for(let i=0;i<rows.length;i++){

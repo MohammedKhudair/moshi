@@ -39,7 +39,10 @@
  </svg>
 <div class="tale">
 <nav class="chapters" aria-label="مقاطع الحكاية">
- <button type="button" role="switch" class="auto" aria-label="التنقّل التلقائي بين المقاطع" aria-checked="false"><i aria-hidden="true"></i><span>تلقائي</span></button>
+ <div class="readerSettings">
+  <button class="gear" type="button" aria-label="إعدادات الحكاية" aria-expanded="false" aria-controls="readerOptions"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5" stroke-width="3"/></svg></button>
+  <div id="readerOptions" hidden><button type="button" role="switch" class="auto" aria-checked="true"><i aria-hidden="true"></i><span>تشغيل متواصل</span></button></div>
+ </div>
  <div class="rail" role="group" aria-label="مشاهد الحكاية">
   <button class="stop" type="button" aria-label="المشهد الأول، بذرة في المدرسة"><span>1</span><svg class="checked" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.7 5L20 6" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4" fill="none"/></svg></button>
   <button class="stop" type="button" aria-label="المشهد الثاني، قطرة ماء"><span>2</span><svg class="checked" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.7 5L20 6" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4" fill="none"/></svg></button>
@@ -176,12 +179,13 @@
 </div>
 <div class="trouble" role="status" hidden>تعذّر تشغيل الصوت. جرّب التشغيل مرّة أخرى.</div><div class="memory" hidden><button class="rewind">أسمع اللقطة ثانية</button><button class="backQuiz">أعود للتمرين</button></div><div class="row actions" aria-label="التنقّل في الحكاية">
  <button type="button" class="move prev" aria-label="المشهد السابق"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>السابق</button>
+ <button type="button" class="holdNext" aria-label="إيقاف الانتقال إلى المقطع التالي" hidden>توقّف <b></b></button>
  <div class="timeline" dir="ltr">
   <input type="range" class="scrub" aria-label="موضع التشغيل في المقطع الحالي" min="0" max="1" step="0.01" value="0">
   <div class="clock" aria-hidden="true"><span class="elapsed">0:00</span><span class="duration"></span></div>
  </div>
  <button class="play" type="button" aria-label="شغّل الحكاية"><svg viewBox="0 0 28 28" aria-hidden="true" fill="currentColor"><path d="M6 4Q6 1 9 3L24 12Q27 14 24 16L9 25Q6 27 6 24Z"/></svg></button>
- <button class="move next" type="button"><span>التالي</span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg></button>
+ <button class="move next" type="button"><svg class="advanceRing" aria-hidden="true"><rect x="2%" y="4%" width="96%" height="92%" rx="14" pathLength="100"/></svg><span>التالي</span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg></button>
 </div>
 </div>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

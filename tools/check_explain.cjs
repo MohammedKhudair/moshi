@@ -8,6 +8,7 @@ const mocking={ResizeObserver:class {observe(){} disconnect(){}},MutationObserve
 let context;
 function create(){
  const {document,window}=parseHTML(html);
+ window.SVGElement.prototype.getScreenCTM=()=>null;
  document.fullscreenEnabled=true;
  document.documentElement.requestFullscreen=()=>{document.fullscreenElement=document.documentElement;document.dispatchEvent(new window.Event('fullscreenchange'))};
  document.exitFullscreen=()=>{document.fullscreenElement=null;document.dispatchEvent(new window.Event('fullscreenchange'))};
@@ -306,10 +307,11 @@ run(`
  run(`
   const track=bank('story'),scrubber=findTale('.scrub');
   const activeScene=()=>findTale('.stop[aria-current=step]');
+  assert.equal(findTale('.auto').getAttribute('aria-checked'),'true');clickTale('.gear');clickTale('.auto');
   assert.equal(findTale('.auto').getAttribute('aria-checked'),'false');
-  assert.equal(findTale('.actions').children.length,4);
+  assert.equal(findTale('.actions').children.length,5);
   assert(findTale('.actions .prev svg')&&findTale('.actions .next svg'));
-  assert(findTale('.chapters .restart'));
+  assert(findTale('.chapters .gentle'));
   assert(findTale('.prev').disabled);
   assert.equal(activeScene().textContent,'1');
   const jumpChapter=t=>{scrubber.value=String(t);scrubber.oninput();scrubber.onchange()};
@@ -350,10 +352,10 @@ run(`
  run("clickTale('.next')");
  await flush();
  oldEnd();
- run("assert.equal(activeScene().textContent,'2');assert(!activeScene().classList.contains('done'));jumpChapter(3);clickTale('.restart')");
+ run("assert.equal(activeScene().textContent,'2');assert(!activeScene().classList.contains('done'));jumpChapter(3);clickTale('.stop:nth-child(2)')");
  await flush();
  checkChapter(10,22);
- run("assert.equal(activeScene().textContent,'2');assert(activeScene().classList.contains('done'));clickTale('.prev');clickTale('.next');clickTale('.auto');assert.equal(findTale('.auto').getAttribute('aria-checked'),'true')");
+ run("assert.equal(activeScene().textContent,'2');assert(activeScene().classList.contains('done'));clickTale('.prev');clickTale('.next');clickTale('.gear');clickTale('.auto');assert.equal(findTale('.auto').getAttribute('aria-checked'),'true')");
  await flush();
  mocking.voice.onended();
  await flush();

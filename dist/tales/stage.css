@@ -1007,3 +1007,21 @@
  #moshi-lodge[data-view=story] .actions{position:relative;bottom:auto;margin-block:0 6px;padding-block:1px 4px}
  #moshi-lodge[data-view=story] .storyBar{padding-block:1px 4px}
 }
+
+/* Chapter playback */
+#moshi-lodge .readerSettings{position:relative;justify-self:start;z-index:5}
+#moshi-lodge .gear{width:44px;height:44px;border-radius:50%;background:var(--glass);color:var(--aubergine);box-shadow:0 3px #65518f27}
+#moshi-lodge .gear[aria-expanded=true]{background:#6036d3;color:white}
+#moshi-lodge #readerOptions{position:absolute;right:0;top:calc(100% + 8px);border-radius:20px;background:var(--paper);box-shadow:0 6px 22px #180d4640;border:2px solid #ffca69}
+#moshi-lodge #readerOptions .auto{display:flex;align-items:center;gap:10px;padding:10px 14px;white-space:nowrap;color:var(--storyInk);font:800 16px/1.6 var(--ar)}
+#moshi-lodge .holdNext{min-height:44px;gap:4px;color:var(--storyInk);font:800 clamp(12px,3.5cqw,18px)/1.2 var(--ar);flex-wrap:wrap}
+#moshi-lodge .holdNext:not([hidden])+.timeline{display:none}
+#moshi-lodge .move.next{position:relative}
+#moshi-lodge .actions .move.next .advanceRing{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#ffe17b;stroke-width:3;stroke-dasharray:100}
+#moshi-lodge .actions .next.counting .advanceRing{display:block;animation:moshiRing 3s linear forwards}
+#moshi-lodge .rail .departing::after{background:linear-gradient(90deg,#19b690 35%,#ffcb48 46%,#fffbdc 50%,#ffcb48 54%,#19b690 65%) 0 0/300% 100%;animation:moshiTrail 3s ease-in-out forwards}
+@keyframes moshiTrail{to{background-position:100% 0}}
+@keyframes moshiRing{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){
+ #moshi-lodge .rail .departing::after,#moshi-lodge .actions .next.counting .advanceRing{animation:none}
+}

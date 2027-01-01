@@ -22,7 +22,7 @@ const moshiTales=(()=>{
   return r.text();
  };
  const editions=['story-ar','story-slow','story-ar-slow'];
- const files=['stage.html?v=63','stage.css?v=63','garden.svg','children.svg','audio/story.json',...editions.map(name=>'audio/'+name+'.json'+(name.startsWith('story-ar')?'?v=63':''))];
+ const files=['stage.html?v=63','stage.css?v=64','garden.svg','children.svg','audio/story.json',...editions.map(name=>'audio/'+name+'.json'+(name.startsWith('story-ar')?'?v=63':''))];
  function prepare(){
   if(!lessonResources)lessonResources=Promise.all(['journey.html?v=3','journey.css?v=6'].map(read))
    .catch(()=>{lessonResources=null;return null});

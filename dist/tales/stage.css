@@ -1014,7 +1014,19 @@
 #moshi-lodge .gear[aria-expanded=true]{background:#6036d3;color:white}
 #moshi-lodge #readerOptions{position:absolute;right:0;top:calc(100% + 8px);border-radius:20px;background:var(--paper);box-shadow:0 6px 22px #180d4640;border:2px solid #ffca69}
 #moshi-lodge #readerOptions .auto{display:flex;align-items:center;gap:10px;padding:10px 14px;white-space:nowrap;color:var(--storyInk);font:800 16px/1.6 var(--ar)}
-#moshi-lodge .holdNext{min-height:44px;gap:4px;color:var(--storyInk);font:800 clamp(12px,3.5cqw,18px)/1.2 var(--ar);flex-wrap:wrap}
+#moshi-lodge .actions .holdNext{
+ justify-self:center;width:min(100%,200px);min-width:0;min-height:44px;padding:2px;
+ gap:clamp(3px,1cqw,9px);flex-wrap:wrap;border-radius:16px;
+ border:2px solid #fff3bc;color:#492342;font:900 clamp(14px,3.8cqw,20px)/1.2 var(--ar);
+ background:linear-gradient(110deg,transparent 43%,#fff9 50%,transparent 57%) 100% 0/260% 100% no-repeat,
+            linear-gradient(#ffe99a,#ffbc49);
+ box-shadow:0 3px #ac5724,0 0 0 1px #bb6c26,0 4px 14px #ffad3666;
+}
+#moshi-lodge .holdNext b{display:grid;place-items:center;border-radius:50%;width:1.5em;height:1.5em;background:#502746;color:#fff5c9}
+@media(prefers-reduced-motion:no-preference){
+ #moshi-lodge .actions .holdNext:not([hidden]){animation:moshiHoldShine .85s ease-out both}
+}
+@keyframes moshiHoldShine{to{background-position:0 0,0 0}}
 #moshi-lodge .holdNext:not([hidden])+.timeline{display:none}
 #moshi-lodge .move.next{position:relative}
 #moshi-lodge .actions .move.next .advanceRing{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#ffe17b;stroke-width:3;stroke-dasharray:100}

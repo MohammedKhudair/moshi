@@ -97,6 +97,7 @@ async function checkClassroom(){
   const visit=h=>{location.hash=h;route()};
   visit('#unit/1/lessons');
   assert(!app.querySelector('.questShortcut'));
+  assert.equal(app.querySelector('.lessonCard').getAttribute('href'),'#lesson/1/1');
   visit('#lesson/1/1/quest');
   assert($('moshiClass')&&!$('gardenQuest'));
   assert.equal($('classPlay').textContent,'ابدأ');

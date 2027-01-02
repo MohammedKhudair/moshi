@@ -46,9 +46,17 @@ module.exports=async function check(parentRun){
  async function resume(){
   run("$('#menu').click();assert(dialog.open);hit('leave')")
   parentRun(`assert.equal(location.hash,'#unit/1/lessons');route();{
+    const card=app.querySelector('.gardenCard');
+    assert.equal(card.querySelectorAll('a,button').length,2);
+    const cover=card.querySelector('.gardenCover');
+    assert.equal(cover.getAttribute('href'),'#lesson/1/1');
+    const saved=JSON.stringify(data.gardenQuest.checkpoint);
+    go(cover.getAttribute('href'));
+    assert($('tutor')&&!$('gardenQuest'));
+    go('#unit/1/lessons');
+    assert.equal(JSON.stringify(data.gardenQuest.checkpoint),saved);
     const q=app.querySelector('.gardenCard .questShortcut');
     assert(q.textContent.includes('أكمل مغامرتي'));
-    assert.equal(app.querySelector('.gardenReview').getAttribute('href'),'#lesson/1/1');
     go(q.getAttribute('href'));assert(!$('tutor')&&$('gardenQuest'));
   }`)
   run=await mount(parentRun)
@@ -75,7 +83,7 @@ module.exports=async function check(parentRun){
  await solve(0)
  await solve(1)
  run("assert.equal(lastSpeech,'cheer5');assert.equal($('.finalActions').children.length,1);hit('continue')")
- parentRun("assert.equal(location.hash,'#unit/1/lessons');route();assert(app.querySelector('.gardenDone'));assert.equal(data.stars[0],3);assert.equal(data.gardenQuest.checkpoint,null);assert(app.querySelector('.gardenCard .questShortcut').textContent.includes('أعيد المغامرة'));go(app.querySelector('.questShortcut').getAttribute('href'))")
+ parentRun("assert.equal(location.hash,'#unit/1/lessons');route();assert(app.querySelector('.gardenDone'));assert.equal(data.stars[0],3);assert.equal(data.gardenQuest.checkpoint,null);assert.equal(app.querySelectorAll('.gardenCard a,.gardenCard button').length,2);assert(app.querySelector('.gardenCard .questShortcut').textContent.includes('أعيد المغامرة'));go(app.querySelector('.questShortcut').getAttribute('href'))")
  run=await mount(parentRun)
  assert.notEqual(run('host.music.name'),music)
  for(let i=0;i<5;i++)await solve(i)

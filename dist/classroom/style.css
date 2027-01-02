@@ -324,17 +324,15 @@
 /* Keep the saved adventure on the first lesson card, away from the player. */
 .gardenCard .gardenCover{display:flex;flex-direction:column;flex:1;color:inherit}
 .grid .gardenCard .gardenCover .cardText{padding-bottom:8px}
-.gardenCard .gardenActions{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:0 7px 5px}
-.gardenActions a{display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;border-radius:20px;min-height:44px;line-height:1.5;font-size:clamp(14px,1.35vw,17px);font-weight:800}
-.gardenActions svg{flex-shrink:0}
-.gardenActions .questShortcut{background:linear-gradient(#835bfb,#5c31cd);color:white;box-shadow:inset 0 2px #b9a1ff,0 3px #412585}
-.gardenActions .gardenReview{color:#5838ad}
-.dark .gardenActions .gardenReview{color:#d8ceff}
-.gardenActions a:active{translate:0 2px}
+.gardenCard .questShortcut{
+ display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;margin:0 7px 10px;
+ text-align:center;border-radius:20px;line-height:1.5;font-size:clamp(14px,1.35vw,17px);font-weight:800;
+ background:linear-gradient(#835bfb,#5c31cd);color:white;box-shadow:inset 0 2px #b9a1ff,0 3px #412585;
+}
+.gardenCard .questShortcut:active{translate:0 2px}
 @media(max-width:365px){
- .gardenCard .gardenActions{padding-inline:3px}
- .gardenActions a{gap:3px;font-size:13px}
- .gardenActions svg{width:16px}
+ .gardenCard .questShortcut{margin-inline:4px;gap:3px;font-size:13px}
+ .gardenCard .questShortcut svg{width:16px}
 }
 @media(max-width:540px) and (orientation:landscape){
  #moshiClass .controlRail output{display:none}

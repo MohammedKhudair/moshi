@@ -133,10 +133,7 @@ function card(i){
  if(!quest)return `<a href="${lessonLink(i)}" class="lessonCard">${content}</a>`;
  return `<article class="lessonCard gardenCard">
    <a href="${lessonLink(i)}" class="gardenCover">${content}</a>
-   <div class="gardenActions">
-    <a class="questShortcut" href="${lessonLink(i)}/quest">${icon('game',21)}${quest}</a>
-    <a class="gardenReview" href="${lessonLink(i)}">${icon('book',18)}أراجع مع موشي</a>
-   </div>
+   <a class="questShortcut" href="${lessonLink(i)}/quest">${icon('game',21)}${quest}</a>
  </article>`;
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}

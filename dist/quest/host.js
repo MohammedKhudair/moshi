@@ -39,13 +39,18 @@ window.MoshiQuest = (() => {
     app.replaceChildren(frame);
     window.scrollTo(0,0);
   }
-  // Only a saved attempt (or an older, partly completed exercise run) can resume.
+  // The checkpoint follows the current run. Stars and pos keep the best run.
   function cardAction(){
-    if(unitNo!==1)return '';
-    const progress=data.pos[0],start=lessons[0].learn.length;
-    if(data.gardenQuest?.checkpoint)return 'أكمل مغامرتي';
-    if(data.gardenQuest?.badge||data.stars[0]===3)return 'أعيد المغامرة';
-    return progress>=start?'أكمل مغامرتي':'';
+    if(unitNo!==1)return null;
+    const state=data.gardenQuest?.checkpoint;
+    if(state?.version===1 && Array.isArray(state.route) && Number.isInteger(state.slot)
+        && state.slot>=0 && state.slot<state.route.length){
+      return {done:state.slot+(state.solved?1:0),total:state.route.length};
+    }
+    const total=lessons[0].quiz.length;
+    const done=data.pos[0]-lessons[0].learn.length;
+    if(data.gardenQuest?.badge||data.stars[0]===3||done>=total)return {replay:true};
+    return done>=0?{done,total}:null;
   }
   function connect(child){
     const active = () => $('gardenQuest')?.contentWindow===child && moshiTales.applies();

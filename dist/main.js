@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);
 const app=$('app');
 const symbols={
+ replay:'<path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" stroke-width="2.8"/>',
  book:'<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>',
  library:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 18q.4-2 3-2h13M9 12l3-6 3 6m-5-1.8h4"/>',
  game:'<path d="M8 5h8c4 0 5.2 4.5 6.2 10.1.9 5-2.6 6-5.3 2.7L15.5 16h-7l-1.4 1.8c-2.7 3.3-6.2 2.3-5.3-2.7C2.8 9.5 4 5 8 5Z"/><path d="M6 11h4M8 9v4m7-1h.2m2-2h.2"/>',
@@ -133,7 +134,10 @@ function card(i){
  if(!quest)return `<a href="${lessonLink(i)}" class="lessonCard">${content}</a>`;
  return `<article class="lessonCard gardenCard">
    <a href="${lessonLink(i)}" class="gardenCover">${content}</a>
-   <a class="questShortcut" href="${lessonLink(i)}/quest">${icon('game',21)}${quest}</a>
+   <a class="questShortcut" href="${lessonLink(i)}/quest">
+    <span class="questLabel">${quest.replay?icon('replay',21)+'أعيد التمارين':icon('play',21)+'أكمل تماريني'}</span>
+    ${quest.replay?'':meter(quest.done,quest.total)}
+   </a>
  </article>`;
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}

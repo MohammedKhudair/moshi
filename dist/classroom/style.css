@@ -325,14 +325,22 @@
 .gardenCard .gardenCover{display:flex;flex-direction:column;flex:1;color:inherit}
 .grid .gardenCard .gardenCover .cardText{padding-bottom:8px}
 .gardenCard .questShortcut{
- display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;margin:0 7px 10px;
- text-align:center;border-radius:20px;line-height:1.5;font-size:clamp(14px,1.35vw,17px);font-weight:800;
- background:linear-gradient(#835bfb,#5c31cd);color:white;box-shadow:inset 0 2px #b9a1ff,0 3px #412585;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ margin:0 7px 12px;padding:7px 4px 9px;min-height:46px;border-radius:17px;
+ font:800 clamp(14px,1.5vw,19px)/1.45 Alex,sans-serif;color:#fff;text-align:center;
+ background:linear-gradient(#9653f5,#7026d8 60%,#641bbd);
+ box-shadow:inset 0 2px 3px #d8afff,0 4px #46118d,0 6px 9px #39126629;
 }
-.gardenCard .questShortcut:active{translate:0 2px}
+.gardenCard .questLabel{display:flex;align-items:center;justify-content:center;gap:.4em}
+.gardenCard .questLabel svg{width:1.12em;height:1.12em}
+.gardenCard .questShortcut .meter{
+ width:84%;height:clamp(6px,.65vw,9px);direction:rtl;background:#291450;
+ box-shadow:inset 0 1px 2px #16053a99,0 1px #b576ff;
+}
+.gardenCard .questShortcut .meter span{background:linear-gradient(#ffe674,#ffc400 60%,#ffb800)}
+.gardenCard .questShortcut:active{translate:0 2px;box-shadow:inset 0 2px 3px #d8afff,0 2px #46118d}
 @media(max-width:365px){
- .gardenCard .questShortcut{margin-inline:4px;gap:3px;font-size:13px}
- .gardenCard .questShortcut svg{width:16px}
+ .gardenCard .questShortcut{margin-inline:4px;font-size:13px;border-radius:14px}
 }
 @media(max-width:540px) and (orientation:landscape){
  #moshiClass .controlRail output{display:none}

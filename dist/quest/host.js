@@ -39,15 +39,13 @@ window.MoshiQuest = (() => {
     app.replaceChildren(frame);
     window.scrollTo(0,0);
   }
-  function shortcut(){
-    const session = data.gardenQuest;
-    const hasSave = session?.checkpoint || (step >= current().learn.length && !session?.badge);
-    if (!hasSave && data.stars[0]!==3) return;
-    const button = document.createElement('button');
-    button.className='soft small questShortcut';
-    button.innerHTML=icon('game',21)+(hasSave?'أكمل مغامرتي':'أعيد المغامرة');
-    button.onclick=launch;
-    $('tutorSkip').after(button);
+  // Only a saved attempt (or an older, partly completed exercise run) can resume.
+  function cardAction(){
+    if(unitNo!==1)return '';
+    const progress=data.pos[0],start=lessons[0].learn.length;
+    if(data.gardenQuest?.checkpoint)return 'أكمل مغامرتي';
+    if(data.gardenQuest?.badge||data.stars[0]===3)return 'أعيد المغامرة';
+    return progress>=start?'أكمل مغامرتي':'';
   }
   function connect(child){
     const active = () => $('gardenQuest')?.contentWindow===child && moshiTales.applies();
@@ -90,5 +88,5 @@ window.MoshiQuest = (() => {
       }
     };
   }
-  return {launch,shortcut,connect};
+  return {launch,cardAction,connect};
 })();

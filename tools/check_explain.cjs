@@ -4,7 +4,7 @@ const {parseHTML}=require('linkedom');
 const html=fs.readFileSync('dist/index.html','utf8');
 const sourceNames=[...html.matchAll(/script defer src="(.*?)"/g)].map(match=>match[1].split('?')[0]);
 const disk={};
-const mocking={ResizeObserver:class {observe(){} disconnect(){}},MutationObserver:class {observe(){} disconnect(){}},console,assert,fs,performance,innerWidth:800,innerHeight:700,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===7000)return mocking.pictureTimer=fn;if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.pictureTimer)mocking.pictureTimer=null;if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
+const mocking={ResizeObserver:class {observe(){} disconnect(){}},MutationObserver:class {observe(){} disconnect(){}},console,assert,fs,performance,innerWidth:800,innerHeight:700,matchMedia:()=>({matches:false}),location:{hash:'#home'},addEventListener(){},window:{addEventListener(){},removeEventListener(){},scrollTo(){},print(){}},localStorage:{getItem(k){return disk[k]},setItem(k,t){disk[k]=t}},Audio:class{play(){assert(fs.existsSync('dist/'+this.src.split('?')[0]),this.src);return Promise.resolve()}pause(){}},setTimeout:(fn,ms)=>{if(ms===7000)return mocking.pictureTimer=fn;if(ms===9000)return mocking.idleHint=fn;fn()},clearTimeout(id){if(id===mocking.pictureTimer)mocking.pictureTimer=null;if(id===mocking.idleHint)mocking.idleHint=null},requestAnimationFrame:fn=>fn()};
 let context;
 function create(){
  const {document,window}=parseHTML(html);
@@ -90,8 +90,116 @@ mocking.Audio.prototype.pause=function(){
  if(!this.paused){this.paused=true;this.onpause?.()}
 };
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
+async function checkClassroom(){
+ create();
+ run(`
+  effectsEnabled=false;
+  const visit=h=>{location.hash=h;route()};
+  visit('#unit/1/lessons');
+  assert(!app.querySelector('.questShortcut'));
+  visit('#lesson/1/1/quest');
+  assert($('moshiClass')&&!$('gardenQuest'));
+  assert.equal($('classPlay').textContent,'ابدأ');
+  assert.equal($('tutorSkip').textContent,'الحكاية');
+  assert(!app.querySelector('.questShortcut'));
+  const theme=document.documentElement.classList.contains('dark');
+  $('classLight').click();
+  assert.notEqual(document.documentElement.classList.contains('dark'),theme);
+  $('classLight').click();
+  assert.equal(document.documentElement.classList.contains('dark'),theme);
+  const savedBefore=JSON.stringify(data);
+  assert.equal(app.querySelectorAll('[data-scene]').length,4);
+  const duration=Number($('classTime').max);
+  const [normal,slow]=classTimings;
+  assert.deepEqual(Object.keys(normal).sort(),Object.keys(slow).sort());
+  assert(duration>75 && duration<=90);
+  for(const name of ['back',...Array.from({length:12},(_,i)=>'g'+i)])
+   assert(duration-normal.first[1]+normal[name][1]<=90,name);
+  for(const fx of ['chalk','chalk-line','chalk-word','wipe','paper','tap','magic','win'])
+   assert(fs.existsSync('dist/classroom/'+fx+'.mp3'),fx);
+  $('classPlay').click();
+ `);
+ await flush();
+ assert(loads.includes('classroom/voice.mp3'));
+ assert(!loads.includes('explain/friends.mp3'));
+ run(`
+  assert.equal($('classPlay').getAttribute('aria-label'),'توقّف');
+  $('classPlay').click();
+  assert.equal($('classPlay').textContent,'أكمل');
+  assert(!$('moshiClass').classList.contains('narrating'));
+  $('classPlay').click();
+  $('classSlow').click();
+  assert.equal($('classSlow').getAttribute('aria-pressed'),'true');
+  assert(Number($('classTime').max)>90);
+ `);
+ await flush();
+ assert(loads.includes('classroom/voice-slow.mp3'));
+ run(`
+  $('classSlow').click();
+  app.querySelector('[data-scene="3"]').click();
+ `);
+ for(const answer of [1,2]){
+  for(let k=0;k<5&&!run("$('moshiClass').classList.contains('asking')");k++){
+   await flush();
+   run("toneCtx.currentTime+=8");
+   frame(performance.now());
+  }
+  assert(run("$('moshiClass').classList.contains('asking')"));
+  run(`
+   assert.equal(app.querySelectorAll('.options button').length,3);
+   app.querySelector('[data-answer="0"]').click();
+   assert($('moshiClass').classList.contains('tip'));
+   app.querySelector('[data-answer="${answer}"]').click();
+   assert(app.querySelector('.options').hidden);
+   assert.equal(JSON.stringify(data),savedBefore);
+  `);
+ }
+ for(let k=0;k<4;k++){
+  await flush();
+  run("toneCtx.currentTime+=8");
+  frame(performance.now());
+ }
+ run(`
+  assert($('moshiClass').classList.contains('complete'));
+  assert.equal($('classPlay').textContent,'هيّا إلى الحكاية');
+  assert.equal($('tutorSkip').textContent,'أعِد الشرح');
+  assert(!$('talesShell'));
+  $('tutorSkip').click();
+  assert.equal($('classPlay').textContent,'توقّف');
+  assert.equal($('tutorSkip').textContent,'الحكاية');
+  assert(!$('moshiClass').classList.contains('complete'));
+  $('classTime').value=Number($('classTime').max)-1;
+  $('classTime').oninput();$('classTime').onchange();
+ `);
+ await flush();
+ run("toneCtx.currentTime+=2");
+ frame(performance.now());
+ run(`
+  assert($('moshiClass').classList.contains('complete'));
+  $('classPlay').click();
+  assert(!$('moshiClass')&&$('talesShell'));
+  visit('#lesson/1/1');app.querySelector('[data-scene="2"]').click();
+  visit('#unit/1/lessons');assert(!$('moshiClass'));
+  visit('#lesson/1/1');
+  assert.equal($('classPlay').textContent,'أكمل');
+  $('classPlay').click();
+ `);
+ await flush();
+ run("toneCtx.currentTime+=8");
+ frame(performance.now());
+ run(`
+  assert.equal(app.querySelector('[aria-current="step"]').dataset.scene,'2');
+  $('tutorSkip').click();
+  assert(!$('moshiClass')&&$('talesShell'));
+  visit('#unit/1/lessons');
+ `);
+ console.log('PASS classroom duration and recordings, both themes, slow playback, questions, hints, replay, story handoff, bookmark and exit.');
+}
 async function test(){
+await checkClassroom();
 create();
+// Keep exercising the older player on its fallback route, including all legacy media races.
+run('openClassroom=undefined');
 run(`
  effectsEnabled=false;
  const go=h=>{location.hash=h;route()};

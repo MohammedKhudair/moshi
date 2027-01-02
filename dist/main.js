@@ -126,9 +126,18 @@ function meter(n,max){return '<div class="meter" role="progressbar" aria-label="
 function card(i){
  const lesson=lessons[i];
  const special=i===lessons.length-1&&finales[unitNo];
- return `<a href="${lessonLink(i)}" class="lessonCard">
+ const quest=i===0&&window.MoshiQuest.cardAction();
+ const content=`
  <div class="cover">${img(lessonArt(i))}${special?'<span class="filmTicket">'+icon('play',15)+special.name+'</span>':''}${unitNo===1&&i===0&&data.gardenQuest?.badge?'<span class="gardenDone" aria-label="أكملت المغامرة">'+icon('check',23)+'</span>':''}<span class="lessonNumber">${i+1}</span></div>
- <div class="cardText"><h3>${en(lesson.en)}</h3><p>${lesson.ar}</p>${stars(data.stars[i])}</div></a>`
+ <div class="cardText"><h3>${en(lesson.en)}</h3><p>${lesson.ar}</p>${stars(data.stars[i])}</div>`;
+ if(!quest)return `<a href="${lessonLink(i)}" class="lessonCard">${content}</a>`;
+ return `<article class="lessonCard gardenCard">
+   <a href="${lessonLink(i)}" class="gardenCover">${content}</a>
+   <div class="gardenActions">
+    <a class="questShortcut" href="${lessonLink(i)}/quest">${icon('game',21)}${quest}</a>
+    <a class="gardenReview" href="${lessonLink(i)}">${icon('book',18)}أراجع مع موشي</a>
+   </div>
+ </article>`;
 }
 function nextIndex(){return data.stars[data.last]<3?data.last:Math.max(0,data.stars.findIndex(x=>x<3))}
 const unitNames=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'];
@@ -334,8 +343,12 @@ let li=0,step=0,review=null,game='',quiz,learn,round,correct,ready,order,selecte
 const current=()=>lessons[li];
 const totalSteps=()=>current().learn.length+current().quiz.length;
 const quizId=()=>review?review[step]:li+':'+(step-current().learn.length);
-function startLesson(index,replayStory=false){
+function startLesson(index,replayStory=false,quest=false){
  profile.resume=unitNo;li=index;data.last=li;step=replayStory||data.pos[li]===totalSteps()?0:data.pos[li];persist();
+ if(quest&&moshiTales.applies()&&window.MoshiQuest.cardAction()){
+  window.MoshiQuest.launch();
+  return;
+ }
  const intro=tutorLessons[unitNo+'/'+(li+1)];
  if(moshiTales.applies())moshiTales.prepare();
  if(intro){explanation.open(intro);return}
@@ -540,7 +553,7 @@ function route(){
   review=null;
   game='';
   exam=null;
-  const [id,arg,section]=location.hash.slice(1).split('/');
+  const [id,arg,section,destination]=location.hash.slice(1).split('/');
   const isLesson=id==='lesson';
   const legacy=(isLesson||id==='games') && !section;
   const number=legacy||id==='words'?2:Number(arg);
@@ -562,8 +575,8 @@ function route(){
     dictionary.detail(lessonIndex);
     pageTitle=wordList[lessonIndex].e;
   }else if(validLesson){
-    startLesson(lessonIndex,lessonIndex===lessons.length-1&&!!finales[unitNo]&&location.hash.split('/')[3]===finales[unitNo].route);
-    if(!$('stage')&&!$('tutor')&&!$('jungleBoard'))lessonMusic.start(learn?.project?'studio':'lesson');
+    startLesson(lessonIndex,lessonIndex===lessons.length-1&&!!finales[unitNo]&&destination===finales[unitNo].route,destination==='quest');
+    if(!$('stage')&&!$('tutor')&&!$('jungleBoard')&&!$('gardenQuest'))lessonMusic.start(learn?.project?'studio':'lesson');
     pageTitle=current().ar;
   }else if(id==='collection'&&routeUnit?.available&&['favorites','mastered'].includes(section)){
     pageTitle=dictionary.catalog(section==='favorites'?1:2)+' · '+routeUnit.label;

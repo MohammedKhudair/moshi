@@ -30,6 +30,9 @@ const explanation=(()=>{
    '</div></section>';
  }
  function open(lesson){
+  if(lesson.audio==="friends" && moshiTales.applies() && typeof openClassroom==="function"){
+   close();stop();learn=quiz=null;current=openClassroom(close);return;
+  }
   const {meanings,tips,track,questions,chimes,boardWords,portrait}=lesson;
   const {parts,lines,duration,mouth}=track;
   const firstLines=parts.map(start=>lines.find(line=>line.words[0][1]>=start));
@@ -39,7 +42,6 @@ const explanation=(()=>{
   app.innerHTML=layout(lesson);
   const tales=moshiTales.applies();
   if(tales)$('tutorSkip').innerHTML='تخطَّ الشرح وابدأ الحكاية '+skip;
-  if(tales) window.MoshiQuest.shortcut();
   // Older mobile engines without container units still need to fit the available row.
   let sizeObserver;
   if(typeof ResizeObserver!=='undefined'&&!window.CSS?.supports('width','1cqh')){

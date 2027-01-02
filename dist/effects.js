@@ -73,7 +73,7 @@ $('effectsBtn').onclick=()=>{
 };
 updateEffects();
 function cueFor(el){
- if(el.closest('#sentence,.transport'))return null;
+ if(el.closest('#sentence,.transport,#moshiClass'))return null;
  if(el.id==='themeBtn')return 'theme';
  if(el.id==='effectsBtn')return null;
  const href=el.getAttribute('href');

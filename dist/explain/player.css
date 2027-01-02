@@ -177,11 +177,4 @@
  .tutorBar button{width:32px;height:32px}
  #tutorTime{display:none}
 }
-.tutorBottom:has(.questShortcut){flex-direction:row;gap:10px}
-#tutor .questShortcut{background:var(--wash);color:var(--indigo);min-height:44px;padding:6px 13px;gap:5px}
-@media(max-width:560px), (max-height:540px){
- #tutor .tutorBottom:has(.questShortcut){display:grid;grid-template-columns:1.3fr 1fr;gap:6px}
- #tutor .tutorBottom:has(.questShortcut) button{font-size:clamp(.8rem,3.6vw,.97rem);min-width:0;padding:6px;line-height:1.4;gap:4px;min-height:44px}
- #tutor .tutorBottom:has(.questShortcut) svg{display:none}
-}
 .gardenDone{position:absolute;bottom:10px;left:10px;background:#087765;color:white;display:grid;place-items:center;width:35px;height:35px;border-radius:50%;border:2px solid white;box-shadow:0 2px 5px #44258955}
